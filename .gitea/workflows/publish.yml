@@ -20,24 +20,40 @@ jobs:
         uses: actions/setup-go@v4
         with:
           go-version: '1.25.1'
+          cache: true # Enable built-in caching for Go modules
 
       - name: Set up Dart
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          cache: true
+
+      - name: Cache Tool Binaries
+        id: cache-tools
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/go/bin
+            ~/.pub-cache/bin
+          key: ${{ runner.os }}-proto-tools-${{ hashFiles('scripts/setup-plugins.sh', 'go.mod') }}
+
+      - name: Install Tools
+        if: steps.cache-tools.outputs.cache-hit != 'true'
+        run: |
+          make setup
+
+      - name: Add Tools to PATH
+        run: |
+          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+          echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
+
+      - name: Verify Tool Versions
+        run: |
+          echo "Debug: Using buf version $(buf --version)"
+          buf --version
 
       - name: Generate SDKs
         run: |
-          # 1. Install tools (Buf + Plugins)
-          make setup
-          
-          # 2. Add GOPATH/bin to path for the current shell so 'make generate' can find 'buf'
-          export PATH=$(go env GOPATH)/bin:$PATH
-          
-          # 3. Verify tool versions
-          echo "Debug: Using buf version $(buf --version)"
-          
-          # 4. Run generation
           make generate
 
       - name: Publish Go SDK
