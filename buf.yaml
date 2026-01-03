@@ -1,8 +1,7 @@
-version: v1
-name: buf.build/neosenth/vihi-proto-registry
-build:
-  roots:
-    - proto
+version: v2
+modules:
+  - path: proto
+    name: buf.build/neosenth/vihi-proto-registry
 lint:
   use:
     - DEFAULT

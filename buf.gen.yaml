@@ -1,10 +1,10 @@
-version: v1
+version: v2
 plugins:
-  - name: go
+  - local: protoc-gen-go
     out: gen/go
     opt: paths=source_relative
-  - name: connect-go
+  - local: protoc-gen-connect-go
     out: gen/go
     opt: paths=source_relative
-  - name: dart
+  - local: protoc-gen-dart
     out: gen/dart
