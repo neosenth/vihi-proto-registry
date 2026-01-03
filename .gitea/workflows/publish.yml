@@ -28,9 +28,22 @@ jobs:
         with:
           sdk: stable
 
-      - name: Install & Setup Tools
+      - name: Cache Tool Binaries
+        id: cache-tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/bin
+            ~/.pub-cache/bin
+          key: ${{ runner.os }}-proto-tools-v1-${{ hashFiles('scripts/setup-plugins.sh', 'go.mod') }}
+
+      - name: Install Tools
+        if: steps.cache-tools.outputs.cache-hit != 'true'
         run: |
           make setup
+
+      - name: Setup Tool PATH
+        run: |
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
 
