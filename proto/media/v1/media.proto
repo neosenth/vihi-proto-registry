@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package media.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/media/v1;mediav1";
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/media/v1;mediav1";
 
 import "common/v1/errors.proto";
 

@@ -50,6 +50,9 @@ jobs:
         run: |
           git config --global user.name "VIHI Bot"
           git config --global user.email "bot@neosenth.com"
+          # Configure git to use the PAT for private repo access during go mod tidy
+          git config --global url."https://${{ secrets.REPO_PAT }}@git.xsenth.com/".insteadOf "https://git.xsenth.com/"
+          export GOPRIVATE="git.xsenth.com/*"
           
           # Clone the Go SDK repo
           git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-go.git /tmp/vihi-gen-go

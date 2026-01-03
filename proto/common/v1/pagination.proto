@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package common.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/common/v1;commonv1";
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/common/v1;commonv1";
 
 // Pagination request parameters
 message PaginationRequest {

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package interaction.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/interaction/v1;interactionv1";
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/interaction/v1;interactionv1";
 
 import "common/v1/errors.proto";
 import "common/v1/pagination.proto";
