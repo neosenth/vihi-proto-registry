@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package feed.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/feed/v1;feedv1";
+
+import "common/v1/errors.proto";
+import "common/v1/pagination.proto";
+
+// Feed service definition
+service FeedService {
+  // Feed operations
+  rpc GetFeed(GetFeedRequest) returns (GetFeedResponse);
+  rpc GetForYouFeed(GetForYouFeedRequest) returns (GetForYouFeedResponse);
+  rpc GetTrending(GetTrendingRequest) returns (GetTrendingResponse);
+  rpc RefreshFeed(RefreshFeedRequest) returns (RefreshFeedResponse);
+  rpc GetRecommendedVideos(GetRecommendedVideosRequest) returns (GetRecommendedVideosResponse);
+}
+
+// Video item in feed
+message FeedVideo {
+  string video_id = 1;
+  string user_id = 2;
+  string username = 3;
+  string title = 4;
+  string description = 5;
+  string thumbnail_url = 6;
+  int32 duration = 7;
+  int64 view_count = 8;
+  int64 like_count = 9;
+  int64 comment_count = 10;
+  int64 created_at = 11;
+  bool is_liked = 12; // Whether the current user has liked this video
+}
+
+// GetFeed
+message GetFeedRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// GetForYouFeed
+message GetForYouFeedRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetForYouFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// GetTrending
+message GetTrendingRequest {
+  common.v1.PaginationRequest pagination = 1;
+  string period = 2; // "day", "week", "month"
+}
+
+message GetTrendingResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// RefreshFeed
+message RefreshFeedRequest {
+  string user_id = 1;
+}
+
+message RefreshFeedResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// GetRecommendedVideos
+message GetRecommendedVideosRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetRecommendedVideosResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}

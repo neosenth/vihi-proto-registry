@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package video.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/video/v1;videov1";
+
+import "common/v1/errors.proto";
+import "common/v1/pagination.proto";
+
+// Video service definition
+service VideoService {
+  // Video CRUD operations
+  rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
+  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
+  rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
+  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
+  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
+  
+  // Video metadata
+  rpc GetVideoStats(GetVideoStatsRequest) returns (GetVideoStatsResponse);
+  rpc UpdateVideoMetadata(UpdateVideoMetadataRequest) returns (UpdateVideoMetadataResponse);
+}
+
+// Video message
+message Video {
+  string id = 1;
+  string user_id = 2;
+  string title = 3;
+  string description = 4;
+  VideoStatus status = 5;
+  int32 duration = 6; // in seconds
+  string thumbnail_url = 7;
+  int64 view_count = 8;
+  int64 like_count = 9;
+  int64 comment_count = 10;
+  int64 share_count = 11;
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+// Video metadata
+message VideoMetadata {
+  string video_id = 1;
+  string file_path = 2;
+  string thumbnail_path = 3;
+  string format = 4;
+  int64 file_size = 5;
+  int32 width = 6;
+  int32 height = 7;
+  int32 duration = 8;
+  string processing_status = 9;
+}
+
+// UploadVideo
+message UploadVideoRequest {
+  string user_id = 1;
+  string title = 2;
+  string description = 3;
+  bytes video_data = 4; // For small videos, or use streaming for large files
+  string filename = 5;
+  string content_type = 6;
+}
+
+message UploadVideoResponse {
+  Video video = 1;
+  string upload_url = 2; // For presigned URL if using S3 direct upload
+}
+
+// GetVideo
+message GetVideoRequest {
+  string id = 1;
+}
+
+message GetVideoResponse {
+  Video video = 1;
+  VideoMetadata metadata = 2;
+}
+
+// DeleteVideo
+message DeleteVideoRequest {
+  string id = 1;
+  string user_id = 2; // For authorization
+}
+
+message DeleteVideoResponse {
+  bool success = 1;
+}
+
+// ListVideos
+message ListVideosRequest {
+  common.v1.PaginationRequest pagination = 1;
+  VideoStatus status = 2; // Filter by status
+}
+
+message ListVideosResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// GetUserVideos
+message GetUserVideosRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetUserVideosResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// GetVideoStats
+message GetVideoStatsRequest {
+  string id = 1;
+}
+
+message GetVideoStatsResponse {
+  int64 view_count = 1;
+  int64 like_count = 2;
+  int64 comment_count = 3;
+  int64 share_count = 4;
+}
+
+// UpdateVideoMetadata
+message UpdateVideoMetadataRequest {
+  string id = 1;
+  string user_id = 2; // For authorization
+  optional string title = 3;
+  optional string description = 4;
+  optional string thumbnail_url = 5;
+}
+
+message UpdateVideoMetadataResponse {
+  Video video = 1;
+}
+
+// Enums
+enum VideoStatus {
+  VIDEO_STATUS_UNSPECIFIED = 0;
+  VIDEO_STATUS_UPLOADING = 1;
+  VIDEO_STATUS_PROCESSING = 2;
+  VIDEO_STATUS_READY = 3;
+  VIDEO_STATUS_FAILED = 4;
+  VIDEO_STATUS_DELETED = 5;
+}

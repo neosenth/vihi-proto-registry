@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/common/v1;commonv1";
+
+// Pagination request parameters
+message PaginationRequest {
+  int32 page = 1;        // Page number (1-indexed)
+  int32 page_size = 2;   // Number of items per page
+}
+
+// Pagination response metadata
+message PaginationResponse {
+  int32 page = 1;
+  int32 page_size = 2;
+  int32 total_pages = 3;
+  int64 total_items = 4;
+  bool has_next = 5;
+  bool has_previous = 6;
+}

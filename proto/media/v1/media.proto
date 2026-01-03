@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package media.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/media/v1;mediav1";
+
+import "common/v1/errors.proto";
+
+// Media service definition
+service MediaService {
+  // Processing status
+  rpc GetProcessingStatus(GetProcessingStatusRequest) returns (GetProcessingStatusResponse);
+  rpc ListProcessingJobs(ListProcessingJobsRequest) returns (ListProcessingJobsResponse);
+}
+
+// Processing job
+message ProcessingJob {
+  string id = 1;
+  string video_id = 2;
+  string status = 3;
+  int32 progress = 4; // 0-100
+  string error_message = 5;
+  int64 created_at = 6;
+  int64 updated_at = 7;
+  int64 completed_at = 8;
+}
+
+// GetProcessingStatus
+message GetProcessingStatusRequest {
+  string video_id = 1;
+}
+
+message GetProcessingStatusResponse {
+  ProcessingJob job = 1;
+}
+
+// ListProcessingJobs
+message ListProcessingJobsRequest {
+  string user_id = 1;
+  string status = 2; // Filter by status
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message ListProcessingJobsResponse {
+  repeated ProcessingJob jobs = 1;
+  int32 total = 2;
+}

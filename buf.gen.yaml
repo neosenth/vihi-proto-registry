@@ -1,0 +1,13 @@
+version: v2
+plugins:
+  # Go plugins
+  - plugin: go
+    out: gen/go
+    opt: paths=source_relative
+  - plugin: connect-go
+    out: gen/go
+    opt: paths=source_relative
+
+  # Dart/Flutter plugin
+  - plugin: dart
+    out: gen/dart

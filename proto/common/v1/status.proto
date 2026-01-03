@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/common/v1;commonv1";
+
+// Status codes for API responses
+enum StatusCode {
+  STATUS_CODE_UNSPECIFIED = 0;
+  STATUS_CODE_SUCCESS = 1;
+  STATUS_CODE_ERROR = 2;
+}
+
+// Generic status response
+message Status {
+  StatusCode code = 1;
+  string message = 2;
+}
