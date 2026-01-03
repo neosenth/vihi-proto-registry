@@ -1,0 +1,125 @@
+name: Publish SDKs
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+jobs:
+  publish-sdks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Registry
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+
+      - name: Set up Dart
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install Buf
+        uses: bufbuild/buf-setup-action@v1
+        with:
+          github_token: ${{ secrets.REPO_PAT }}
+
+      - name: Generate SDKs
+        run: |
+          make setup
+          make generate
+
+      - name: Publish Go SDK
+        run: |
+          git config --global user.name "VIHI Bot"
+          git config --global user.email "bot@neosenth.com"
+          
+          # Clone the Go SDK repo
+          git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-go.git /tmp/vihi-gen-go
+          
+          # Sync files
+          rm -rf /tmp/vihi-gen-go/*
+          cp -r gen/go/* /tmp/vihi-gen-go/
+          
+          # Copy go.mod if it doesn't exist in generated output
+          if [ ! -f /tmp/vihi-gen-go/go.mod ]; then
+            cd /tmp/vihi-gen-go
+            go mod init git.xsenth.com/neosenth/vihi-gen-go
+            go mod tidy
+            cd -
+          fi
+          
+          # Push changes
+          cd /tmp/vihi-gen-go
+          git add .
+          if git diff-index --quiet HEAD --; then
+            echo "No changes to Go SDK"
+          else
+            git commit -m "chore: sync with registry @ ${{ github.sha }}"
+            
+            # If this is a tag push, tag the SDK repo too
+            if [[ ${{ github.ref }} == refs/tags/* ]]; then
+              TAG_NAME=${GITHUB_REF#refs/tags/}
+              git tag $TAG_NAME
+              git push origin main --tags
+            else
+              git push origin main
+            fi
+          fi
+
+      - name: Publish Dart SDK
+        run: |
+          git config --global user.name "VIHI Bot"
+          git config --global user.email "bot@neosenth.com"
+          
+          # Clone the Dart SDK repo
+          git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-dart.git /tmp/vihi-gen-dart
+          
+          # Sync files
+          rm -rf /tmp/vihi-gen-dart/*
+          mkdir -p /tmp/vihi-gen-dart/lib
+          cp -r gen/dart/* /tmp/vihi-gen-dart/lib/
+          
+          # Create pubspec.yaml if it doesn't exist
+          if [ ! -f /tmp/vihi-gen-dart/pubspec.yaml ]; then
+            cat <<EOF > /tmp/vihi-gen-dart/pubspec.yaml
+          name: vihi_api
+          description: Auto-generated gRPC client for VIHI
+          version: 0.0.1
+          environment:
+            sdk: '>=3.0.0 <4.0.0'
+          dependencies:
+            protobuf: ^3.1.0
+            grpc: ^3.2.0
+          EOF
+          fi
+          
+          # Push changes
+          cd /tmp/vihi-gen-dart
+          git add .
+          if git diff-index --quiet HEAD --; then
+            echo "No changes to Dart SDK"
+          else
+            git commit -m "chore: sync with registry @ ${{ github.sha }}"
+            
+            # If this is a tag push, tag the SDK repo too
+            if [[ ${{ github.ref }} == refs/tags/* ]]; then
+              TAG_NAME=${GITHUB_REF#refs/tags/}
+              # Update version in pubspec.yaml for tags
+              sed -i "s/version: .*/version: ${TAG_NAME#v}/" pubspec.yaml
+              git add pubspec.yaml
+              git commit --amend --no-edit
+              git tag $TAG_NAME
+              git push origin main --tags
+            else
+              git push origin main
+            fi
+          fi
+
