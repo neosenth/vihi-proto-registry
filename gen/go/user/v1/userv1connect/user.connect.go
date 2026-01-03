@@ -8,7 +8,7 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	v1 "github.com/neosenth/vihi-proto-registry/gen/go/user/v1"
+	v1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/user/v1"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect.IsAtLeastVersion0_1_0
 
 const (
 	// UserServiceName is the fully-qualified name of the UserService service.
@@ -103,97 +103,81 @@ type UserServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	userServiceMethods := v1.File_user_v1_user_proto.Services().ByName("UserService").Methods()
 	return &userServiceClient{
 		createUser: connect.NewClient[v1.CreateUserRequest, v1.CreateUserResponse](
 			httpClient,
 			baseURL+UserServiceCreateUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getUser: connect.NewClient[v1.GetUserRequest, v1.GetUserResponse](
 			httpClient,
 			baseURL+UserServiceGetUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		updateUser: connect.NewClient[v1.UpdateUserRequest, v1.UpdateUserResponse](
 			httpClient,
 			baseURL+UserServiceUpdateUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UpdateUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		deleteUser: connect.NewClient[v1.DeleteUserRequest, v1.DeleteUserResponse](
 			httpClient,
 			baseURL+UserServiceDeleteUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		listUsers: connect.NewClient[v1.ListUsersRequest, v1.ListUsersResponse](
 			httpClient,
 			baseURL+UserServiceListUsersProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		authenticate: connect.NewClient[v1.AuthenticateRequest, v1.AuthenticateResponse](
 			httpClient,
 			baseURL+UserServiceAuthenticateProcedure,
-			connect.WithSchema(userServiceMethods.ByName("Authenticate")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		refreshToken: connect.NewClient[v1.RefreshTokenRequest, v1.RefreshTokenResponse](
 			httpClient,
 			baseURL+UserServiceRefreshTokenProcedure,
-			connect.WithSchema(userServiceMethods.ByName("RefreshToken")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		validateToken: connect.NewClient[v1.ValidateTokenRequest, v1.ValidateTokenResponse](
 			httpClient,
 			baseURL+UserServiceValidateTokenProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ValidateToken")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
 			httpClient,
 			baseURL+UserServiceLogoutProcedure,
-			connect.WithSchema(userServiceMethods.ByName("Logout")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		sendOTP: connect.NewClient[v1.SendOTPRequest, v1.SendOTPResponse](
 			httpClient,
 			baseURL+UserServiceSendOTPProcedure,
-			connect.WithSchema(userServiceMethods.ByName("SendOTP")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		verifyOTP: connect.NewClient[v1.VerifyOTPRequest, v1.VerifyOTPResponse](
 			httpClient,
 			baseURL+UserServiceVerifyOTPProcedure,
-			connect.WithSchema(userServiceMethods.ByName("VerifyOTP")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		followUser: connect.NewClient[v1.FollowUserRequest, v1.FollowUserResponse](
 			httpClient,
 			baseURL+UserServiceFollowUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("FollowUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		unfollowUser: connect.NewClient[v1.UnfollowUserRequest, v1.UnfollowUserResponse](
 			httpClient,
 			baseURL+UserServiceUnfollowUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("UnfollowUser")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getFollowers: connect.NewClient[v1.GetFollowersRequest, v1.GetFollowersResponse](
 			httpClient,
 			baseURL+UserServiceGetFollowersProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetFollowers")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getFollowing: connect.NewClient[v1.GetFollowingRequest, v1.GetFollowingResponse](
 			httpClient,
 			baseURL+UserServiceGetFollowingProcedure,
-			connect.WithSchema(userServiceMethods.ByName("GetFollowing")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
@@ -321,96 +305,80 @@ type UserServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	userServiceMethods := v1.File_user_v1_user_proto.Services().ByName("UserService").Methods()
 	userServiceCreateUserHandler := connect.NewUnaryHandler(
 		UserServiceCreateUserProcedure,
 		svc.CreateUser,
-		connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceGetUserHandler := connect.NewUnaryHandler(
 		UserServiceGetUserProcedure,
 		svc.GetUser,
-		connect.WithSchema(userServiceMethods.ByName("GetUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceUpdateUserHandler := connect.NewUnaryHandler(
 		UserServiceUpdateUserProcedure,
 		svc.UpdateUser,
-		connect.WithSchema(userServiceMethods.ByName("UpdateUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceDeleteUserHandler := connect.NewUnaryHandler(
 		UserServiceDeleteUserProcedure,
 		svc.DeleteUser,
-		connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceListUsersHandler := connect.NewUnaryHandler(
 		UserServiceListUsersProcedure,
 		svc.ListUsers,
-		connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceAuthenticateHandler := connect.NewUnaryHandler(
 		UserServiceAuthenticateProcedure,
 		svc.Authenticate,
-		connect.WithSchema(userServiceMethods.ByName("Authenticate")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceRefreshTokenHandler := connect.NewUnaryHandler(
 		UserServiceRefreshTokenProcedure,
 		svc.RefreshToken,
-		connect.WithSchema(userServiceMethods.ByName("RefreshToken")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceValidateTokenHandler := connect.NewUnaryHandler(
 		UserServiceValidateTokenProcedure,
 		svc.ValidateToken,
-		connect.WithSchema(userServiceMethods.ByName("ValidateToken")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceLogoutHandler := connect.NewUnaryHandler(
 		UserServiceLogoutProcedure,
 		svc.Logout,
-		connect.WithSchema(userServiceMethods.ByName("Logout")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceSendOTPHandler := connect.NewUnaryHandler(
 		UserServiceSendOTPProcedure,
 		svc.SendOTP,
-		connect.WithSchema(userServiceMethods.ByName("SendOTP")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceVerifyOTPHandler := connect.NewUnaryHandler(
 		UserServiceVerifyOTPProcedure,
 		svc.VerifyOTP,
-		connect.WithSchema(userServiceMethods.ByName("VerifyOTP")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceFollowUserHandler := connect.NewUnaryHandler(
 		UserServiceFollowUserProcedure,
 		svc.FollowUser,
-		connect.WithSchema(userServiceMethods.ByName("FollowUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceUnfollowUserHandler := connect.NewUnaryHandler(
 		UserServiceUnfollowUserProcedure,
 		svc.UnfollowUser,
-		connect.WithSchema(userServiceMethods.ByName("UnfollowUser")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceGetFollowersHandler := connect.NewUnaryHandler(
 		UserServiceGetFollowersProcedure,
 		svc.GetFollowers,
-		connect.WithSchema(userServiceMethods.ByName("GetFollowers")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	userServiceGetFollowingHandler := connect.NewUnaryHandler(
 		UserServiceGetFollowingProcedure,
 		svc.GetFollowing,
-		connect.WithSchema(userServiceMethods.ByName("GetFollowing")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/user.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

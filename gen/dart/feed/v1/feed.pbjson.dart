@@ -1,15 +1,13 @@
-// This is a generated file - do not edit.
 //
-// Generated from feed/v1/feed.proto.
-
-// @dart = 3.3
+//  Generated code. Do not modify.
+//  source: feed/v1/feed.proto
+//
+// @dart = 2.12
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names
-// ignore_for_file: curly_braces_in_flow_control_structures
-// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
-// ignore_for_file: unused_import
+// ignore_for_file: constant_identifier_names, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_final_fields
+// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -51,14 +49,7 @@ const GetFeedRequest$json = {
   '1': 'GetFeedRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -71,22 +62,8 @@ final $typed_data.Uint8List getFeedRequestDescriptor = $convert.base64Decode(
 const GetFeedResponse$json = {
   '1': 'GetFeedResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.feed.v1.FeedVideo',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.feed.v1.FeedVideo', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -101,14 +78,7 @@ const GetForYouFeedRequest$json = {
   '1': 'GetForYouFeedRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -121,22 +91,8 @@ final $typed_data.Uint8List getForYouFeedRequestDescriptor = $convert.base64Deco
 const GetForYouFeedResponse$json = {
   '1': 'GetForYouFeedResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.feed.v1.FeedVideo',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.feed.v1.FeedVideo', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -150,14 +106,7 @@ final $typed_data.Uint8List getForYouFeedResponseDescriptor = $convert.base64Dec
 const GetTrendingRequest$json = {
   '1': 'GetTrendingRequest',
   '2': [
-    {
-      '1': 'pagination',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 1, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
     {'1': 'period', '3': 2, '4': 1, '5': 9, '10': 'period'},
   ],
 };
@@ -171,22 +120,8 @@ final $typed_data.Uint8List getTrendingRequestDescriptor = $convert.base64Decode
 const GetTrendingResponse$json = {
   '1': 'GetTrendingResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.feed.v1.FeedVideo',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.feed.v1.FeedVideo', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -205,9 +140,8 @@ const RefreshFeedRequest$json = {
 };
 
 /// Descriptor for `RefreshFeedRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List refreshFeedRequestDescriptor =
-    $convert.base64Decode(
-        'ChJSZWZyZXNoRmVlZFJlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklk');
+final $typed_data.Uint8List refreshFeedRequestDescriptor = $convert.base64Decode(
+    'ChJSZWZyZXNoRmVlZFJlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklk');
 
 @$core.Deprecated('Use refreshFeedResponseDescriptor instead')
 const RefreshFeedResponse$json = {
@@ -228,88 +162,44 @@ const GetRecommendedVideosRequest$json = {
   '1': 'GetRecommendedVideosRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
 /// Descriptor for `GetRecommendedVideosRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getRecommendedVideosRequestDescriptor =
-    $convert.base64Decode(
-        'ChtHZXRSZWNvbW1lbmRlZFZpZGVvc1JlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklkEj'
-        'wKCnBhZ2luYXRpb24YAiABKAsyHC5jb21tb24udjEuUGFnaW5hdGlvblJlcXVlc3RSCnBhZ2lu'
-        'YXRpb24=');
+final $typed_data.Uint8List getRecommendedVideosRequestDescriptor = $convert.base64Decode(
+    'ChtHZXRSZWNvbW1lbmRlZFZpZGVvc1JlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklkEj'
+    'wKCnBhZ2luYXRpb24YAiABKAsyHC5jb21tb24udjEuUGFnaW5hdGlvblJlcXVlc3RSCnBhZ2lu'
+    'YXRpb24=');
 
 @$core.Deprecated('Use getRecommendedVideosResponseDescriptor instead')
 const GetRecommendedVideosResponse$json = {
   '1': 'GetRecommendedVideosResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.feed.v1.FeedVideo',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.feed.v1.FeedVideo', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
 /// Descriptor for `GetRecommendedVideosResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getRecommendedVideosResponseDescriptor =
-    $convert.base64Decode(
-        'ChxHZXRSZWNvbW1lbmRlZFZpZGVvc1Jlc3BvbnNlEioKBnZpZGVvcxgBIAMoCzISLmZlZWQudj'
-        'EuRmVlZFZpZGVvUgZ2aWRlb3MSPQoKcGFnaW5hdGlvbhgCIAEoCzIdLmNvbW1vbi52MS5QYWdp'
-        'bmF0aW9uUmVzcG9uc2VSCnBhZ2luYXRpb24=');
+final $typed_data.Uint8List getRecommendedVideosResponseDescriptor = $convert.base64Decode(
+    'ChxHZXRSZWNvbW1lbmRlZFZpZGVvc1Jlc3BvbnNlEioKBnZpZGVvcxgBIAMoCzISLmZlZWQudj'
+    'EuRmVlZFZpZGVvUgZ2aWRlb3MSPQoKcGFnaW5hdGlvbhgCIAEoCzIdLmNvbW1vbi52MS5QYWdp'
+    'bmF0aW9uUmVzcG9uc2VSCnBhZ2luYXRpb24=');
 
 const $core.Map<$core.String, $core.dynamic> FeedServiceBase$json = {
   '1': 'FeedService',
   '2': [
-    {
-      '1': 'GetFeed',
-      '2': '.feed.v1.GetFeedRequest',
-      '3': '.feed.v1.GetFeedResponse'
-    },
-    {
-      '1': 'GetForYouFeed',
-      '2': '.feed.v1.GetForYouFeedRequest',
-      '3': '.feed.v1.GetForYouFeedResponse'
-    },
-    {
-      '1': 'GetTrending',
-      '2': '.feed.v1.GetTrendingRequest',
-      '3': '.feed.v1.GetTrendingResponse'
-    },
-    {
-      '1': 'RefreshFeed',
-      '2': '.feed.v1.RefreshFeedRequest',
-      '3': '.feed.v1.RefreshFeedResponse'
-    },
-    {
-      '1': 'GetRecommendedVideos',
-      '2': '.feed.v1.GetRecommendedVideosRequest',
-      '3': '.feed.v1.GetRecommendedVideosResponse'
-    },
+    {'1': 'GetFeed', '2': '.feed.v1.GetFeedRequest', '3': '.feed.v1.GetFeedResponse'},
+    {'1': 'GetForYouFeed', '2': '.feed.v1.GetForYouFeedRequest', '3': '.feed.v1.GetForYouFeedResponse'},
+    {'1': 'GetTrending', '2': '.feed.v1.GetTrendingRequest', '3': '.feed.v1.GetTrendingResponse'},
+    {'1': 'RefreshFeed', '2': '.feed.v1.RefreshFeedRequest', '3': '.feed.v1.RefreshFeedResponse'},
+    {'1': 'GetRecommendedVideos', '2': '.feed.v1.GetRecommendedVideosRequest', '3': '.feed.v1.GetRecommendedVideosResponse'},
   ],
 };
 
 @$core.Deprecated('Use feedServiceDescriptor instead')
-const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-    FeedServiceBase$messageJson = {
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> FeedServiceBase$messageJson = {
   '.feed.v1.GetFeedRequest': GetFeedRequest$json,
   '.common.v1.PaginationRequest': $0.PaginationRequest$json,
   '.feed.v1.GetFeedResponse': GetFeedResponse$json,
@@ -335,3 +225,4 @@ final $typed_data.Uint8List feedServiceDescriptor = $convert.base64Decode(
     'VlZC52MS5SZWZyZXNoRmVlZFJlc3BvbnNlEmMKFEdldFJlY29tbWVuZGVkVmlkZW9zEiQuZmVl'
     'ZC52MS5HZXRSZWNvbW1lbmRlZFZpZGVvc1JlcXVlc3QaJS5mZWVkLnYxLkdldFJlY29tbWVuZG'
     'VkVmlkZW9zUmVzcG9uc2U=');
+

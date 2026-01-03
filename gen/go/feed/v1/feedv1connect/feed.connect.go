@@ -8,7 +8,7 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	v1 "github.com/neosenth/vihi-proto-registry/gen/go/feed/v1"
+	v1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/feed/v1"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect.IsAtLeastVersion0_1_0
 
 const (
 	// FeedServiceName is the fully-qualified name of the FeedService service.
@@ -66,37 +66,31 @@ type FeedServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewFeedServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) FeedServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	feedServiceMethods := v1.File_feed_v1_feed_proto.Services().ByName("FeedService").Methods()
 	return &feedServiceClient{
 		getFeed: connect.NewClient[v1.GetFeedRequest, v1.GetFeedResponse](
 			httpClient,
 			baseURL+FeedServiceGetFeedProcedure,
-			connect.WithSchema(feedServiceMethods.ByName("GetFeed")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getForYouFeed: connect.NewClient[v1.GetForYouFeedRequest, v1.GetForYouFeedResponse](
 			httpClient,
 			baseURL+FeedServiceGetForYouFeedProcedure,
-			connect.WithSchema(feedServiceMethods.ByName("GetForYouFeed")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getTrending: connect.NewClient[v1.GetTrendingRequest, v1.GetTrendingResponse](
 			httpClient,
 			baseURL+FeedServiceGetTrendingProcedure,
-			connect.WithSchema(feedServiceMethods.ByName("GetTrending")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		refreshFeed: connect.NewClient[v1.RefreshFeedRequest, v1.RefreshFeedResponse](
 			httpClient,
 			baseURL+FeedServiceRefreshFeedProcedure,
-			connect.WithSchema(feedServiceMethods.ByName("RefreshFeed")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getRecommendedVideos: connect.NewClient[v1.GetRecommendedVideosRequest, v1.GetRecommendedVideosResponse](
 			httpClient,
 			baseURL+FeedServiceGetRecommendedVideosProcedure,
-			connect.WithSchema(feedServiceMethods.ByName("GetRecommendedVideos")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
@@ -151,36 +145,30 @@ type FeedServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewFeedServiceHandler(svc FeedServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	feedServiceMethods := v1.File_feed_v1_feed_proto.Services().ByName("FeedService").Methods()
 	feedServiceGetFeedHandler := connect.NewUnaryHandler(
 		FeedServiceGetFeedProcedure,
 		svc.GetFeed,
-		connect.WithSchema(feedServiceMethods.ByName("GetFeed")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	feedServiceGetForYouFeedHandler := connect.NewUnaryHandler(
 		FeedServiceGetForYouFeedProcedure,
 		svc.GetForYouFeed,
-		connect.WithSchema(feedServiceMethods.ByName("GetForYouFeed")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	feedServiceGetTrendingHandler := connect.NewUnaryHandler(
 		FeedServiceGetTrendingProcedure,
 		svc.GetTrending,
-		connect.WithSchema(feedServiceMethods.ByName("GetTrending")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	feedServiceRefreshFeedHandler := connect.NewUnaryHandler(
 		FeedServiceRefreshFeedProcedure,
 		svc.RefreshFeed,
-		connect.WithSchema(feedServiceMethods.ByName("RefreshFeed")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	feedServiceGetRecommendedVideosHandler := connect.NewUnaryHandler(
 		FeedServiceGetRecommendedVideosProcedure,
 		svc.GetRecommendedVideos,
-		connect.WithSchema(feedServiceMethods.ByName("GetRecommendedVideos")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/feed.v1.FeedService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

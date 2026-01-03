@@ -8,7 +8,7 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	v1 "github.com/neosenth/vihi-proto-registry/gen/go/video/v1"
+	v1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/video/v1"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect.IsAtLeastVersion0_1_0
 
 const (
 	// VideoServiceName is the fully-qualified name of the VideoService service.
@@ -76,49 +76,41 @@ type VideoServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewVideoServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) VideoServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	videoServiceMethods := v1.File_video_v1_video_proto.Services().ByName("VideoService").Methods()
 	return &videoServiceClient{
 		uploadVideo: connect.NewClient[v1.UploadVideoRequest, v1.UploadVideoResponse](
 			httpClient,
 			baseURL+VideoServiceUploadVideoProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("UploadVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getVideo: connect.NewClient[v1.GetVideoRequest, v1.GetVideoResponse](
 			httpClient,
 			baseURL+VideoServiceGetVideoProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("GetVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		deleteVideo: connect.NewClient[v1.DeleteVideoRequest, v1.DeleteVideoResponse](
 			httpClient,
 			baseURL+VideoServiceDeleteVideoProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("DeleteVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		listVideos: connect.NewClient[v1.ListVideosRequest, v1.ListVideosResponse](
 			httpClient,
 			baseURL+VideoServiceListVideosProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("ListVideos")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getUserVideos: connect.NewClient[v1.GetUserVideosRequest, v1.GetUserVideosResponse](
 			httpClient,
 			baseURL+VideoServiceGetUserVideosProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("GetUserVideos")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getVideoStats: connect.NewClient[v1.GetVideoStatsRequest, v1.GetVideoStatsResponse](
 			httpClient,
 			baseURL+VideoServiceGetVideoStatsProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("GetVideoStats")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		updateVideoMetadata: connect.NewClient[v1.UpdateVideoMetadataRequest, v1.UpdateVideoMetadataResponse](
 			httpClient,
 			baseURL+VideoServiceUpdateVideoMetadataProcedure,
-			connect.WithSchema(videoServiceMethods.ByName("UpdateVideoMetadata")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
@@ -188,48 +180,40 @@ type VideoServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewVideoServiceHandler(svc VideoServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	videoServiceMethods := v1.File_video_v1_video_proto.Services().ByName("VideoService").Methods()
 	videoServiceUploadVideoHandler := connect.NewUnaryHandler(
 		VideoServiceUploadVideoProcedure,
 		svc.UploadVideo,
-		connect.WithSchema(videoServiceMethods.ByName("UploadVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceGetVideoHandler := connect.NewUnaryHandler(
 		VideoServiceGetVideoProcedure,
 		svc.GetVideo,
-		connect.WithSchema(videoServiceMethods.ByName("GetVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceDeleteVideoHandler := connect.NewUnaryHandler(
 		VideoServiceDeleteVideoProcedure,
 		svc.DeleteVideo,
-		connect.WithSchema(videoServiceMethods.ByName("DeleteVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceListVideosHandler := connect.NewUnaryHandler(
 		VideoServiceListVideosProcedure,
 		svc.ListVideos,
-		connect.WithSchema(videoServiceMethods.ByName("ListVideos")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceGetUserVideosHandler := connect.NewUnaryHandler(
 		VideoServiceGetUserVideosProcedure,
 		svc.GetUserVideos,
-		connect.WithSchema(videoServiceMethods.ByName("GetUserVideos")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceGetVideoStatsHandler := connect.NewUnaryHandler(
 		VideoServiceGetVideoStatsProcedure,
 		svc.GetVideoStats,
-		connect.WithSchema(videoServiceMethods.ByName("GetVideoStats")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	videoServiceUpdateVideoMetadataHandler := connect.NewUnaryHandler(
 		VideoServiceUpdateVideoMetadataProcedure,
 		svc.UpdateVideoMetadata,
-		connect.WithSchema(videoServiceMethods.ByName("UpdateVideoMetadata")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/video.v1.VideoService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

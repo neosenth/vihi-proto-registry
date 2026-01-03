@@ -1,15 +1,13 @@
-// This is a generated file - do not edit.
 //
-// Generated from interaction/v1/interaction.proto.
-
-// @dart = 3.3
+//  Generated code. Do not modify.
+//  source: interaction/v1/interaction.proto
+//
+// @dart = 2.12
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names
-// ignore_for_file: curly_braces_in_flow_control_structures
-// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
-// ignore_for_file: unused_import
+// ignore_for_file: constant_identifier_names, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_final_fields
+// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -78,14 +76,7 @@ const GetLikesRequest$json = {
   '1': 'GetLikesRequest',
   '2': [
     {'1': 'video_id', '3': 1, '4': 1, '5': 9, '10': 'videoId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -100,14 +91,7 @@ const GetLikesResponse$json = {
   '2': [
     {'1': 'user_ids', '3': 1, '4': 3, '5': 9, '10': 'userIds'},
     {'1': 'total_count', '3': 2, '4': 1, '5': 3, '10': 'totalCount'},
-    {
-      '1': 'pagination',
-      '3': 3,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 3, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -188,14 +172,7 @@ final $typed_data.Uint8List createCommentRequestDescriptor = $convert.base64Deco
 const CreateCommentResponse$json = {
   '1': 'CreateCommentResponse',
   '2': [
-    {
-      '1': 'comment',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.interaction.v1.Comment',
-      '10': 'comment'
-    },
+    {'1': 'comment', '3': 1, '4': 1, '5': 11, '6': '.interaction.v1.Comment', '10': 'comment'},
   ],
 };
 
@@ -227,23 +204,15 @@ const DeleteCommentResponse$json = {
 };
 
 /// Descriptor for `DeleteCommentResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List deleteCommentResponseDescriptor =
-    $convert.base64Decode(
-        'ChVEZWxldGVDb21tZW50UmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
+final $typed_data.Uint8List deleteCommentResponseDescriptor = $convert.base64Decode(
+    'ChVEZWxldGVDb21tZW50UmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
 
 @$core.Deprecated('Use getCommentsRequestDescriptor instead')
 const GetCommentsRequest$json = {
   '1': 'GetCommentsRequest',
   '2': [
     {'1': 'video_id', '3': 1, '4': 1, '5': 9, '10': 'videoId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -256,22 +225,8 @@ final $typed_data.Uint8List getCommentsRequestDescriptor = $convert.base64Decode
 const GetCommentsResponse$json = {
   '1': 'GetCommentsResponse',
   '2': [
-    {
-      '1': 'comments',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.interaction.v1.Comment',
-      '10': 'comments'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'comments', '3': 1, '4': 3, '5': 11, '6': '.interaction.v1.Comment', '10': 'comments'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -286,14 +241,7 @@ const GetCommentRepliesRequest$json = {
   '1': 'GetCommentRepliesRequest',
   '2': [
     {'1': 'comment_id', '3': 1, '4': 1, '5': 9, '10': 'commentId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -307,22 +255,8 @@ final $typed_data.Uint8List getCommentRepliesRequestDescriptor = $convert.base64
 const GetCommentRepliesResponse$json = {
   '1': 'GetCommentRepliesResponse',
   '2': [
-    {
-      '1': 'replies',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.interaction.v1.Comment',
-      '10': 'replies'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'replies', '3': 1, '4': 3, '5': 11, '6': '.interaction.v1.Comment', '10': 'replies'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -384,69 +318,27 @@ const BookmarkVideoResponse$json = {
 };
 
 /// Descriptor for `BookmarkVideoResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List bookmarkVideoResponseDescriptor =
-    $convert.base64Decode(
-        'ChVCb29rbWFya1ZpZGVvUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
+final $typed_data.Uint8List bookmarkVideoResponseDescriptor = $convert.base64Decode(
+    'ChVCb29rbWFya1ZpZGVvUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
 
 const $core.Map<$core.String, $core.dynamic> InteractionServiceBase$json = {
   '1': 'InteractionService',
   '2': [
-    {
-      '1': 'LikeVideo',
-      '2': '.interaction.v1.LikeVideoRequest',
-      '3': '.interaction.v1.LikeVideoResponse'
-    },
-    {
-      '1': 'UnlikeVideo',
-      '2': '.interaction.v1.UnlikeVideoRequest',
-      '3': '.interaction.v1.UnlikeVideoResponse'
-    },
-    {
-      '1': 'GetLikes',
-      '2': '.interaction.v1.GetLikesRequest',
-      '3': '.interaction.v1.GetLikesResponse'
-    },
-    {
-      '1': 'IsLiked',
-      '2': '.interaction.v1.IsLikedRequest',
-      '3': '.interaction.v1.IsLikedResponse'
-    },
-    {
-      '1': 'CreateComment',
-      '2': '.interaction.v1.CreateCommentRequest',
-      '3': '.interaction.v1.CreateCommentResponse'
-    },
-    {
-      '1': 'DeleteComment',
-      '2': '.interaction.v1.DeleteCommentRequest',
-      '3': '.interaction.v1.DeleteCommentResponse'
-    },
-    {
-      '1': 'GetComments',
-      '2': '.interaction.v1.GetCommentsRequest',
-      '3': '.interaction.v1.GetCommentsResponse'
-    },
-    {
-      '1': 'GetCommentReplies',
-      '2': '.interaction.v1.GetCommentRepliesRequest',
-      '3': '.interaction.v1.GetCommentRepliesResponse'
-    },
-    {
-      '1': 'ShareVideo',
-      '2': '.interaction.v1.ShareVideoRequest',
-      '3': '.interaction.v1.ShareVideoResponse'
-    },
-    {
-      '1': 'BookmarkVideo',
-      '2': '.interaction.v1.BookmarkVideoRequest',
-      '3': '.interaction.v1.BookmarkVideoResponse'
-    },
+    {'1': 'LikeVideo', '2': '.interaction.v1.LikeVideoRequest', '3': '.interaction.v1.LikeVideoResponse'},
+    {'1': 'UnlikeVideo', '2': '.interaction.v1.UnlikeVideoRequest', '3': '.interaction.v1.UnlikeVideoResponse'},
+    {'1': 'GetLikes', '2': '.interaction.v1.GetLikesRequest', '3': '.interaction.v1.GetLikesResponse'},
+    {'1': 'IsLiked', '2': '.interaction.v1.IsLikedRequest', '3': '.interaction.v1.IsLikedResponse'},
+    {'1': 'CreateComment', '2': '.interaction.v1.CreateCommentRequest', '3': '.interaction.v1.CreateCommentResponse'},
+    {'1': 'DeleteComment', '2': '.interaction.v1.DeleteCommentRequest', '3': '.interaction.v1.DeleteCommentResponse'},
+    {'1': 'GetComments', '2': '.interaction.v1.GetCommentsRequest', '3': '.interaction.v1.GetCommentsResponse'},
+    {'1': 'GetCommentReplies', '2': '.interaction.v1.GetCommentRepliesRequest', '3': '.interaction.v1.GetCommentRepliesResponse'},
+    {'1': 'ShareVideo', '2': '.interaction.v1.ShareVideoRequest', '3': '.interaction.v1.ShareVideoResponse'},
+    {'1': 'BookmarkVideo', '2': '.interaction.v1.BookmarkVideoRequest', '3': '.interaction.v1.BookmarkVideoResponse'},
   ],
 };
 
 @$core.Deprecated('Use interactionServiceDescriptor instead')
-const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-    InteractionServiceBase$messageJson = {
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> InteractionServiceBase$messageJson = {
   '.interaction.v1.LikeVideoRequest': LikeVideoRequest$json,
   '.interaction.v1.LikeVideoResponse': LikeVideoResponse$json,
   '.interaction.v1.UnlikeVideoRequest': UnlikeVideoRequest$json,
@@ -491,3 +383,4 @@ final $typed_data.Uint8List interactionServiceDescriptor = $convert.base64Decode
     'Ii5pbnRlcmFjdGlvbi52MS5TaGFyZVZpZGVvUmVzcG9uc2USXAoNQm9va21hcmtWaWRlbxIkLm'
     'ludGVyYWN0aW9uLnYxLkJvb2ttYXJrVmlkZW9SZXF1ZXN0GiUuaW50ZXJhY3Rpb24udjEuQm9v'
     'a21hcmtWaWRlb1Jlc3BvbnNl');
+

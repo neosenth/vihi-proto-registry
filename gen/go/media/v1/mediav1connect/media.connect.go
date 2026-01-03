@@ -8,7 +8,7 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	v1 "github.com/neosenth/vihi-proto-registry/gen/go/media/v1"
+	v1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/media/v1"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect.IsAtLeastVersion0_1_0
 
 const (
 	// MediaServiceName is the fully-qualified name of the MediaService service.
@@ -57,19 +57,16 @@ type MediaServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewMediaServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) MediaServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	mediaServiceMethods := v1.File_media_v1_media_proto.Services().ByName("MediaService").Methods()
 	return &mediaServiceClient{
 		getProcessingStatus: connect.NewClient[v1.GetProcessingStatusRequest, v1.GetProcessingStatusResponse](
 			httpClient,
 			baseURL+MediaServiceGetProcessingStatusProcedure,
-			connect.WithSchema(mediaServiceMethods.ByName("GetProcessingStatus")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		listProcessingJobs: connect.NewClient[v1.ListProcessingJobsRequest, v1.ListProcessingJobsResponse](
 			httpClient,
 			baseURL+MediaServiceListProcessingJobsProcedure,
-			connect.WithSchema(mediaServiceMethods.ByName("ListProcessingJobs")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
@@ -103,18 +100,15 @@ type MediaServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewMediaServiceHandler(svc MediaServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	mediaServiceMethods := v1.File_media_v1_media_proto.Services().ByName("MediaService").Methods()
 	mediaServiceGetProcessingStatusHandler := connect.NewUnaryHandler(
 		MediaServiceGetProcessingStatusProcedure,
 		svc.GetProcessingStatus,
-		connect.WithSchema(mediaServiceMethods.ByName("GetProcessingStatus")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	mediaServiceListProcessingJobsHandler := connect.NewUnaryHandler(
 		MediaServiceListProcessingJobsProcedure,
 		svc.ListProcessingJobs,
-		connect.WithSchema(mediaServiceMethods.ByName("ListProcessingJobs")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/media.v1.MediaService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

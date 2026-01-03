@@ -8,7 +8,7 @@ import (
 	connect "connectrpc.com/connect"
 	context "context"
 	errors "errors"
-	v1 "github.com/neosenth/vihi-proto-registry/gen/go/interaction/v1"
+	v1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/interaction/v1"
 	http "net/http"
 	strings "strings"
 )
@@ -18,7 +18,7 @@ import (
 // generated with a version of connect newer than the one compiled into your binary. You can fix the
 // problem by either regenerating this code with an older version of connect or updating the connect
 // version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
+const _ = connect.IsAtLeastVersion0_1_0
 
 const (
 	// InteractionServiceName is the fully-qualified name of the InteractionService service.
@@ -91,67 +91,56 @@ type InteractionServiceClient interface {
 // http://api.acme.com or https://acme.com/grpc).
 func NewInteractionServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) InteractionServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
-	interactionServiceMethods := v1.File_interaction_v1_interaction_proto.Services().ByName("InteractionService").Methods()
 	return &interactionServiceClient{
 		likeVideo: connect.NewClient[v1.LikeVideoRequest, v1.LikeVideoResponse](
 			httpClient,
 			baseURL+InteractionServiceLikeVideoProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("LikeVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		unlikeVideo: connect.NewClient[v1.UnlikeVideoRequest, v1.UnlikeVideoResponse](
 			httpClient,
 			baseURL+InteractionServiceUnlikeVideoProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("UnlikeVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getLikes: connect.NewClient[v1.GetLikesRequest, v1.GetLikesResponse](
 			httpClient,
 			baseURL+InteractionServiceGetLikesProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("GetLikes")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		isLiked: connect.NewClient[v1.IsLikedRequest, v1.IsLikedResponse](
 			httpClient,
 			baseURL+InteractionServiceIsLikedProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("IsLiked")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		createComment: connect.NewClient[v1.CreateCommentRequest, v1.CreateCommentResponse](
 			httpClient,
 			baseURL+InteractionServiceCreateCommentProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("CreateComment")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		deleteComment: connect.NewClient[v1.DeleteCommentRequest, v1.DeleteCommentResponse](
 			httpClient,
 			baseURL+InteractionServiceDeleteCommentProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("DeleteComment")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getComments: connect.NewClient[v1.GetCommentsRequest, v1.GetCommentsResponse](
 			httpClient,
 			baseURL+InteractionServiceGetCommentsProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("GetComments")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		getCommentReplies: connect.NewClient[v1.GetCommentRepliesRequest, v1.GetCommentRepliesResponse](
 			httpClient,
 			baseURL+InteractionServiceGetCommentRepliesProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("GetCommentReplies")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		shareVideo: connect.NewClient[v1.ShareVideoRequest, v1.ShareVideoResponse](
 			httpClient,
 			baseURL+InteractionServiceShareVideoProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("ShareVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 		bookmarkVideo: connect.NewClient[v1.BookmarkVideoRequest, v1.BookmarkVideoResponse](
 			httpClient,
 			baseURL+InteractionServiceBookmarkVideoProcedure,
-			connect.WithSchema(interactionServiceMethods.ByName("BookmarkVideo")),
-			connect.WithClientOptions(opts...),
+			opts...,
 		),
 	}
 }
@@ -243,66 +232,55 @@ type InteractionServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewInteractionServiceHandler(svc InteractionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	interactionServiceMethods := v1.File_interaction_v1_interaction_proto.Services().ByName("InteractionService").Methods()
 	interactionServiceLikeVideoHandler := connect.NewUnaryHandler(
 		InteractionServiceLikeVideoProcedure,
 		svc.LikeVideo,
-		connect.WithSchema(interactionServiceMethods.ByName("LikeVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceUnlikeVideoHandler := connect.NewUnaryHandler(
 		InteractionServiceUnlikeVideoProcedure,
 		svc.UnlikeVideo,
-		connect.WithSchema(interactionServiceMethods.ByName("UnlikeVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceGetLikesHandler := connect.NewUnaryHandler(
 		InteractionServiceGetLikesProcedure,
 		svc.GetLikes,
-		connect.WithSchema(interactionServiceMethods.ByName("GetLikes")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceIsLikedHandler := connect.NewUnaryHandler(
 		InteractionServiceIsLikedProcedure,
 		svc.IsLiked,
-		connect.WithSchema(interactionServiceMethods.ByName("IsLiked")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceCreateCommentHandler := connect.NewUnaryHandler(
 		InteractionServiceCreateCommentProcedure,
 		svc.CreateComment,
-		connect.WithSchema(interactionServiceMethods.ByName("CreateComment")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceDeleteCommentHandler := connect.NewUnaryHandler(
 		InteractionServiceDeleteCommentProcedure,
 		svc.DeleteComment,
-		connect.WithSchema(interactionServiceMethods.ByName("DeleteComment")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceGetCommentsHandler := connect.NewUnaryHandler(
 		InteractionServiceGetCommentsProcedure,
 		svc.GetComments,
-		connect.WithSchema(interactionServiceMethods.ByName("GetComments")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceGetCommentRepliesHandler := connect.NewUnaryHandler(
 		InteractionServiceGetCommentRepliesProcedure,
 		svc.GetCommentReplies,
-		connect.WithSchema(interactionServiceMethods.ByName("GetCommentReplies")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceShareVideoHandler := connect.NewUnaryHandler(
 		InteractionServiceShareVideoProcedure,
 		svc.ShareVideo,
-		connect.WithSchema(interactionServiceMethods.ByName("ShareVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	interactionServiceBookmarkVideoHandler := connect.NewUnaryHandler(
 		InteractionServiceBookmarkVideoProcedure,
 		svc.BookmarkVideo,
-		connect.WithSchema(interactionServiceMethods.ByName("BookmarkVideo")),
-		connect.WithHandlerOptions(opts...),
+		opts...,
 	)
 	return "/interaction.v1.InteractionService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

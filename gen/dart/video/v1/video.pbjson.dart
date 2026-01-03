@@ -1,15 +1,13 @@
-// This is a generated file - do not edit.
 //
-// Generated from video/v1/video.proto.
-
-// @dart = 3.3
+//  Generated code. Do not modify.
+//  source: video/v1/video.proto
+//
+// @dart = 2.12
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names
-// ignore_for_file: curly_braces_in_flow_control_structures
-// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
-// ignore_for_file: unused_import
+// ignore_for_file: constant_identifier_names, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_final_fields
+// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -45,14 +43,7 @@ const Video$json = {
     {'1': 'user_id', '3': 2, '4': 1, '5': 9, '10': 'userId'},
     {'1': 'title', '3': 3, '4': 1, '5': 9, '10': 'title'},
     {'1': 'description', '3': 4, '4': 1, '5': 9, '10': 'description'},
-    {
-      '1': 'status',
-      '3': 5,
-      '4': 1,
-      '5': 14,
-      '6': '.video.v1.VideoStatus',
-      '10': 'status'
-    },
+    {'1': 'status', '3': 5, '4': 1, '5': 14, '6': '.video.v1.VideoStatus', '10': 'status'},
     {'1': 'duration', '3': 6, '4': 1, '5': 5, '10': 'duration'},
     {'1': 'thumbnail_url', '3': 7, '4': 1, '5': 9, '10': 'thumbnailUrl'},
     {'1': 'view_count', '3': 8, '4': 1, '5': 3, '10': 'viewCount'},
@@ -87,13 +78,7 @@ const VideoMetadata$json = {
     {'1': 'width', '3': 6, '4': 1, '5': 5, '10': 'width'},
     {'1': 'height', '3': 7, '4': 1, '5': 5, '10': 'height'},
     {'1': 'duration', '3': 8, '4': 1, '5': 5, '10': 'duration'},
-    {
-      '1': 'processing_status',
-      '3': 9,
-      '4': 1,
-      '5': 9,
-      '10': 'processingStatus'
-    },
+    {'1': 'processing_status', '3': 9, '4': 1, '5': 9, '10': 'processingStatus'},
   ],
 };
 
@@ -130,14 +115,7 @@ final $typed_data.Uint8List uploadVideoRequestDescriptor = $convert.base64Decode
 const UploadVideoResponse$json = {
   '1': 'UploadVideoResponse',
   '2': [
-    {
-      '1': 'video',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.video.v1.Video',
-      '10': 'video'
-    },
+    {'1': 'video', '3': 1, '4': 1, '5': 11, '6': '.video.v1.Video', '10': 'video'},
     {'1': 'upload_url', '3': 2, '4': 1, '5': 9, '10': 'uploadUrl'},
   ],
 };
@@ -156,29 +134,15 @@ const GetVideoRequest$json = {
 };
 
 /// Descriptor for `GetVideoRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getVideoRequestDescriptor =
-    $convert.base64Decode('Cg9HZXRWaWRlb1JlcXVlc3QSDgoCaWQYASABKAlSAmlk');
+final $typed_data.Uint8List getVideoRequestDescriptor = $convert.base64Decode(
+    'Cg9HZXRWaWRlb1JlcXVlc3QSDgoCaWQYASABKAlSAmlk');
 
 @$core.Deprecated('Use getVideoResponseDescriptor instead')
 const GetVideoResponse$json = {
   '1': 'GetVideoResponse',
   '2': [
-    {
-      '1': 'video',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.video.v1.Video',
-      '10': 'video'
-    },
-    {
-      '1': 'metadata',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.video.v1.VideoMetadata',
-      '10': 'metadata'
-    },
+    {'1': 'video', '3': 1, '4': 1, '5': 11, '6': '.video.v1.Video', '10': 'video'},
+    {'1': 'metadata', '3': 2, '4': 1, '5': 11, '6': '.video.v1.VideoMetadata', '10': 'metadata'},
   ],
 };
 
@@ -210,30 +174,15 @@ const DeleteVideoResponse$json = {
 };
 
 /// Descriptor for `DeleteVideoResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List deleteVideoResponseDescriptor =
-    $convert.base64Decode(
-        'ChNEZWxldGVWaWRlb1Jlc3BvbnNlEhgKB3N1Y2Nlc3MYASABKAhSB3N1Y2Nlc3M=');
+final $typed_data.Uint8List deleteVideoResponseDescriptor = $convert.base64Decode(
+    'ChNEZWxldGVWaWRlb1Jlc3BvbnNlEhgKB3N1Y2Nlc3MYASABKAhSB3N1Y2Nlc3M=');
 
 @$core.Deprecated('Use listVideosRequestDescriptor instead')
 const ListVideosRequest$json = {
   '1': 'ListVideosRequest',
   '2': [
-    {
-      '1': 'pagination',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
-    {
-      '1': 'status',
-      '3': 2,
-      '4': 1,
-      '5': 14,
-      '6': '.video.v1.VideoStatus',
-      '10': 'status'
-    },
+    {'1': 'pagination', '3': 1, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
+    {'1': 'status', '3': 2, '4': 1, '5': 14, '6': '.video.v1.VideoStatus', '10': 'status'},
   ],
 };
 
@@ -247,22 +196,8 @@ final $typed_data.Uint8List listVideosRequestDescriptor = $convert.base64Decode(
 const ListVideosResponse$json = {
   '1': 'ListVideosResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.video.v1.Video',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.video.v1.Video', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -277,14 +212,7 @@ const GetUserVideosRequest$json = {
   '1': 'GetUserVideosRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -297,22 +225,8 @@ final $typed_data.Uint8List getUserVideosRequestDescriptor = $convert.base64Deco
 const GetUserVideosResponse$json = {
   '1': 'GetUserVideosResponse',
   '2': [
-    {
-      '1': 'videos',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.video.v1.Video',
-      '10': 'videos'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'videos', '3': 1, '4': 3, '5': 11, '6': '.video.v1.Video', '10': 'videos'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -331,8 +245,8 @@ const GetVideoStatsRequest$json = {
 };
 
 /// Descriptor for `GetVideoStatsRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getVideoStatsRequestDescriptor = $convert
-    .base64Decode('ChRHZXRWaWRlb1N0YXRzUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
+final $typed_data.Uint8List getVideoStatsRequestDescriptor = $convert.base64Decode(
+    'ChRHZXRWaWRlb1N0YXRzUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
 
 @$core.Deprecated('Use getVideoStatsResponseDescriptor instead')
 const GetVideoStatsResponse$json = {
@@ -358,24 +272,8 @@ const UpdateVideoMetadataRequest$json = {
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
     {'1': 'user_id', '3': 2, '4': 1, '5': 9, '10': 'userId'},
     {'1': 'title', '3': 3, '4': 1, '5': 9, '9': 0, '10': 'title', '17': true},
-    {
-      '1': 'description',
-      '3': 4,
-      '4': 1,
-      '5': 9,
-      '9': 1,
-      '10': 'description',
-      '17': true
-    },
-    {
-      '1': 'thumbnail_url',
-      '3': 5,
-      '4': 1,
-      '5': 9,
-      '9': 2,
-      '10': 'thumbnailUrl',
-      '17': true
-    },
+    {'1': 'description', '3': 4, '4': 1, '5': 9, '9': 1, '10': 'description', '17': true},
+    {'1': 'thumbnail_url', '3': 5, '4': 1, '5': 9, '9': 2, '10': 'thumbnailUrl', '17': true},
   ],
   '8': [
     {'1': '_title'},
@@ -395,67 +293,30 @@ final $typed_data.Uint8List updateVideoMetadataRequestDescriptor = $convert.base
 const UpdateVideoMetadataResponse$json = {
   '1': 'UpdateVideoMetadataResponse',
   '2': [
-    {
-      '1': 'video',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.video.v1.Video',
-      '10': 'video'
-    },
+    {'1': 'video', '3': 1, '4': 1, '5': 11, '6': '.video.v1.Video', '10': 'video'},
   ],
 };
 
 /// Descriptor for `UpdateVideoMetadataResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List updateVideoMetadataResponseDescriptor =
-    $convert.base64Decode(
-        'ChtVcGRhdGVWaWRlb01ldGFkYXRhUmVzcG9uc2USJQoFdmlkZW8YASABKAsyDy52aWRlby52MS'
-        '5WaWRlb1IFdmlkZW8=');
+final $typed_data.Uint8List updateVideoMetadataResponseDescriptor = $convert.base64Decode(
+    'ChtVcGRhdGVWaWRlb01ldGFkYXRhUmVzcG9uc2USJQoFdmlkZW8YASABKAsyDy52aWRlby52MS'
+    '5WaWRlb1IFdmlkZW8=');
 
 const $core.Map<$core.String, $core.dynamic> VideoServiceBase$json = {
   '1': 'VideoService',
   '2': [
-    {
-      '1': 'UploadVideo',
-      '2': '.video.v1.UploadVideoRequest',
-      '3': '.video.v1.UploadVideoResponse'
-    },
-    {
-      '1': 'GetVideo',
-      '2': '.video.v1.GetVideoRequest',
-      '3': '.video.v1.GetVideoResponse'
-    },
-    {
-      '1': 'DeleteVideo',
-      '2': '.video.v1.DeleteVideoRequest',
-      '3': '.video.v1.DeleteVideoResponse'
-    },
-    {
-      '1': 'ListVideos',
-      '2': '.video.v1.ListVideosRequest',
-      '3': '.video.v1.ListVideosResponse'
-    },
-    {
-      '1': 'GetUserVideos',
-      '2': '.video.v1.GetUserVideosRequest',
-      '3': '.video.v1.GetUserVideosResponse'
-    },
-    {
-      '1': 'GetVideoStats',
-      '2': '.video.v1.GetVideoStatsRequest',
-      '3': '.video.v1.GetVideoStatsResponse'
-    },
-    {
-      '1': 'UpdateVideoMetadata',
-      '2': '.video.v1.UpdateVideoMetadataRequest',
-      '3': '.video.v1.UpdateVideoMetadataResponse'
-    },
+    {'1': 'UploadVideo', '2': '.video.v1.UploadVideoRequest', '3': '.video.v1.UploadVideoResponse'},
+    {'1': 'GetVideo', '2': '.video.v1.GetVideoRequest', '3': '.video.v1.GetVideoResponse'},
+    {'1': 'DeleteVideo', '2': '.video.v1.DeleteVideoRequest', '3': '.video.v1.DeleteVideoResponse'},
+    {'1': 'ListVideos', '2': '.video.v1.ListVideosRequest', '3': '.video.v1.ListVideosResponse'},
+    {'1': 'GetUserVideos', '2': '.video.v1.GetUserVideosRequest', '3': '.video.v1.GetUserVideosResponse'},
+    {'1': 'GetVideoStats', '2': '.video.v1.GetVideoStatsRequest', '3': '.video.v1.GetVideoStatsResponse'},
+    {'1': 'UpdateVideoMetadata', '2': '.video.v1.UpdateVideoMetadataRequest', '3': '.video.v1.UpdateVideoMetadataResponse'},
   ],
 };
 
 @$core.Deprecated('Use videoServiceDescriptor instead')
-const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-    VideoServiceBase$messageJson = {
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> VideoServiceBase$messageJson = {
   '.video.v1.UploadVideoRequest': UploadVideoRequest$json,
   '.video.v1.UploadVideoResponse': UploadVideoResponse$json,
   '.video.v1.Video': Video$json,
@@ -489,3 +350,4 @@ final $typed_data.Uint8List videoServiceDescriptor = $convert.base64Decode(
     'by52MS5HZXRWaWRlb1N0YXRzUmVzcG9uc2USYgoTVXBkYXRlVmlkZW9NZXRhZGF0YRIkLnZpZG'
     'VvLnYxLlVwZGF0ZVZpZGVvTWV0YWRhdGFSZXF1ZXN0GiUudmlkZW8udjEuVXBkYXRlVmlkZW9N'
     'ZXRhZGF0YVJlc3BvbnNl');
+

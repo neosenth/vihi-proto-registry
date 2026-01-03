@@ -1,15 +1,13 @@
-// This is a generated file - do not edit.
 //
-// Generated from common/v1/errors.proto.
-
-// @dart = 3.3
+//  Generated code. Do not modify.
+//  source: common/v1/errors.proto
+//
+// @dart = 2.12
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names
-// ignore_for_file: curly_braces_in_flow_control_structures
-// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
-// ignore_for_file: unused_import
+// ignore_for_file: constant_identifier_names, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_final_fields
+// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -46,14 +44,7 @@ const Error$json = {
     {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
     {'1': 'message', '3': 2, '4': 1, '5': 9, '10': 'message'},
     {'1': 'trace_id', '3': 3, '4': 1, '5': 9, '10': 'traceId'},
-    {
-      '1': 'details',
-      '3': 4,
-      '4': 3,
-      '5': 11,
-      '6': '.common.v1.Error.DetailsEntry',
-      '10': 'details'
-    },
+    {'1': 'details', '3': 4, '4': 3, '5': 11, '6': '.common.v1.Error.DetailsEntry', '10': 'details'},
   ],
   '3': [Error_DetailsEntry$json],
 };
@@ -74,3 +65,4 @@ final $typed_data.Uint8List errorDescriptor = $convert.base64Decode(
     'oIdHJhY2VfaWQYAyABKAlSB3RyYWNlSWQSNwoHZGV0YWlscxgEIAMoCzIdLmNvbW1vbi52MS5F'
     'cnJvci5EZXRhaWxzRW50cnlSB2RldGFpbHMaOgoMRGV0YWlsc0VudHJ5EhAKA2tleRgBIAEoCV'
     'IDa2V5EhQKBXZhbHVlGAIgASgJUgV2YWx1ZToCOAE=');
+

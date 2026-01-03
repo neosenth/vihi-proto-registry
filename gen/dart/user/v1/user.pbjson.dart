@@ -1,15 +1,13 @@
-// This is a generated file - do not edit.
 //
-// Generated from user/v1/user.proto.
-
-// @dart = 3.3
+//  Generated code. Do not modify.
+//  source: user/v1/user.proto
+//
+// @dart = 2.12
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names
-// ignore_for_file: curly_braces_in_flow_control_structures
-// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
-// ignore_for_file: unused_import
+// ignore_for_file: constant_identifier_names, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_final_fields
+// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -115,8 +113,8 @@ const GetUserRequest$json = {
 };
 
 /// Descriptor for `GetUserRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getUserRequestDescriptor =
-    $convert.base64Decode('Cg5HZXRVc2VyUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
+final $typed_data.Uint8List getUserRequestDescriptor = $convert.base64Decode(
+    'Cg5HZXRVc2VyUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
 
 @$core.Deprecated('Use getUserResponseDescriptor instead')
 const GetUserResponse$json = {
@@ -135,26 +133,10 @@ const UpdateUserRequest$json = {
   '1': 'UpdateUserRequest',
   '2': [
     {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
-    {
-      '1': 'username',
-      '3': 2,
-      '4': 1,
-      '5': 9,
-      '9': 0,
-      '10': 'username',
-      '17': true
-    },
+    {'1': 'username', '3': 2, '4': 1, '5': 9, '9': 0, '10': 'username', '17': true},
     {'1': 'email', '3': 3, '4': 1, '5': 9, '9': 1, '10': 'email', '17': true},
     {'1': 'phone', '3': 4, '4': 1, '5': 9, '9': 2, '10': 'phone', '17': true},
-    {
-      '1': 'avatar_url',
-      '3': 5,
-      '4': 1,
-      '5': 9,
-      '9': 3,
-      '10': 'avatarUrl',
-      '17': true
-    },
+    {'1': 'avatar_url', '3': 5, '4': 1, '5': 9, '9': 3, '10': 'avatarUrl', '17': true},
     {'1': 'bio', '3': 6, '4': 1, '5': 9, '9': 4, '10': 'bio', '17': true},
   ],
   '8': [
@@ -196,8 +178,8 @@ const DeleteUserRequest$json = {
 };
 
 /// Descriptor for `DeleteUserRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List deleteUserRequestDescriptor =
-    $convert.base64Decode('ChFEZWxldGVVc2VyUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
+final $typed_data.Uint8List deleteUserRequestDescriptor = $convert.base64Decode(
+    'ChFEZWxldGVVc2VyUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQ=');
 
 @$core.Deprecated('Use deleteUserResponseDescriptor instead')
 const DeleteUserResponse$json = {
@@ -208,22 +190,14 @@ const DeleteUserResponse$json = {
 };
 
 /// Descriptor for `DeleteUserResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List deleteUserResponseDescriptor =
-    $convert.base64Decode(
-        'ChJEZWxldGVVc2VyUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
+final $typed_data.Uint8List deleteUserResponseDescriptor = $convert.base64Decode(
+    'ChJEZWxldGVVc2VyUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
 
 @$core.Deprecated('Use listUsersRequestDescriptor instead')
 const ListUsersRequest$json = {
   '1': 'ListUsersRequest',
   '2': [
-    {
-      '1': 'pagination',
-      '3': 1,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 1, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -236,22 +210,8 @@ final $typed_data.Uint8List listUsersRequestDescriptor = $convert.base64Decode(
 const ListUsersResponse$json = {
   '1': 'ListUsersResponse',
   '2': [
-    {
-      '1': 'users',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.user.v1.User',
-      '10': 'users'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'users', '3': 1, '4': 3, '5': 11, '6': '.user.v1.User', '10': 'users'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -330,9 +290,8 @@ const ValidateTokenRequest$json = {
 };
 
 /// Descriptor for `ValidateTokenRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List validateTokenRequestDescriptor =
-    $convert.base64Decode(
-        'ChRWYWxpZGF0ZVRva2VuUmVxdWVzdBIUCgV0b2tlbhgBIAEoCVIFdG9rZW4=');
+final $typed_data.Uint8List validateTokenRequestDescriptor = $convert.base64Decode(
+    'ChRWYWxpZGF0ZVRva2VuUmVxdWVzdBIUCgV0b2tlbhgBIAEoCVIFdG9rZW4=');
 
 @$core.Deprecated('Use validateTokenResponseDescriptor instead')
 const ValidateTokenResponse$json = {
@@ -370,30 +329,16 @@ const LogoutResponse$json = {
 };
 
 /// Descriptor for `LogoutResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List logoutResponseDescriptor = $convert
-    .base64Decode('Cg5Mb2dvdXRSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdWNjZXNz');
+final $typed_data.Uint8List logoutResponseDescriptor = $convert.base64Decode(
+    'Cg5Mb2dvdXRSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdWNjZXNz');
 
 @$core.Deprecated('Use sendOTPRequestDescriptor instead')
 const SendOTPRequest$json = {
   '1': 'SendOTPRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'type',
-      '3': 2,
-      '4': 1,
-      '5': 14,
-      '6': '.user.v1.OTPType',
-      '10': 'type'
-    },
-    {
-      '1': 'channel',
-      '3': 3,
-      '4': 1,
-      '5': 14,
-      '6': '.user.v1.OTPChannel',
-      '10': 'channel'
-    },
+    {'1': 'type', '3': 2, '4': 1, '5': 14, '6': '.user.v1.OTPType', '10': 'type'},
+    {'1': 'channel', '3': 3, '4': 1, '5': 14, '6': '.user.v1.OTPChannel', '10': 'channel'},
   ],
 };
 
@@ -423,14 +368,7 @@ const VerifyOTPRequest$json = {
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
     {'1': 'code', '3': 2, '4': 1, '5': 9, '10': 'code'},
-    {
-      '1': 'type',
-      '3': 3,
-      '4': 1,
-      '5': 14,
-      '6': '.user.v1.OTPType',
-      '10': 'type'
-    },
+    {'1': 'type', '3': 3, '4': 1, '5': 14, '6': '.user.v1.OTPType', '10': 'type'},
   ],
 };
 
@@ -476,9 +414,8 @@ const FollowUserResponse$json = {
 };
 
 /// Descriptor for `FollowUserResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List followUserResponseDescriptor =
-    $convert.base64Decode(
-        'ChJGb2xsb3dVc2VyUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
+final $typed_data.Uint8List followUserResponseDescriptor = $convert.base64Decode(
+    'ChJGb2xsb3dVc2VyUmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
 
 @$core.Deprecated('Use unfollowUserRequestDescriptor instead')
 const UnfollowUserRequest$json = {
@@ -503,23 +440,15 @@ const UnfollowUserResponse$json = {
 };
 
 /// Descriptor for `UnfollowUserResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List unfollowUserResponseDescriptor =
-    $convert.base64Decode(
-        'ChRVbmZvbGxvd1VzZXJSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdWNjZXNz');
+final $typed_data.Uint8List unfollowUserResponseDescriptor = $convert.base64Decode(
+    'ChRVbmZvbGxvd1VzZXJSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdWNjZXNz');
 
 @$core.Deprecated('Use getFollowersRequestDescriptor instead')
 const GetFollowersRequest$json = {
   '1': 'GetFollowersRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -532,22 +461,8 @@ final $typed_data.Uint8List getFollowersRequestDescriptor = $convert.base64Decod
 const GetFollowersResponse$json = {
   '1': 'GetFollowersResponse',
   '2': [
-    {
-      '1': 'followers',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.user.v1.User',
-      '10': 'followers'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'followers', '3': 1, '4': 3, '5': 11, '6': '.user.v1.User', '10': 'followers'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -562,14 +477,7 @@ const GetFollowingRequest$json = {
   '1': 'GetFollowingRequest',
   '2': [
     {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationRequest',
-      '10': 'pagination'
-    },
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationRequest', '10': 'pagination'},
   ],
 };
 
@@ -582,22 +490,8 @@ final $typed_data.Uint8List getFollowingRequestDescriptor = $convert.base64Decod
 const GetFollowingResponse$json = {
   '1': 'GetFollowingResponse',
   '2': [
-    {
-      '1': 'following',
-      '3': 1,
-      '4': 3,
-      '5': 11,
-      '6': '.user.v1.User',
-      '10': 'following'
-    },
-    {
-      '1': 'pagination',
-      '3': 2,
-      '4': 1,
-      '5': 11,
-      '6': '.common.v1.PaginationResponse',
-      '10': 'pagination'
-    },
+    {'1': 'following', '3': 1, '4': 3, '5': 11, '6': '.user.v1.User', '10': 'following'},
+    {'1': 'pagination', '3': 2, '4': 1, '5': 11, '6': '.common.v1.PaginationResponse', '10': 'pagination'},
   ],
 };
 
@@ -610,87 +504,26 @@ final $typed_data.Uint8List getFollowingResponseDescriptor = $convert.base64Deco
 const $core.Map<$core.String, $core.dynamic> UserServiceBase$json = {
   '1': 'UserService',
   '2': [
-    {
-      '1': 'CreateUser',
-      '2': '.user.v1.CreateUserRequest',
-      '3': '.user.v1.CreateUserResponse'
-    },
-    {
-      '1': 'GetUser',
-      '2': '.user.v1.GetUserRequest',
-      '3': '.user.v1.GetUserResponse'
-    },
-    {
-      '1': 'UpdateUser',
-      '2': '.user.v1.UpdateUserRequest',
-      '3': '.user.v1.UpdateUserResponse'
-    },
-    {
-      '1': 'DeleteUser',
-      '2': '.user.v1.DeleteUserRequest',
-      '3': '.user.v1.DeleteUserResponse'
-    },
-    {
-      '1': 'ListUsers',
-      '2': '.user.v1.ListUsersRequest',
-      '3': '.user.v1.ListUsersResponse'
-    },
-    {
-      '1': 'Authenticate',
-      '2': '.user.v1.AuthenticateRequest',
-      '3': '.user.v1.AuthenticateResponse'
-    },
-    {
-      '1': 'RefreshToken',
-      '2': '.user.v1.RefreshTokenRequest',
-      '3': '.user.v1.RefreshTokenResponse'
-    },
-    {
-      '1': 'ValidateToken',
-      '2': '.user.v1.ValidateTokenRequest',
-      '3': '.user.v1.ValidateTokenResponse'
-    },
-    {
-      '1': 'Logout',
-      '2': '.user.v1.LogoutRequest',
-      '3': '.user.v1.LogoutResponse'
-    },
-    {
-      '1': 'SendOTP',
-      '2': '.user.v1.SendOTPRequest',
-      '3': '.user.v1.SendOTPResponse'
-    },
-    {
-      '1': 'VerifyOTP',
-      '2': '.user.v1.VerifyOTPRequest',
-      '3': '.user.v1.VerifyOTPResponse'
-    },
-    {
-      '1': 'FollowUser',
-      '2': '.user.v1.FollowUserRequest',
-      '3': '.user.v1.FollowUserResponse'
-    },
-    {
-      '1': 'UnfollowUser',
-      '2': '.user.v1.UnfollowUserRequest',
-      '3': '.user.v1.UnfollowUserResponse'
-    },
-    {
-      '1': 'GetFollowers',
-      '2': '.user.v1.GetFollowersRequest',
-      '3': '.user.v1.GetFollowersResponse'
-    },
-    {
-      '1': 'GetFollowing',
-      '2': '.user.v1.GetFollowingRequest',
-      '3': '.user.v1.GetFollowingResponse'
-    },
+    {'1': 'CreateUser', '2': '.user.v1.CreateUserRequest', '3': '.user.v1.CreateUserResponse'},
+    {'1': 'GetUser', '2': '.user.v1.GetUserRequest', '3': '.user.v1.GetUserResponse'},
+    {'1': 'UpdateUser', '2': '.user.v1.UpdateUserRequest', '3': '.user.v1.UpdateUserResponse'},
+    {'1': 'DeleteUser', '2': '.user.v1.DeleteUserRequest', '3': '.user.v1.DeleteUserResponse'},
+    {'1': 'ListUsers', '2': '.user.v1.ListUsersRequest', '3': '.user.v1.ListUsersResponse'},
+    {'1': 'Authenticate', '2': '.user.v1.AuthenticateRequest', '3': '.user.v1.AuthenticateResponse'},
+    {'1': 'RefreshToken', '2': '.user.v1.RefreshTokenRequest', '3': '.user.v1.RefreshTokenResponse'},
+    {'1': 'ValidateToken', '2': '.user.v1.ValidateTokenRequest', '3': '.user.v1.ValidateTokenResponse'},
+    {'1': 'Logout', '2': '.user.v1.LogoutRequest', '3': '.user.v1.LogoutResponse'},
+    {'1': 'SendOTP', '2': '.user.v1.SendOTPRequest', '3': '.user.v1.SendOTPResponse'},
+    {'1': 'VerifyOTP', '2': '.user.v1.VerifyOTPRequest', '3': '.user.v1.VerifyOTPResponse'},
+    {'1': 'FollowUser', '2': '.user.v1.FollowUserRequest', '3': '.user.v1.FollowUserResponse'},
+    {'1': 'UnfollowUser', '2': '.user.v1.UnfollowUserRequest', '3': '.user.v1.UnfollowUserResponse'},
+    {'1': 'GetFollowers', '2': '.user.v1.GetFollowersRequest', '3': '.user.v1.GetFollowersResponse'},
+    {'1': 'GetFollowing', '2': '.user.v1.GetFollowingRequest', '3': '.user.v1.GetFollowingResponse'},
   ],
 };
 
 @$core.Deprecated('Use userServiceDescriptor instead')
-const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
-    UserServiceBase$messageJson = {
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> UserServiceBase$messageJson = {
   '.user.v1.CreateUserRequest': CreateUserRequest$json,
   '.user.v1.CreateUserResponse': CreateUserResponse$json,
   '.user.v1.User': User$json,
@@ -748,3 +581,4 @@ final $typed_data.Uint8List userServiceDescriptor = $convert.base64Decode(
     'IcLnVzZXIudjEuR2V0Rm9sbG93ZXJzUmVxdWVzdBodLnVzZXIudjEuR2V0Rm9sbG93ZXJzUmVz'
     'cG9uc2USSwoMR2V0Rm9sbG93aW5nEhwudXNlci52MS5HZXRGb2xsb3dpbmdSZXF1ZXN0Gh0udX'
     'Nlci52MS5HZXRGb2xsb3dpbmdSZXNwb25zZQ==');
+
