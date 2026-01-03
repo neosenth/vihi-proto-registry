@@ -26,13 +26,11 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Install Buf
-        uses: bufbuild/buf-setup-action@v1
-        with:
-          github_token: ${{ secrets.REPO_PAT }}
-
       - name: Generate SDKs
         run: |
+          # Add Go bin to path so the runner can find the tools it just installed
+          export PATH=$PATH:$(go env GOPATH)/bin
+          export PATH=$PATH:$HOME/.pub-cache/bin
           make setup
           make generate
 
@@ -122,4 +120,3 @@ jobs:
               git push origin main
             fi
           fi
-

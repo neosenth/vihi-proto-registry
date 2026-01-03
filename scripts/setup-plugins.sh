@@ -4,6 +4,7 @@
 set -e
 
 # --- VERSION CONFIGURATION ---
+BUF_VERSION="v1.31.0"
 PROTOC_GEN_GO_VERSION="v1.31.0"
 PROTOC_GEN_CONNECT_GO_VERSION="v1.12.0"
 PROTOC_PLUGIN_DART_VERSION="21.1.2"
@@ -26,6 +27,10 @@ if ! command -v dart &> /dev/null; then
         exit 1
     fi
 fi
+
+echo "📦 Installing Buf..."
+echo "  -> buf@${BUF_VERSION}"
+go install github.com/bufbuild/buf/cmd/buf@${BUF_VERSION}
 
 echo "📦 Installing Go plugins..."
 echo "  -> protoc-gen-go@${PROTOC_GEN_GO_VERSION}"
