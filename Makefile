@@ -8,10 +8,10 @@ setup:
 	@bash scripts/setup-plugins.sh
 
 # Generate code from protos
-# This now depends on setup to ensure plugins are installed and version-locked
+# We prepend GOPATH/bin to ensure the version-locked tools are used first
 generate:
 	@echo "🛠️ Generating code..."
-	@export PATH=$$PATH:$$(go env GOPATH)/bin:$$HOME/.pub-cache/bin && buf generate
+	@export PATH=$$(go env GOPATH)/bin:$$HOME/.pub-cache/bin:$$PATH && buf generate
 
 # Clean generated files
 clean:
@@ -20,8 +20,8 @@ clean:
 
 # Lint proto files
 lint:
-	@buf lint
+	@export PATH=$$(go env GOPATH)/bin:$$PATH && buf lint
 
 # Check for breaking changes (requires a base to compare against)
 breaking:
-	@buf breaking --against '.git#branch=main'
+	@export PATH=$$(go env GOPATH)/bin:$$PATH && buf breaking --against '.git#branch=main'

@@ -28,10 +28,14 @@ jobs:
 
       - name: Generate SDKs
         run: |
-          # Add Go bin to path so the runner can find the tools it just installed
-          export PATH=$PATH:$(go env GOPATH)/bin
-          export PATH=$PATH:$HOME/.pub-cache/bin
+          # Install tools first
           make setup
+          
+          # Prepend GOPATH/bin to PATH for the rest of this step
+          export PATH=$(go env GOPATH)/bin:$HOME/.pub-cache/bin:$PATH
+          
+          echo "Debug: Using buf version $(buf --version)"
+          
           make generate
 
       - name: Publish Go SDK
