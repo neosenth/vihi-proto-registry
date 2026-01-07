@@ -31,6 +31,26 @@ service UserService {
   rpc UnfollowUser(UnfollowUserRequest) returns (UnfollowUserResponse);
   rpc GetFollowers(GetFollowersRequest) returns (GetFollowersResponse);
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
+
+  // Phone OTP Authentication (login or auto-register)
+  rpc SendPhoneLoginOTP(SendPhoneLoginOTPRequest) returns (SendPhoneLoginOTPResponse);
+  rpc VerifyPhoneLoginOTP(VerifyPhoneLoginOTPRequest) returns (VerifyPhoneLoginOTPResponse);
+
+  // Google OAuth
+  rpc GoogleAuth(GoogleAuthRequest) returns (GoogleAuthResponse);
+  rpc GetGoogleAuthURL(GetGoogleAuthURLRequest) returns (GetGoogleAuthURLResponse);
+  rpc GoogleAuthCallback(GoogleAuthCallbackRequest) returns (GoogleAuthCallbackResponse);
+
+  // Account Linking
+  rpc LinkGoogleAccount(LinkGoogleAccountRequest) returns (LinkGoogleAccountResponse);
+  rpc LinkPhoneNumber(LinkPhoneNumberRequest) returns (LinkPhoneNumberResponse);
+
+  // Username Management
+  rpc UpdateUsername(UpdateUsernameRequest) returns (UpdateUsernameResponse);
+
+  // Session Management
+  rpc GetActiveSessions(GetActiveSessionsRequest) returns (GetActiveSessionsResponse);
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
 }
 
 // User message
@@ -45,6 +65,9 @@ message User {
   string bio = 8;
   int64 created_at = 9;
   int64 updated_at = 10;
+  AuthProvider auth_provider = 11;
+  bool can_change_username = 12;    // Computed based on rules
+  int64 next_username_change_at = 13; // Unix timestamp
 }
 
 // CreateUser
@@ -211,7 +234,139 @@ message GetFollowingResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
+// Phone OTP Authentication
+message SendPhoneLoginOTPRequest {
+  string phone = 1;
+}
+
+message SendPhoneLoginOTPResponse {
+  bool success = 1;
+  int64 retry_after_seconds = 2; // If rate limited
+}
+
+message VerifyPhoneLoginOTPRequest {
+  string phone = 1;
+  string code = 2;
+  string device_id = 3;
+  string device_name = 4;
+}
+
+message VerifyPhoneLoginOTPResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_at = 4;
+  bool is_new_user = 5;
+}
+
+// Google OAuth
+message GoogleAuthRequest {
+  string id_token = 1;
+  string device_id = 2;
+  string device_name = 3;
+}
+
+message GoogleAuthResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_at = 4;
+  bool is_new_user = 5;
+}
+
+message GetGoogleAuthURLRequest {
+  string redirect_uri = 1;
+  string state = 2;
+}
+
+message GetGoogleAuthURLResponse {
+  string auth_url = 1;
+}
+
+message GoogleAuthCallbackRequest {
+  string code = 1;
+  string state = 2;
+  string device_id = 3;
+  string device_name = 4;
+}
+
+message GoogleAuthCallbackResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_at = 4;
+  bool is_new_user = 5;
+}
+
+// Account Linking
+message LinkGoogleAccountRequest {
+  string user_id = 1;
+  string id_token = 2;
+}
+
+message LinkGoogleAccountResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+message LinkPhoneNumberRequest {
+  string user_id = 1;
+  string phone = 2;
+  string code = 3;
+}
+
+message LinkPhoneNumberResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Username Management
+message UpdateUsernameRequest {
+  string user_id = 1;
+  string new_username = 2;
+}
+
+message UpdateUsernameResponse {
+  User user = 1;
+  int64 next_change_allowed_at = 2; // Unix timestamp
+}
+
+// Session Management
+message GetActiveSessionsRequest {
+  string user_id = 1;
+}
+
+message Session {
+  string id = 1;
+  string device_id = 2;
+  string device_name = 3;
+  string ip_address = 4;
+  string user_agent = 5;
+  int64 created_at = 6;
+  int64 expires_at = 7;
+}
+
+message GetActiveSessionsResponse {
+  repeated Session sessions = 1;
+}
+
+message RevokeSessionRequest {
+  string user_id = 1;
+  string session_id = 2;
+}
+
+message RevokeSessionResponse {
+  bool success = 1;
+}
+
 // Enums
+enum AuthProvider {
+  AUTH_PROVIDER_UNSPECIFIED = 0;
+  AUTH_PROVIDER_LOCAL = 1;      // Email + password
+  AUTH_PROVIDER_PHONE = 2;      // Phone OTP only
+  AUTH_PROVIDER_GOOGLE = 3;     // Google OAuth
+}
+
 enum OTPType {
   OTP_TYPE_UNSPECIFIED = 0;
   OTP_TYPE_EMAIL_VERIFICATION = 1;
