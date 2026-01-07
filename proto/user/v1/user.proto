@@ -286,8 +286,9 @@ message GetGoogleAuthURLResponse {
 message GoogleAuthCallbackRequest {
   string code = 1;
   string state = 2;
-  string device_id = 3;
-  string device_name = 4;
+  string redirect_uri = 3; // Must match the redirect_uri used when generating auth URL
+  string device_id = 4;
+  string device_name = 5;
 }
 
 message GoogleAuthCallbackResponse {
