@@ -62,6 +62,38 @@ service UserService {
   // Session Management
   rpc GetActiveSessions(GetActiveSessionsRequest) returns (GetActiveSessionsResponse);
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc RevokeAllSessions(RevokeAllSessionsRequest) returns (RevokeAllSessionsResponse);
+
+  // Forgot Password (for users who can't login)
+  rpc InitiateForgotPassword(InitiateForgotPasswordRequest) returns (InitiateForgotPasswordResponse);
+  rpc ConfirmForgotPassword(ConfirmForgotPasswordRequest) returns (ConfirmForgotPasswordResponse);
+
+  // User Lookup
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+
+  // Availability Checks
+  rpc CheckUsernameAvailability(CheckUsernameAvailabilityRequest) returns (CheckUsernameAvailabilityResponse);
+  rpc CheckEmailAvailability(CheckEmailAvailabilityRequest) returns (CheckEmailAvailabilityResponse);
+  rpc CheckPhoneAvailability(CheckPhoneAvailabilityRequest) returns (CheckPhoneAvailabilityResponse);
+
+  // Block/Unblock Users
+  rpc BlockUser(BlockUserRequest) returns (BlockUserResponse);
+  rpc UnblockUser(UnblockUserRequest) returns (UnblockUserResponse);
+  rpc GetBlockedUsers(GetBlockedUsersRequest) returns (GetBlockedUsersResponse);
+
+  // Admin Operations
+  rpc UpdateUserRole(UpdateUserRoleRequest) returns (UpdateUserRoleResponse);
+  rpc BanUser(BanUserRequest) returns (BanUserResponse);
+  rpc UnbanUser(UnbanUserRequest) returns (UnbanUserResponse);
+  rpc GetUsersByRole(GetUsersByRoleRequest) returns (GetUsersByRoleResponse);
+
+  // Account Management
+  rpc UnlinkGoogleAccount(UnlinkGoogleAccountRequest) returns (UnlinkGoogleAccountResponse);
+  rpc RequestAccountDeletion(RequestAccountDeletionRequest) returns (RequestAccountDeletionResponse);
+  rpc ConfirmAccountDeletion(ConfirmAccountDeletionRequest) returns (ConfirmAccountDeletionResponse);
+  rpc CancelAccountDeletion(CancelAccountDeletionRequest) returns (CancelAccountDeletionResponse);
 }
 
 // User message
@@ -86,6 +118,12 @@ message User {
   string country = 18;
   bool has_password = 19;           // True if user has a password set (for UI to show password change option)
   UserRole role = 20;               // User's role for RBAC
+  bool is_banned = 21;              // True if user is banned
+  int64 banned_until = 22;          // Unix timestamp, 0 = permanent ban (only set if is_banned)
+  string ban_reason = 23;           // Reason for ban (only set if is_banned)
+  bool has_google_linked = 24;      // True if Google account is linked
+  bool deletion_pending = 25;       // True if account deletion is pending
+  int64 deletion_scheduled_at = 26; // When account will be deleted (only set if deletion_pending)
 }
 
 // User roles for RBAC
@@ -466,6 +504,212 @@ message RevokeSessionRequest {
 
 message RevokeSessionResponse {
   bool success = 1;
+}
+
+// RevokeAllSessions
+message RevokeAllSessionsRequest {
+  string user_id = 1;
+  bool exclude_current = 2;  // If true, keep current session active
+}
+
+message RevokeAllSessionsResponse {
+  bool success = 1;
+  int32 sessions_revoked = 2;
+}
+
+// Forgot Password (for users who can't login)
+message InitiateForgotPasswordRequest {
+  string identifier = 1;  // Email or phone number
+}
+
+message InitiateForgotPasswordResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;
+  string masked_recipient = 4;  // e.g., "j***@gmail.com" or "+1***456"
+}
+
+message ConfirmForgotPasswordRequest {
+  string identifier = 1;    // Email or phone used in initiate
+  string code = 2;          // OTP code
+  string new_password = 3;  // New password
+}
+
+message ConfirmForgotPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// GetMe - Get current authenticated user
+message GetMeRequest {
+  // No fields needed - user ID extracted from token/context
+}
+
+message GetMeResponse {
+  User user = 1;
+}
+
+// GetUserByUsername
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+message GetUserByUsernameResponse {
+  User user = 1;
+}
+
+// SearchUsers
+message SearchUsersRequest {
+  string query = 1;  // Search term (matches username, first_name, last_name)
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message SearchUsersResponse {
+  repeated User users = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// Availability Checks
+message CheckUsernameAvailabilityRequest {
+  string username = 1;
+}
+
+message CheckUsernameAvailabilityResponse {
+  bool available = 1;
+  string message = 2;  // Reason if not available (e.g., "taken", "invalid format")
+}
+
+message CheckEmailAvailabilityRequest {
+  string email = 1;
+}
+
+message CheckEmailAvailabilityResponse {
+  bool available = 1;
+  string message = 2;
+}
+
+message CheckPhoneAvailabilityRequest {
+  string phone = 1;
+}
+
+message CheckPhoneAvailabilityResponse {
+  bool available = 1;
+  string message = 2;
+}
+
+// Block/Unblock Users
+message BlockUserRequest {
+  string user_id = 1;     // User performing the block
+  string blocked_id = 2;  // User being blocked
+}
+
+message BlockUserResponse {
+  bool success = 1;
+}
+
+message UnblockUserRequest {
+  string user_id = 1;
+  string blocked_id = 2;
+}
+
+message UnblockUserResponse {
+  bool success = 1;
+}
+
+message GetBlockedUsersRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetBlockedUsersResponse {
+  repeated User blocked_users = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// Admin Operations - UpdateUserRole
+message UpdateUserRoleRequest {
+  string user_id = 1;
+  UserRole new_role = 2;
+}
+
+message UpdateUserRoleResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Admin Operations - Ban/Unban
+message BanUserRequest {
+  string user_id = 1;
+  string reason = 2;
+  int64 ban_until = 3;  // Unix timestamp, 0 = permanent
+}
+
+message BanUserResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+message UnbanUserRequest {
+  string user_id = 1;
+}
+
+message UnbanUserResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Admin Operations - GetUsersByRole
+message GetUsersByRoleRequest {
+  UserRole role = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetUsersByRoleResponse {
+  repeated User users = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// Unlink Google Account
+message UnlinkGoogleAccountRequest {
+  string user_id = 1;
+}
+
+message UnlinkGoogleAccountResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Account Deletion
+message RequestAccountDeletionRequest {
+  string user_id = 1;
+  OTPChannel channel = 2;  // Where to send OTP
+}
+
+message RequestAccountDeletionResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;
+  string masked_recipient = 4;
+}
+
+message ConfirmAccountDeletionRequest {
+  string user_id = 1;
+  string code = 2;  // OTP code
+}
+
+message ConfirmAccountDeletionResponse {
+  bool success = 1;
+  string message = 2;
+  int64 deletion_scheduled_at = 3;  // Grace period - account will be deleted after this time
+}
+
+message CancelAccountDeletionRequest {
+  string user_id = 1;
+}
+
+message CancelAccountDeletionResponse {
+  bool success = 1;
+  string message = 2;
 }
 
 // Enums
