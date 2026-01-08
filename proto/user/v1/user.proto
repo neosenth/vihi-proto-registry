@@ -41,20 +41,23 @@ service UserService {
   rpc GetGoogleAuthURL(GetGoogleAuthURLRequest) returns (GetGoogleAuthURLResponse);
   rpc GoogleAuthCallback(GoogleAuthCallbackRequest) returns (GoogleAuthCallbackResponse);
 
-  // Account Linking
+  // Account Linking (Google OAuth)
   rpc LinkGoogleAccount(LinkGoogleAccountRequest) returns (LinkGoogleAccountResponse);
-  rpc LinkPhoneNumber(LinkPhoneNumberRequest) returns (LinkPhoneNumberResponse);
 
   // Username Management
   rpc UpdateUsername(UpdateUsernameRequest) returns (UpdateUsernameResponse);
 
-  // Email Change (with OTP verification)
-  rpc InitiateEmailChange(InitiateEmailChangeRequest) returns (InitiateEmailChangeResponse);
-  rpc ConfirmEmailChange(ConfirmEmailChangeRequest) returns (ConfirmEmailChangeResponse);
+  // Set Email (add or change email with OTP verification)
+  rpc InitiateSetEmail(InitiateSetEmailRequest) returns (InitiateSetEmailResponse);
+  rpc ConfirmSetEmail(ConfirmSetEmailRequest) returns (ConfirmSetEmailResponse);
 
-  // Phone Change (with OTP verification)
-  rpc InitiatePhoneChange(InitiatePhoneChangeRequest) returns (InitiatePhoneChangeResponse);
-  rpc ConfirmPhoneChange(ConfirmPhoneChangeRequest) returns (ConfirmPhoneChangeResponse);
+  // Set Phone (add or change phone with OTP verification)
+  rpc InitiateSetPhone(InitiateSetPhoneRequest) returns (InitiateSetPhoneResponse);
+  rpc ConfirmSetPhone(ConfirmSetPhoneRequest) returns (ConfirmSetPhoneResponse);
+
+  // Password Change (with OTP verification via email or SMS)
+  rpc InitiatePasswordChange(InitiatePasswordChangeRequest) returns (InitiatePasswordChangeResponse);
+  rpc ConfirmPasswordChange(ConfirmPasswordChangeRequest) returns (ConfirmPasswordChangeResponse);
 
   // Session Management
   rpc GetActiveSessions(GetActiveSessionsRequest) returns (GetActiveSessionsResponse);
@@ -62,13 +65,13 @@ service UserService {
 }
 
 // User message
+// Note: email and phone are only set after verification, so no separate verified flags needed
 message User {
   string id = 1;
   string username = 2;
   string email = 3;
   string phone = 4;
-  bool email_verified = 5;
-  bool phone_verified = 6;
+  // Fields 5-6 removed (email_verified, phone_verified) - redundant since email/phone only set after verification
   string avatar_url = 7;
   string bio = 8;
   int64 created_at = 9;
@@ -81,6 +84,7 @@ message User {
   Gender gender = 16;
   string date_of_birth = 17;        // Format: YYYY-MM-DD
   string country = 18;
+  bool has_password = 19;           // True if user has a password set (for UI to show password change option)
 }
 
 // Gender enum
@@ -340,17 +344,6 @@ message LinkGoogleAccountResponse {
   User user = 2;
 }
 
-message LinkPhoneNumberRequest {
-  string user_id = 1;
-  string phone = 2;
-  string code = 3;
-}
-
-message LinkPhoneNumberResponse {
-  bool success = 1;
-  User user = 2;
-}
-
 // Username Management
 message UpdateUsernameRequest {
   string user_id = 1;
@@ -362,48 +355,77 @@ message UpdateUsernameResponse {
   int64 next_change_allowed_at = 2; // Unix timestamp
 }
 
-// Email Change (with OTP verification)
-message InitiateEmailChangeRequest {
+// Set Email (add new or change existing email with OTP verification)
+// OTP is sent to the NEW email address to verify ownership
+message InitiateSetEmailRequest {
   string user_id = 1;
-  string new_email = 2;
+  string email = 2;  // The new email address to set
 }
 
-message InitiateEmailChangeResponse {
+message InitiateSetEmailResponse {
   bool success = 1;
   string message = 2;
   int64 retry_after_seconds = 3;  // Rate limiting / cooldown
+  bool is_change = 4;             // True if changing existing email, false if adding new
 }
 
-message ConfirmEmailChangeRequest {
+message ConfirmSetEmailRequest {
   string user_id = 1;
-  string new_email = 2;
-  string code = 3;  // OTP code
+  string email = 2;   // The email address being set
+  string code = 3;    // OTP code sent to the new email
 }
 
-message ConfirmEmailChangeResponse {
+message ConfirmSetEmailResponse {
   bool success = 1;
   User user = 2;
 }
 
-// Phone Change (with OTP verification)
-message InitiatePhoneChangeRequest {
+// Set Phone (add new or change existing phone with OTP verification)
+// OTP is sent to the NEW phone number to verify ownership
+message InitiateSetPhoneRequest {
   string user_id = 1;
-  string new_phone = 2;
+  string phone = 2;  // The new phone number to set
 }
 
-message InitiatePhoneChangeResponse {
+message InitiateSetPhoneResponse {
   bool success = 1;
   string message = 2;
   int64 retry_after_seconds = 3;  // Rate limiting / cooldown
+  bool is_change = 4;             // True if changing existing phone, false if adding new
 }
 
-message ConfirmPhoneChangeRequest {
+message ConfirmSetPhoneRequest {
   string user_id = 1;
-  string new_phone = 2;
-  string code = 3;  // OTP code
+  string phone = 2;   // The phone number being set
+  string code = 3;    // OTP code sent to the new phone
 }
 
-message ConfirmPhoneChangeResponse {
+message ConfirmSetPhoneResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Password Change (with OTP verification)
+// User must have email or phone to receive OTP for password change
+message InitiatePasswordChangeRequest {
+  string user_id = 1;
+  OTPChannel channel = 2;  // Which channel to send OTP (email or sms)
+}
+
+message InitiatePasswordChangeResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;  // Rate limiting / cooldown
+  string masked_recipient = 4;    // e.g., "j***@gmail.com" or "+1***456"
+}
+
+message ConfirmPasswordChangeRequest {
+  string user_id = 1;
+  string code = 2;           // OTP code
+  string new_password = 3;   // New password
+}
+
+message ConfirmPasswordChangeResponse {
   bool success = 1;
   User user = 2;
 }
