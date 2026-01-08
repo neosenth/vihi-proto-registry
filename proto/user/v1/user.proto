@@ -48,6 +48,14 @@ service UserService {
   // Username Management
   rpc UpdateUsername(UpdateUsernameRequest) returns (UpdateUsernameResponse);
 
+  // Email Change (with OTP verification)
+  rpc InitiateEmailChange(InitiateEmailChangeRequest) returns (InitiateEmailChangeResponse);
+  rpc ConfirmEmailChange(ConfirmEmailChangeRequest) returns (ConfirmEmailChangeResponse);
+
+  // Phone Change (with OTP verification)
+  rpc InitiatePhoneChange(InitiatePhoneChangeRequest) returns (InitiatePhoneChangeResponse);
+  rpc ConfirmPhoneChange(ConfirmPhoneChangeRequest) returns (ConfirmPhoneChangeResponse);
+
   // Session Management
   rpc GetActiveSessions(GetActiveSessionsRequest) returns (GetActiveSessionsResponse);
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
@@ -106,11 +114,13 @@ message GetUserResponse {
 }
 
 // UpdateUser
+// Note: Email and phone cannot be updated directly. Use InitiateEmailChange/ConfirmEmailChange
+// and InitiatePhoneChange/ConfirmPhoneChange for updating email and phone with OTP verification.
 message UpdateUserRequest {
   string id = 1;
   optional string username = 2;
-  optional string email = 3;
-  optional string phone = 4;
+  // Field 3 (email) removed - use InitiateEmailChange/ConfirmEmailChange
+  // Field 4 (phone) removed - use InitiatePhoneChange/ConfirmPhoneChange
   optional string avatar_url = 5;
   optional string bio = 6;
   optional string first_name = 7;
@@ -352,6 +362,52 @@ message UpdateUsernameResponse {
   int64 next_change_allowed_at = 2; // Unix timestamp
 }
 
+// Email Change (with OTP verification)
+message InitiateEmailChangeRequest {
+  string user_id = 1;
+  string new_email = 2;
+}
+
+message InitiateEmailChangeResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;  // Rate limiting / cooldown
+}
+
+message ConfirmEmailChangeRequest {
+  string user_id = 1;
+  string new_email = 2;
+  string code = 3;  // OTP code
+}
+
+message ConfirmEmailChangeResponse {
+  bool success = 1;
+  User user = 2;
+}
+
+// Phone Change (with OTP verification)
+message InitiatePhoneChangeRequest {
+  string user_id = 1;
+  string new_phone = 2;
+}
+
+message InitiatePhoneChangeResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;  // Rate limiting / cooldown
+}
+
+message ConfirmPhoneChangeRequest {
+  string user_id = 1;
+  string new_phone = 2;
+  string code = 3;  // OTP code
+}
+
+message ConfirmPhoneChangeResponse {
+  bool success = 1;
+  User user = 2;
+}
+
 // Session Management
 message GetActiveSessionsRequest {
   string user_id = 1;
@@ -394,6 +450,8 @@ enum OTPType {
   OTP_TYPE_PHONE_VERIFICATION = 2;
   OTP_TYPE_PASSWORD_RESET = 3;
   OTP_TYPE_TWO_FACTOR = 4;
+  OTP_TYPE_EMAIL_CHANGE = 5;      // For changing email address
+  OTP_TYPE_PHONE_CHANGE = 6;      // For changing phone number
 }
 
 enum OTPChannel {
