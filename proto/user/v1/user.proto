@@ -450,8 +450,6 @@ enum OTPType {
   OTP_TYPE_PHONE_VERIFICATION = 2;
   OTP_TYPE_PASSWORD_RESET = 3;
   OTP_TYPE_TWO_FACTOR = 4;
-  OTP_TYPE_EMAIL_CHANGE = 5;      // For changing email address
-  OTP_TYPE_PHONE_CHANGE = 6;      // For changing phone number
 }
 
 enum OTPChannel {
