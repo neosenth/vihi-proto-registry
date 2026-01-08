@@ -85,6 +85,15 @@ message User {
   string date_of_birth = 17;        // Format: YYYY-MM-DD
   string country = 18;
   bool has_password = 19;           // True if user has a password set (for UI to show password change option)
+  UserRole role = 20;               // User's role for RBAC
+}
+
+// User roles for RBAC
+enum UserRole {
+  USER_ROLE_UNSPECIFIED = 0;
+  USER_ROLE_USER = 1;         // Regular user (default)
+  USER_ROLE_ADMIN = 2;        // Administrator - can manage users
+  USER_ROLE_SUPER_ADMIN = 3;  // Super Admin - can manage admins
 }
 
 // Gender enum
