@@ -200,6 +200,7 @@ message ValidateTokenResponse {
   string user_id = 2;
   string username = 3;
   int64 expires_at = 4;
+  string role = 5;  // User's role for RBAC (user, admin, super_admin)
 }
 
 // Logout
