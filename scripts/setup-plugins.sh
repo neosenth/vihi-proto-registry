@@ -5,6 +5,8 @@ set -e
 
 # --- VERSION CONFIGURATION ---
 BUF_VERSION="v1.57.0"
+PROTOC_GEN_GO_VERSION="v1.36.5"
+CONNECT_GO_VERSION="v1.18.1"
 PROTOC_PLUGIN_VERSION="21.1.2"  # Generates protobuf 3.x compatible code
 CONNECTRPC_VERSION="1.0.0"       # Requires protobuf >=3.1.0 <5.0.0
 # -----------------------------
@@ -26,6 +28,14 @@ fi
 echo "📦 Installing Buf..."
 echo "  -> buf@${BUF_VERSION}"
 go install github.com/bufbuild/buf/cmd/buf@${BUF_VERSION}
+
+echo "📦 Installing Go protobuf plugin..."
+echo "  -> protoc-gen-go@${PROTOC_GEN_GO_VERSION}"
+go install google.golang.org/protobuf/cmd/protoc-gen-go@${PROTOC_GEN_GO_VERSION}
+
+echo "📦 Installing ConnectRPC Go plugin..."
+echo "  -> protoc-gen-connect-go@${CONNECT_GO_VERSION}"
+go install connectrpc.com/connect/cmd/protoc-gen-connect-go@${CONNECT_GO_VERSION}
 
 echo "📦 Installing Dart protoc plugin (protobuf 3.x compatible)..."
 echo "  -> protoc_plugin@${PROTOC_PLUGIN_VERSION}"
