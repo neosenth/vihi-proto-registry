@@ -85,16 +85,19 @@ jobs:
           cd /tmp/vihi-gen-dart
           # Always regenerate pubspec.yaml to ensure correct dependencies
           # Using ConnectRPC with protobuf 3.x compatible code
-          cat <<EOF > pubspec.yaml
-name: vihi_api
-description: Auto-generated ConnectRPC client for VIHI
-version: 0.0.1
-environment:
-  sdk: '>=3.3.0 <4.0.0'
-dependencies:
-  protobuf: ^3.1.0
-  connectrpc: ^1.0.0
-EOF
+          cat > pubspec.yaml << 'PUBSPEC'
+          name: vihi_api
+          description: Auto-generated ConnectRPC client for VIHI
+          version: 0.0.1
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+          dependencies:
+            protobuf: ^3.1.0
+            connectrpc: ^1.0.0
+          PUBSPEC
+          
+          # Fix indentation (remove leading spaces from heredoc)
+          sed -i 's/^          //' pubspec.yaml
           
           # 1. Handle Commits & Version Update
           VERSION_UPDATED=false
