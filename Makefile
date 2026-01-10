@@ -2,7 +2,7 @@
 GOPATH := $(shell go env GOPATH)
 export PATH := $(GOPATH)/bin:$(HOME)/.pub-cache/bin:$(PATH)
 
-.PHONY: setup generate clean lint breaking
+.PHONY: setup generate clean lint breaking tag tag-patch tag-minor tag-major
 
 # Default target
 all: generate
@@ -28,3 +28,39 @@ lint:
 # Check for breaking changes
 breaking:
 	buf breaking --against '.git#branch=main'
+
+# Tag and push a new version (defaults to patch increment)
+tag: tag-patch
+
+# Increment patch version (v1.0.0 -> v1.0.1)
+tag-patch:
+	@LATEST=$$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0"); \
+	MAJOR=$$(echo $$LATEST | sed 's/v//' | cut -d. -f1); \
+	MINOR=$$(echo $$LATEST | sed 's/v//' | cut -d. -f2); \
+	PATCH=$$(echo $$LATEST | sed 's/v//' | cut -d. -f3); \
+	NEW_PATCH=$$((PATCH + 1)); \
+	NEW_TAG="v$$MAJOR.$$MINOR.$$NEW_PATCH"; \
+	echo "📦 Bumping $$LATEST → $$NEW_TAG"; \
+	git tag -a $$NEW_TAG -m "Release $$NEW_TAG"; \
+	git push origin $$NEW_TAG
+
+# Increment minor version (v1.0.3 -> v1.1.0)
+tag-minor:
+	@LATEST=$$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0"); \
+	MAJOR=$$(echo $$LATEST | sed 's/v//' | cut -d. -f1); \
+	MINOR=$$(echo $$LATEST | sed 's/v//' | cut -d. -f2); \
+	NEW_MINOR=$$((MINOR + 1)); \
+	NEW_TAG="v$$MAJOR.$$NEW_MINOR.0"; \
+	echo "📦 Bumping $$LATEST → $$NEW_TAG"; \
+	git tag -a $$NEW_TAG -m "Release $$NEW_TAG"; \
+	git push origin $$NEW_TAG
+
+# Increment major version (v1.2.3 -> v2.0.0)
+tag-major:
+	@LATEST=$$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0"); \
+	MAJOR=$$(echo $$LATEST | sed 's/v//' | cut -d. -f1); \
+	NEW_MAJOR=$$((MAJOR + 1)); \
+	NEW_TAG="v$$NEW_MAJOR.0.0"; \
+	echo "📦 Bumping $$LATEST → $$NEW_TAG"; \
+	git tag -a $$NEW_TAG -m "Release $$NEW_TAG"; \
+	git push origin $$NEW_TAG
