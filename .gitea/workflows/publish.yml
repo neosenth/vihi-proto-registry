@@ -93,7 +93,7 @@ jobs:
           environment:
             sdk: '>=3.3.0 <4.0.0'
           dependencies:
-            protobuf: ^5.2.0
+            protobuf: ^4.1.0
             connectrpc: ^1.0.0
           EOF
           
