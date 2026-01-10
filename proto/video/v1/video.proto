@@ -9,98 +9,308 @@ import "common/v1/pagination.proto";
 
 // Video service definition
 service VideoService {
-  // Video CRUD operations
-  rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
-  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
-  rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
-  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
-  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
+  // Upload Flow (presigned URL - recommended)
+  rpc InitiateUpload(InitiateUploadRequest) returns (InitiateUploadResponse);
+  rpc ConfirmUpload(ConfirmUploadRequest) returns (ConfirmUploadResponse);
+  rpc CancelUpload(CancelUploadRequest) returns (CancelUploadResponse);
   
-  // Video metadata
+  // Fallback Upload (server-proxied for small files or when direct upload fails)
+  rpc UploadVideoDirect(UploadVideoDirectRequest) returns (UploadVideoDirectResponse);
+  
+  // Thumbnail Upload
+  rpc InitiateThumbnailUpload(InitiateThumbnailUploadRequest) returns (InitiateThumbnailUploadResponse);
+  rpc ConfirmThumbnailUpload(ConfirmThumbnailUploadRequest) returns (ConfirmThumbnailUploadResponse);
+  rpc UploadThumbnailDirect(UploadThumbnailDirectRequest) returns (UploadThumbnailDirectResponse);
+  
+  // Video CRUD
+  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
+  rpc UpdateVideo(UpdateVideoRequest) returns (UpdateVideoResponse);
+  rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
+  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
+  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
+  
+  // Video Discovery
+  rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
+  rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
+  rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
+  
+  // Sounds/Audio
+  rpc GetSound(GetSoundRequest) returns (GetSoundResponse);
+  rpc GetVideosBySound(GetVideosBySoundRequest) returns (GetVideosBySoundResponse);
+  rpc GetTrendingSounds(GetTrendingSoundsRequest) returns (GetTrendingSoundsResponse);
+  rpc SearchSounds(SearchSoundsRequest) returns (SearchSoundsResponse);
+  
+  // Processing Status
+  rpc GetProcessingStatus(GetProcessingStatusRequest) returns (GetProcessingStatusResponse);
+  
+  // Video Playback URLs
+  rpc GetPlaybackURLs(GetPlaybackURLsRequest) returns (GetPlaybackURLsResponse);
+  
+  // Video Stats
   rpc GetVideoStats(GetVideoStatsRequest) returns (GetVideoStatsResponse);
-  rpc UpdateVideoMetadata(UpdateVideoMetadataRequest) returns (UpdateVideoMetadataResponse);
+  rpc IncrementViewCount(IncrementViewCountRequest) returns (IncrementViewCountResponse);
 }
 
-// Video message
+// ============================================================================
+// Core Messages
+// ============================================================================
+
+// Video message - main video entity
 message Video {
   string id = 1;
   string user_id = 2;
-  string title = 3;
-  string description = 4;
-  VideoStatus status = 5;
-  int32 duration = 6; // in seconds
-  string thumbnail_url = 7;
-  int64 view_count = 8;
-  int64 like_count = 9;
-  int64 comment_count = 10;
-  int64 share_count = 11;
-  int64 created_at = 12;
-  int64 updated_at = 13;
-}
-
-// Video metadata
-message VideoMetadata {
-  string video_id = 1;
-  string file_path = 2;
-  string thumbnail_path = 3;
-  string format = 4;
-  int64 file_size = 5;
-  int32 width = 6;
-  int32 height = 7;
-  int32 duration = 8;
-  string processing_status = 9;
-}
-
-// UploadVideo
-message UploadVideoRequest {
-  string user_id = 1;
-  string title = 2;
   string description = 3;
-  bytes video_data = 4; // For small videos, or use streaming for large files
-  string filename = 5;
-  string content_type = 6;
+  VideoStatus status = 4;
+  VideoVisibility visibility = 5;
+  int32 duration_ms = 6;
+  
+  // URLs (populated after processing)
+  string thumbnail_url = 7;
+  string video_url = 8;
+  repeated VideoQuality qualities = 9;
+  
+  // Metadata
+  Location location = 10;
+  repeated string hashtags = 11;
+  repeated string mentions = 12;
+  
+  // Sound/Audio
+  Sound sound = 13;
+  
+  // Stats (may be eventually consistent)
+  int64 view_count = 14;
+  int64 like_count = 15;
+  int64 comment_count = 16;
+  int64 share_count = 17;
+  int64 save_count = 18;
+  
+  // Timestamps
+  int64 created_at = 19;
+  int64 updated_at = 20;
+  int64 published_at = 21;
+  
+  // Creator info (denormalized for feed)
+  UserSummary creator = 22;
 }
 
-message UploadVideoResponse {
+// VideoQuality represents a transcoded video quality option
+message VideoQuality {
+  string quality = 1;       // '1080p', '720p', '480p', 'original'
+  string url = 2;
+  int32 width = 3;
+  int32 height = 4;
+  int64 bitrate = 5;
+  int64 file_size = 6;
+}
+
+// VideoFile represents a file stored in S3
+message VideoFile {
+  string id = 1;
+  string video_id = 2;
+  string file_type = 3;     // 'source', 'hls', 'thumbnail', 'preview'
+  string quality = 4;       // '1080p', '720p', '480p', 'original'
+  string s3_bucket = 5;
+  string s3_key = 6;
+  int64 file_size = 7;
+  string mime_type = 8;
+  int32 width = 9;
+  int32 height = 10;
+  string processing_status = 11;
+  int64 created_at = 12;
+}
+
+// Sound represents an audio track that can be reused across videos
+message Sound {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  string original_video_id = 4;   // If extracted from a video
+  string audio_url = 5;
+  int32 duration_ms = 6;
+  int64 use_count = 7;
+  bool is_original = 8;
+  string cover_url = 9;           // Album art or video thumbnail
+  int64 created_at = 10;
+}
+
+// Location for geo-tagged videos
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+  string place_name = 3;
+  string place_id = 4;
+}
+
+// UserSummary for denormalized creator info in feeds
+message UserSummary {
+  string id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  bool is_verified = 4;
+}
+
+// ============================================================================
+// Upload Flow - Presigned URL (Primary)
+// ============================================================================
+
+message InitiateUploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3;        // video/mp4, video/webm, video/quicktime
+  
+  // Optional metadata to set during upload
+  optional string description = 4;
+  optional VideoVisibility visibility = 5;
+  optional Location location = 6;
+  repeated string hashtags = 7;
+  repeated string mentions = 8;
+  optional string sound_id = 9;   // If using an existing sound
+  optional int32 sound_start_ms = 10;
+}
+
+message InitiateUploadResponse {
+  string video_id = 1;
+  string upload_url = 2;          // Presigned PUT URL for S3
+  string upload_id = 3;           // For multipart uploads
+  map<string, string> headers = 4; // Required headers for the upload
+  int64 expires_at = 5;           // When the presigned URL expires
+  
+  // For multipart uploads (files > 100MB)
+  bool is_multipart = 6;
+  repeated UploadPart parts = 7;
+}
+
+message UploadPart {
+  int32 part_number = 1;
+  string upload_url = 2;
+  int64 start_byte = 3;
+  int64 end_byte = 4;
+}
+
+message ConfirmUploadRequest {
+  string video_id = 1;
+  string etag = 2;                // S3 ETag returned after upload
+  
+  // For multipart uploads
+  repeated UploadPartResult parts = 3;
+}
+
+message UploadPartResult {
+  int32 part_number = 1;
+  string etag = 2;
+}
+
+message ConfirmUploadResponse {
   Video video = 1;
-  string upload_url = 2; // For presigned URL if using S3 direct upload
+  string processing_job_id = 2;
 }
 
-// GetVideo
+message CancelUploadRequest {
+  string video_id = 1;
+}
+
+message CancelUploadResponse {
+  bool success = 1;
+}
+
+// ============================================================================
+// Upload Flow - Direct (Fallback)
+// ============================================================================
+
+message UploadVideoDirectRequest {
+  bytes video_data = 1;
+  string filename = 2;
+  string content_type = 3;
+  
+  // Metadata
+  optional string description = 4;
+  optional VideoVisibility visibility = 5;
+  optional Location location = 6;
+  repeated string hashtags = 7;
+  repeated string mentions = 8;
+  optional string sound_id = 9;
+  optional int32 sound_start_ms = 10;
+}
+
+message UploadVideoDirectResponse {
+  Video video = 1;
+  string processing_job_id = 2;
+}
+
+// ============================================================================
+// Thumbnail Upload
+// ============================================================================
+
+message InitiateThumbnailUploadRequest {
+  string video_id = 1;
+  string filename = 2;
+  int64 file_size = 3;
+  string content_type = 4;        // image/jpeg, image/png, image/webp
+}
+
+message InitiateThumbnailUploadResponse {
+  string upload_url = 1;
+  map<string, string> headers = 2;
+  int64 expires_at = 3;
+}
+
+message ConfirmThumbnailUploadRequest {
+  string video_id = 1;
+  string etag = 2;
+}
+
+message ConfirmThumbnailUploadResponse {
+  Video video = 1;
+}
+
+message UploadThumbnailDirectRequest {
+  string video_id = 1;
+  bytes thumbnail_data = 2;
+  string filename = 3;
+  string content_type = 4;
+}
+
+message UploadThumbnailDirectResponse {
+  Video video = 1;
+}
+
+// ============================================================================
+// Video CRUD
+// ============================================================================
+
 message GetVideoRequest {
   string id = 1;
 }
 
 message GetVideoResponse {
   Video video = 1;
-  VideoMetadata metadata = 2;
 }
 
-// DeleteVideo
+message UpdateVideoRequest {
+  string id = 1;
+  optional string description = 2;
+  optional VideoVisibility visibility = 3;
+  optional Location location = 4;
+  repeated string hashtags = 5;
+  repeated string mentions = 6;
+}
+
+message UpdateVideoResponse {
+  Video video = 1;
+}
+
 message DeleteVideoRequest {
   string id = 1;
-  string user_id = 2; // For authorization
 }
 
 message DeleteVideoResponse {
   bool success = 1;
 }
 
-// ListVideos
-message ListVideosRequest {
-  common.v1.PaginationRequest pagination = 1;
-  VideoStatus status = 2; // Filter by status
-}
-
-message ListVideosResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-// GetUserVideos
 message GetUserVideosRequest {
   string user_id = 1;
   common.v1.PaginationRequest pagination = 2;
+  optional VideoVisibility visibility = 3;  // Filter by visibility (only owner can see private)
 }
 
 message GetUserVideosResponse {
@@ -108,7 +318,133 @@ message GetUserVideosResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-// GetVideoStats
+message ListVideosRequest {
+  common.v1.PaginationRequest pagination = 1;
+  optional VideoStatus status = 2;
+  optional VideoVisibility visibility = 3;
+}
+
+message ListVideosResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// ============================================================================
+// Video Discovery
+// ============================================================================
+
+message GetVideosByHashtagRequest {
+  string hashtag = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetVideosByHashtagResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+  int64 total_videos = 3;
+}
+
+message GetVideosByLocationRequest {
+  double latitude = 1;
+  double longitude = 2;
+  double radius_km = 3;           // Search radius in kilometers
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message GetVideosByLocationResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message SearchVideosRequest {
+  string query = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message SearchVideosResponse {
+  repeated Video videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// ============================================================================
+// Sounds/Audio
+// ============================================================================
+
+message GetSoundRequest {
+  string id = 1;
+}
+
+message GetSoundResponse {
+  Sound sound = 1;
+}
+
+message GetVideosBySoundRequest {
+  string sound_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetVideosBySoundResponse {
+  Sound sound = 1;
+  repeated Video videos = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message GetTrendingSoundsRequest {
+  int32 limit = 1;                // Max number of sounds to return
+}
+
+message GetTrendingSoundsResponse {
+  repeated Sound sounds = 1;
+}
+
+message SearchSoundsRequest {
+  string query = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message SearchSoundsResponse {
+  repeated Sound sounds = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// ============================================================================
+// Processing Status
+// ============================================================================
+
+message GetProcessingStatusRequest {
+  string video_id = 1;
+}
+
+message GetProcessingStatusResponse {
+  string video_id = 1;
+  ProcessingStatus status = 2;
+  int32 progress = 3;             // 0-100 percentage
+  string error_message = 4;
+  repeated VideoFile files = 5;   // Processed files so far
+  int64 started_at = 6;
+  int64 completed_at = 7;
+}
+
+// ============================================================================
+// Video Playback
+// ============================================================================
+
+message GetPlaybackURLsRequest {
+  string video_id = 1;
+}
+
+message GetPlaybackURLsResponse {
+  string video_id = 1;
+  repeated VideoQuality qualities = 2;
+  string hls_url = 3;             // HLS playlist URL for adaptive streaming
+  string thumbnail_url = 4;
+  string preview_url = 5;         // Short preview GIF/video
+}
+
+// ============================================================================
+// Video Stats
+// ============================================================================
+
 message GetVideoStatsRequest {
   string id = 1;
 }
@@ -118,27 +454,42 @@ message GetVideoStatsResponse {
   int64 like_count = 2;
   int64 comment_count = 3;
   int64 share_count = 4;
+  int64 save_count = 5;
 }
 
-// UpdateVideoMetadata
-message UpdateVideoMetadataRequest {
-  string id = 1;
-  string user_id = 2; // For authorization
-  optional string title = 3;
-  optional string description = 4;
-  optional string thumbnail_url = 5;
+message IncrementViewCountRequest {
+  string video_id = 1;
+  string viewer_id = 2;           // For deduplication
 }
 
-message UpdateVideoMetadataResponse {
-  Video video = 1;
+message IncrementViewCountResponse {
+  int64 view_count = 1;
 }
 
+// ============================================================================
 // Enums
+// ============================================================================
+
 enum VideoStatus {
   VIDEO_STATUS_UNSPECIFIED = 0;
-  VIDEO_STATUS_UPLOADING = 1;
-  VIDEO_STATUS_PROCESSING = 2;
-  VIDEO_STATUS_READY = 3;
-  VIDEO_STATUS_FAILED = 4;
-  VIDEO_STATUS_DELETED = 5;
+  VIDEO_STATUS_PENDING = 1;       // Upload initiated but not confirmed
+  VIDEO_STATUS_UPLOADING = 2;     // Upload in progress
+  VIDEO_STATUS_PROCESSING = 3;    // Being transcoded/processed
+  VIDEO_STATUS_READY = 4;         // Ready for playback
+  VIDEO_STATUS_FAILED = 5;        // Processing failed
+  VIDEO_STATUS_DELETED = 6;       // Soft deleted
+}
+
+enum VideoVisibility {
+  VIDEO_VISIBILITY_UNSPECIFIED = 0;
+  VIDEO_VISIBILITY_PUBLIC = 1;
+  VIDEO_VISIBILITY_PRIVATE = 2;
+}
+
+enum ProcessingStatus {
+  PROCESSING_STATUS_UNSPECIFIED = 0;
+  PROCESSING_STATUS_QUEUED = 1;
+  PROCESSING_STATUS_PROCESSING = 2;
+  PROCESSING_STATUS_COMPLETED = 3;
+  PROCESSING_STATUS_FAILED = 4;
 }
