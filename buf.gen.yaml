@@ -7,8 +7,6 @@ plugins:
   - remote: buf.build/connectrpc/go
     out: gen/go
     opt: paths=source_relative
-  # Dart plugins (remote)
+  # Dart plugins (remote - protobuf 6.x compatible)
   - remote: buf.build/protocolbuffers/dart
-    out: gen/dart
-  - remote: buf.build/connectrpc/dart
     out: gen/dart
