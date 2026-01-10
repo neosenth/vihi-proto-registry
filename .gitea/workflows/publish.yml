@@ -85,6 +85,7 @@ jobs:
           cd /tmp/vihi-gen-dart
           # Always regenerate pubspec.yaml to ensure correct dependencies
           # Note: SDK >=3.3.0 required for extension types used by connectrpc
+          # protobuf ^6.0.0 required for newer generated code API
           cat <<EOF > pubspec.yaml
           name: vihi_api
           description: Auto-generated ConnectRPC client for VIHI
@@ -92,7 +93,7 @@ jobs:
           environment:
             sdk: '>=3.3.0 <4.0.0'
           dependencies:
-            protobuf: ^3.1.0
+            protobuf: ^6.0.0
             connectrpc: ^1.0.0
           EOF
           
