@@ -83,18 +83,17 @@ jobs:
           cp -r gen/dart/* /tmp/vihi-gen-dart/lib/
           
           cd /tmp/vihi-gen-dart
-          if [ ! -f pubspec.yaml ]; then
-            cat <<EOF > pubspec.yaml
+          # Always regenerate pubspec.yaml to ensure correct dependencies
+          cat <<EOF > pubspec.yaml
           name: vihi_api
-          description: Auto-generated gRPC client for VIHI
+          description: Auto-generated ConnectRPC client for VIHI
           version: 0.0.1
           environment:
             sdk: '>=3.0.0 <4.0.0'
           dependencies:
             protobuf: ^3.1.0
-            grpc: ^3.2.0
+            connectrpc: ^1.0.0
           EOF
-          fi
           
           # 1. Handle Commits & Version Update
           VERSION_UPDATED=false
