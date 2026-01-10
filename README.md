@@ -44,7 +44,10 @@ The registry includes Protobuf definitions for:
    - `buf` v1.57.0
    - `protoc-gen-go` v1.31.0
    - `protoc-gen-connect-go` v1.12.0
-   - `protoc_plugin` (Dart) v21.1.2
+   
+   Note: Dart plugins use remote Buf Schema Registry plugins (no local install needed):
+   - `buf.build/protocolbuffers/dart` - Protobuf messages
+   - `buf.build/connectrpc/dart` - Connect service clients
 
 2. **Update your PATH:**
    ```bash
@@ -77,7 +80,7 @@ vihi-proto-registry/
 │   └── media/v1/       # Media service
 ├── gen/                # Generated SDKs (git-ignored)
 │   ├── go/            # Go SDK (ConnectRPC + gRPC)
-│   └── dart/          # Dart SDK (gRPC)
+│   └── dart/          # Dart SDK (ConnectRPC + Protobuf)
 ├── scripts/            # Setup and utility scripts
 ├── Makefile           # Build commands
 ├── buf.yaml          # Buf configuration
@@ -132,6 +135,28 @@ dependencies:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
       ref: main  # or specific tag/version
+  connectrpc: ^1.0.0
+```
+
+#### Import and Use Connect Clients
+
+```dart
+import 'package:connectrpc/connectrpc.dart';
+import 'package:vihi_api/user/v1/user.connect.dart';
+import 'package:vihi_api/user/v1/user.pb.dart';
+
+// Create transport
+final transport = createConnectTransport(
+  baseUrl: 'http://localhost:8080',
+);
+
+// Create type-safe client
+final userService = UserServiceClient(transport);
+
+// Make API call
+final response = await userService.sendPhoneLoginOTP(
+  SendPhoneLoginOTPRequest(phone: '+919876543210'),
+);
 ```
 
 ## 🔄 Development Workflow

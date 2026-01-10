@@ -1,10 +1,14 @@
 version: v2
 plugins:
+  # Go plugins (local)
   - local: protoc-gen-go
     out: gen/go
     opt: paths=source_relative
   - local: protoc-gen-connect-go
     out: gen/go
     opt: paths=source_relative
-  - local: protoc-gen-dart
+  # Dart plugins (remote - Buf Schema Registry)
+  - remote: buf.build/protocolbuffers/dart
+    out: gen/dart
+  - remote: buf.build/connectrpc/dart
     out: gen/dart
