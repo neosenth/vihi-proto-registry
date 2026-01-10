@@ -14,7 +14,7 @@ setup:
 # Generate code from protos
 generate:
 	echo "🛠️ Generating code..."
-	buf generate
+	buf generate --include-imports --include-wkt
 
 # Clean generated files
 clean:

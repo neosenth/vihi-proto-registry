@@ -10,8 +10,5 @@ plugins:
   # Dart plugins (remote)
   - remote: buf.build/protocolbuffers/dart
     out: gen/dart
-    opt:
-      - include_imports=true
-      - include_wkt=true
   - remote: buf.build/connectrpc/dart
     out: gen/dart
