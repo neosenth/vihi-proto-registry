@@ -1,0 +1,544 @@
+syntax = "proto3";
+
+package ixns.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ixns/v1;ixnsv1";
+
+import "common/v1/pagination.proto";
+
+// InteractionsService handles all user interactions with videos
+// including explicit actions (likes, comments, shares) and implicit behavior tracking
+service InteractionsService {
+  // ==================== LIKE OPERATIONS ====================
+  // Like a video (idempotent toggle - calling twice will unlike)
+  rpc LikeVideo(LikeVideoRequest) returns (LikeVideoResponse);
+  // Unlike a video explicitly
+  rpc UnlikeVideo(UnlikeVideoRequest) returns (UnlikeVideoResponse);
+  // Check if user has liked a video
+  rpc IsVideoLiked(IsVideoLikedRequest) returns (IsVideoLikedResponse);
+  // Get all likes for a video
+  rpc GetVideoLikes(GetVideoLikesRequest) returns (GetVideoLikesResponse);
+  // Get all videos liked by a user
+  rpc GetUserLikes(GetUserLikesRequest) returns (GetUserLikesResponse);
+
+  // ==================== COMMENT OPERATIONS ====================
+  // Create a comment or reply
+  rpc CreateComment(CreateCommentRequest) returns (CreateCommentResponse);
+  // Update a comment
+  rpc UpdateComment(UpdateCommentRequest) returns (UpdateCommentResponse);
+  // Delete a comment
+  rpc DeleteComment(DeleteCommentRequest) returns (DeleteCommentResponse);
+  // Get comments for a video (top-level only)
+  rpc GetVideoComments(GetVideoCommentsRequest) returns (GetVideoCommentsResponse);
+  // Get replies to a comment
+  rpc GetCommentReplies(GetCommentRepliesRequest) returns (GetCommentRepliesResponse);
+  // Like a comment
+  rpc LikeComment(LikeCommentRequest) returns (LikeCommentResponse);
+  // Unlike a comment
+  rpc UnlikeComment(UnlikeCommentRequest) returns (UnlikeCommentResponse);
+
+  // ==================== SHARE OPERATIONS ====================
+  // Record a video share
+  rpc ShareVideo(ShareVideoRequest) returns (ShareVideoResponse);
+  // Get share count and breakdown
+  rpc GetVideoShares(GetVideoSharesRequest) returns (GetVideoSharesResponse);
+
+  // ==================== BOOKMARK OPERATIONS ====================
+  // Bookmark/save a video
+  rpc BookmarkVideo(BookmarkVideoRequest) returns (BookmarkVideoResponse);
+  // Remove bookmark
+  rpc RemoveBookmark(RemoveBookmarkRequest) returns (RemoveBookmarkResponse);
+  // Check if video is bookmarked
+  rpc IsVideoBookmarked(IsVideoBookmarkedRequest) returns (IsVideoBookmarkedResponse);
+  // Get user's bookmarked videos
+  rpc GetUserBookmarks(GetUserBookmarksRequest) returns (GetUserBookmarksResponse);
+
+  // ==================== REPORT OPERATIONS ====================
+  // Report a video for policy violation
+  rpc ReportVideo(ReportVideoRequest) returns (ReportVideoResponse);
+  // Report a comment
+  rpc ReportComment(ReportCommentRequest) returns (ReportCommentResponse);
+
+  // ==================== VIEW TRACKING ====================
+  // Track a video view session (called when video starts playing)
+  rpc TrackVideoView(TrackVideoViewRequest) returns (TrackVideoViewResponse);
+  // Update view progress (called periodically during playback)
+  rpc UpdateViewProgress(UpdateViewProgressRequest) returns (UpdateViewProgressResponse);
+  // Complete view session (called when user navigates away)
+  rpc CompleteViewSession(CompleteViewSessionRequest) returns (CompleteViewSessionResponse);
+
+  // ==================== BEHAVIORAL EVENT TRACKING ====================
+  // Track a single video event (replay, skip, pause, etc.)
+  rpc TrackVideoEvent(TrackVideoEventRequest) returns (TrackVideoEventResponse);
+  // Batch track multiple events (for efficient client batching)
+  rpc BatchTrackEvents(BatchTrackEventsRequest) returns (BatchTrackEventsResponse);
+
+  // ==================== ANALYTICS/QUERY ====================
+  // Get all interaction states for a video (is_liked, is_bookmarked, etc.)
+  rpc GetVideoInteractionState(GetVideoInteractionStateRequest) returns (GetVideoInteractionStateResponse);
+  // Batch get interaction states for multiple videos (for feed)
+  rpc BatchGetVideoInteractionStates(BatchGetVideoInteractionStatesRequest) returns (BatchGetVideoInteractionStatesResponse);
+  // Get engagement stats for a video
+  rpc GetVideoEngagementStats(GetVideoEngagementStatsRequest) returns (GetVideoEngagementStatsResponse);
+  // Get user's engagement profile (for recommendations)
+  rpc GetUserEngagementProfile(GetUserEngagementProfileRequest) returns (GetUserEngagementProfileResponse);
+}
+
+// ==================== COMMON TYPES ====================
+
+// VideoEventType represents different types of video events
+enum VideoEventType {
+  VIDEO_EVENT_TYPE_UNSPECIFIED = 0;
+  VIDEO_EVENT_TYPE_PLAY = 1;           // Video started playing
+  VIDEO_EVENT_TYPE_PAUSE = 2;          // User paused video
+  VIDEO_EVENT_TYPE_RESUME = 3;         // User resumed video
+  VIDEO_EVENT_TYPE_SEEK = 4;           // User seeked to position
+  VIDEO_EVENT_TYPE_REPLAY = 5;         // User replayed video
+  VIDEO_EVENT_TYPE_SKIP = 6;           // User skipped video (<2s watch time)
+  VIDEO_EVENT_TYPE_COMPLETE = 7;       // Video played to completion
+  VIDEO_EVENT_TYPE_SOUND_ON = 8;       // User turned sound on
+  VIDEO_EVENT_TYPE_SOUND_OFF = 9;      // User turned sound off
+  VIDEO_EVENT_TYPE_FULLSCREEN_ENTER = 10;  // User entered fullscreen
+  VIDEO_EVENT_TYPE_FULLSCREEN_EXIT = 11;   // User exited fullscreen
+  VIDEO_EVENT_TYPE_SHARE_INTENT = 12;  // User opened share sheet
+  VIDEO_EVENT_TYPE_COMMENT_OPEN = 13;  // User opened comments
+  VIDEO_EVENT_TYPE_PROFILE_TAP = 14;   // User tapped creator profile
+  VIDEO_EVENT_TYPE_HASHTAG_TAP = 15;   // User tapped a hashtag
+  VIDEO_EVENT_TYPE_SOUND_TAP = 16;     // User tapped sound/music
+  VIDEO_EVENT_TYPE_LOOP = 17;          // Video looped automatically
+}
+
+// ReportReason represents reasons for reporting content
+enum ReportReason {
+  REPORT_REASON_UNSPECIFIED = 0;
+  REPORT_REASON_SPAM = 1;
+  REPORT_REASON_HARASSMENT = 2;
+  REPORT_REASON_HATE_SPEECH = 3;
+  REPORT_REASON_VIOLENCE = 4;
+  REPORT_REASON_NUDITY = 5;
+  REPORT_REASON_MISINFORMATION = 6;
+  REPORT_REASON_COPYRIGHT = 7;
+  REPORT_REASON_SELF_HARM = 8;
+  REPORT_REASON_OTHER = 9;
+}
+
+// SharePlatform represents where content was shared
+enum SharePlatform {
+  SHARE_PLATFORM_UNSPECIFIED = 0;
+  SHARE_PLATFORM_INTERNAL = 1;     // Shared within the app (DM)
+  SHARE_PLATFORM_COPY_LINK = 2;    // Copied link
+  SHARE_PLATFORM_WHATSAPP = 3;
+  SHARE_PLATFORM_INSTAGRAM = 4;
+  SHARE_PLATFORM_TWITTER = 5;
+  SHARE_PLATFORM_FACEBOOK = 6;
+  SHARE_PLATFORM_TELEGRAM = 7;
+  SHARE_PLATFORM_SNAPCHAT = 8;
+  SHARE_PLATFORM_SMS = 9;
+  SHARE_PLATFORM_EMAIL = 10;
+  SHARE_PLATFORM_OTHER = 11;
+}
+
+// ==================== LIKE MESSAGES ====================
+
+message LikeVideoRequest {
+  string video_id = 1;
+}
+
+message LikeVideoResponse {
+  bool is_liked = 1;       // Current state after operation
+  int64 like_count = 2;    // Updated like count
+}
+
+message UnlikeVideoRequest {
+  string video_id = 1;
+}
+
+message UnlikeVideoResponse {
+  bool success = 1;
+  int64 like_count = 2;
+}
+
+message IsVideoLikedRequest {
+  string video_id = 1;
+}
+
+message IsVideoLikedResponse {
+  bool is_liked = 1;
+}
+
+message GetVideoLikesRequest {
+  string video_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetVideoLikesResponse {
+  repeated UserSummary users = 1;
+  int64 total_count = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message GetUserLikesRequest {
+  string user_id = 1;  // Optional - if empty, uses authenticated user
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetUserLikesResponse {
+  repeated LikedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message LikedVideo {
+  string video_id = 1;
+  int64 liked_at = 2;  // Unix timestamp
+}
+
+// ==================== COMMENT MESSAGES ====================
+
+message Comment {
+  string id = 1;
+  string video_id = 2;
+  string user_id = 3;
+  UserSummary user = 4;
+  string content = 5;
+  string parent_id = 6;        // Empty for top-level comments
+  int64 like_count = 7;
+  int64 reply_count = 8;
+  bool is_liked = 9;           // Whether current user liked this comment
+  bool is_pinned = 10;         // Pinned by video creator
+  bool is_creator_liked = 11;  // Liked by video creator
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+message CreateCommentRequest {
+  string video_id = 1;
+  string content = 2;
+  string parent_id = 3;  // Optional - for replies
+}
+
+message CreateCommentResponse {
+  Comment comment = 1;
+}
+
+message UpdateCommentRequest {
+  string comment_id = 1;
+  string content = 2;
+}
+
+message UpdateCommentResponse {
+  Comment comment = 1;
+}
+
+message DeleteCommentRequest {
+  string comment_id = 1;
+}
+
+message DeleteCommentResponse {
+  bool success = 1;
+}
+
+message GetVideoCommentsRequest {
+  string video_id = 1;
+  string sort_by = 2;  // "newest", "oldest", "popular" (default: "popular")
+  common.v1.PaginationRequest pagination = 3;
+}
+
+message GetVideoCommentsResponse {
+  repeated Comment comments = 1;
+  int64 total_count = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message GetCommentRepliesRequest {
+  string comment_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetCommentRepliesResponse {
+  repeated Comment replies = 1;
+  int64 total_count = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message LikeCommentRequest {
+  string comment_id = 1;
+}
+
+message LikeCommentResponse {
+  bool is_liked = 1;
+  int64 like_count = 2;
+}
+
+message UnlikeCommentRequest {
+  string comment_id = 1;
+}
+
+message UnlikeCommentResponse {
+  bool success = 1;
+  int64 like_count = 2;
+}
+
+// ==================== SHARE MESSAGES ====================
+
+message ShareVideoRequest {
+  string video_id = 1;
+  SharePlatform platform = 2;
+  string recipient_user_id = 3;  // For internal shares (DMs)
+}
+
+message ShareVideoResponse {
+  bool success = 1;
+  int64 share_count = 2;
+  string share_url = 3;  // Deep link URL for external shares
+}
+
+message GetVideoSharesRequest {
+  string video_id = 1;
+}
+
+message GetVideoSharesResponse {
+  int64 total_shares = 1;
+  map<string, int64> platform_breakdown = 2;  // platform -> count
+}
+
+// ==================== BOOKMARK MESSAGES ====================
+
+message BookmarkVideoRequest {
+  string video_id = 1;
+  string collection_id = 2;  // Optional - for organizing into collections
+}
+
+message BookmarkVideoResponse {
+  bool is_bookmarked = 1;
+  int64 bookmark_count = 2;
+}
+
+message RemoveBookmarkRequest {
+  string video_id = 1;
+}
+
+message RemoveBookmarkResponse {
+  bool success = 1;
+  int64 bookmark_count = 2;
+}
+
+message IsVideoBookmarkedRequest {
+  string video_id = 1;
+}
+
+message IsVideoBookmarkedResponse {
+  bool is_bookmarked = 1;
+}
+
+message GetUserBookmarksRequest {
+  string collection_id = 1;  // Optional - filter by collection
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetUserBookmarksResponse {
+  repeated BookmarkedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message BookmarkedVideo {
+  string video_id = 1;
+  string collection_id = 2;
+  int64 bookmarked_at = 3;
+}
+
+// ==================== REPORT MESSAGES ====================
+
+message ReportVideoRequest {
+  string video_id = 1;
+  ReportReason reason = 2;
+  string details = 3;  // Additional context from user
+}
+
+message ReportVideoResponse {
+  bool success = 1;
+  string report_id = 2;
+}
+
+message ReportCommentRequest {
+  string comment_id = 1;
+  ReportReason reason = 2;
+  string details = 3;
+}
+
+message ReportCommentResponse {
+  bool success = 1;
+  string report_id = 2;
+}
+
+// ==================== VIEW TRACKING MESSAGES ====================
+
+message TrackVideoViewRequest {
+  string video_id = 1;
+  string session_id = 2;      // Client-generated session ID
+  string source = 3;          // "fyp", "following", "profile", "search", "hashtag", "sound"
+  string referrer_video_id = 4;  // Previous video in feed (for sequence analysis)
+}
+
+message TrackVideoViewResponse {
+  string view_id = 1;         // Server-assigned view ID for updates
+  bool is_new_view = 2;       // Whether this counted as a new view (vs. session continuation)
+}
+
+message UpdateViewProgressRequest {
+  string view_id = 1;
+  int32 watch_time_ms = 2;    // Total watch time so far
+  int32 video_duration_ms = 3;
+  float watch_percentage = 4; // 0.0 - 1.0+
+  bool is_sound_on = 5;
+  bool is_fullscreen = 6;
+}
+
+message UpdateViewProgressResponse {
+  bool success = 1;
+}
+
+message CompleteViewSessionRequest {
+  string view_id = 1;
+  int32 final_watch_time_ms = 2;
+  float final_watch_percentage = 3;
+  int32 replay_count = 4;
+  int32 loop_count = 5;       // Auto-loops
+  VideoExitReason exit_reason = 6;
+}
+
+enum VideoExitReason {
+  VIDEO_EXIT_REASON_UNSPECIFIED = 0;
+  VIDEO_EXIT_REASON_SCROLL_NEXT = 1;   // Scrolled to next video
+  VIDEO_EXIT_REASON_SCROLL_PREV = 2;   // Scrolled to previous video
+  VIDEO_EXIT_REASON_BACK = 3;          // Pressed back/closed
+  VIDEO_EXIT_REASON_PROFILE_TAP = 4;   // Navigated to profile
+  VIDEO_EXIT_REASON_EXTERNAL = 5;      // Opened external link
+  VIDEO_EXIT_REASON_APP_BACKGROUND = 6;  // App went to background
+  VIDEO_EXIT_REASON_OTHER = 7;
+}
+
+message CompleteViewSessionResponse {
+  bool success = 1;
+}
+
+// ==================== BEHAVIORAL EVENT MESSAGES ====================
+
+message VideoEvent {
+  string video_id = 1;
+  VideoEventType event_type = 2;
+  int64 timestamp = 3;            // Client timestamp (Unix ms)
+  int32 video_position_ms = 4;    // Position in video when event occurred
+  map<string, string> metadata = 5;  // Event-specific data (e.g., seek_to, hashtag_name)
+}
+
+message TrackVideoEventRequest {
+  VideoEvent event = 1;
+  string session_id = 2;
+}
+
+message TrackVideoEventResponse {
+  bool success = 1;
+}
+
+message BatchTrackEventsRequest {
+  repeated VideoEvent events = 1;
+  string session_id = 2;
+}
+
+message BatchTrackEventsResponse {
+  int32 accepted_count = 1;
+  int32 rejected_count = 2;
+}
+
+// ==================== ANALYTICS MESSAGES ====================
+
+message GetVideoInteractionStateRequest {
+  string video_id = 1;
+}
+
+message GetVideoInteractionStateResponse {
+  bool is_liked = 1;
+  bool is_bookmarked = 2;
+  bool is_following_creator = 3;
+  bool has_commented = 4;
+  int64 like_count = 5;
+  int64 comment_count = 6;
+  int64 share_count = 7;
+  int64 bookmark_count = 8;
+  int64 view_count = 9;
+}
+
+message BatchGetVideoInteractionStatesRequest {
+  repeated string video_ids = 1;
+}
+
+message BatchGetVideoInteractionStatesResponse {
+  map<string, VideoInteractionState> states = 1;
+}
+
+message VideoInteractionState {
+  bool is_liked = 1;
+  bool is_bookmarked = 2;
+}
+
+message GetVideoEngagementStatsRequest {
+  string video_id = 1;
+}
+
+message GetVideoEngagementStatsResponse {
+  int64 view_count = 1;
+  int64 unique_viewers = 2;
+  float avg_watch_percentage = 3;
+  float completion_rate = 4;       // % of views that watched >90%
+  int64 total_watch_time_ms = 5;
+  int64 replay_count = 6;
+  int64 skip_count = 7;            // Views <2s
+  int64 like_count = 8;
+  int64 comment_count = 9;
+  int64 share_count = 10;
+  int64 bookmark_count = 11;
+  float engagement_rate = 12;      // (likes + comments + shares) / views
+}
+
+message GetUserEngagementProfileRequest {
+  string user_id = 1;  // Optional - if empty, uses authenticated user
+}
+
+message GetUserEngagementProfileResponse {
+  // Content preferences (inferred from behavior)
+  repeated ContentPreference content_preferences = 1;
+  repeated string preferred_hashtags = 2;
+  repeated string preferred_sounds = 3;
+  repeated string preferred_creators = 4;
+  
+  // Engagement patterns
+  float avg_watch_time_seconds = 5;
+  float avg_session_duration_minutes = 6;
+  int32 avg_videos_per_session = 7;
+  float like_rate = 8;           // likes / views
+  float comment_rate = 9;        // comments / views
+  float share_rate = 10;         // shares / views
+  
+  // Activity summary
+  int64 total_watch_time_ms = 11;
+  int64 total_videos_watched = 12;
+  int64 total_likes = 13;
+  int64 total_comments = 14;
+  int64 total_shares = 15;
+}
+
+message ContentPreference {
+  string category = 1;    // e.g., "comedy", "music", "sports"
+  float affinity_score = 2;  // 0.0 - 1.0
+}
+
+// ==================== SHARED TYPES ====================
+
+message UserSummary {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  bool is_verified = 5;
+}
+
