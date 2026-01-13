@@ -1,0 +1,213 @@
+syntax = "proto3";
+
+package notification.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/notification/v1;notificationv1";
+
+import "common/v1/pagination.proto";
+
+// NotificationService handles push notifications and in-app notifications
+service NotificationService {
+  // Device registration
+  rpc RegisterDevice(RegisterDeviceRequest) returns (RegisterDeviceResponse);
+  rpc UnregisterDevice(UnregisterDeviceRequest) returns (UnregisterDeviceResponse);
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  
+  // Notification management
+  rpc GetNotifications(GetNotificationsRequest) returns (GetNotificationsResponse);
+  rpc MarkAsRead(MarkAsReadRequest) returns (MarkAsReadResponse);
+  rpc MarkAllAsRead(MarkAllAsReadRequest) returns (MarkAllAsReadResponse);
+  rpc GetUnreadCount(GetUnreadCountRequest) returns (GetUnreadCountResponse);
+  rpc DeleteNotification(DeleteNotificationRequest) returns (DeleteNotificationResponse);
+  
+  // Preferences
+  rpc GetPreferences(GetPreferencesRequest) returns (GetPreferencesResponse);
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (UpdatePreferencesResponse);
+  
+  // Real-time stream (optional)
+  rpc StreamNotifications(StreamNotificationsRequest) returns (stream Notification);
+}
+
+// ==================== NOTIFICATION TYPES ====================
+
+enum NotificationType {
+  NOTIFICATION_TYPE_UNSPECIFIED = 0;
+  NOTIFICATION_TYPE_LIKE = 1;
+  NOTIFICATION_TYPE_COMMENT = 2;
+  NOTIFICATION_TYPE_FOLLOW = 3;
+  NOTIFICATION_TYPE_MENTION = 4;
+  NOTIFICATION_TYPE_REPLY = 5;
+  NOTIFICATION_TYPE_VIDEO_READY = 6;
+  NOTIFICATION_TYPE_MILESTONE = 7;
+  NOTIFICATION_TYPE_TRENDING = 8;
+  NOTIFICATION_TYPE_MESSAGE = 9;
+}
+
+enum NotificationPriority {
+  NOTIFICATION_PRIORITY_UNSPECIFIED = 0;
+  NOTIFICATION_PRIORITY_LOW = 1;
+  NOTIFICATION_PRIORITY_NORMAL = 2;
+  NOTIFICATION_PRIORITY_HIGH = 3;
+}
+
+// ==================== DEVICE REGISTRATION ====================
+
+message RegisterDeviceRequest {
+  string fcm_token = 1;
+  DeviceType device_type = 2;
+  string device_name = 3;
+  string app_version = 4;
+}
+
+message RegisterDeviceResponse {
+  string device_id = 1;
+  bool success = 2;
+}
+
+message UnregisterDeviceRequest {
+  string device_id = 1;
+}
+
+message UnregisterDeviceResponse {
+  bool success = 1;
+}
+
+message ListDevicesRequest {
+  // No fields - uses authenticated user
+}
+
+message ListDevicesResponse {
+  repeated Device devices = 1;
+}
+
+enum DeviceType {
+  DEVICE_TYPE_UNSPECIFIED = 0;
+  DEVICE_TYPE_IOS = 1;
+  DEVICE_TYPE_ANDROID = 2;
+  DEVICE_TYPE_WEB = 3;
+}
+
+message Device {
+  string id = 1;
+  string device_name = 2;
+  DeviceType device_type = 3;
+  string app_version = 4;
+  int64 last_active_at = 5;
+  int64 created_at = 6;
+}
+
+// ==================== NOTIFICATIONS ====================
+
+message Notification {
+  string id = 1;
+  NotificationType type = 2;
+  string title = 3;
+  string body = 4;
+  map<string, string> data = 5;  // Custom data payload
+  
+  // Actor (user who triggered notification)
+  Actor actor = 6;
+  
+  // Target (what the notification is about)
+  Target target = 7;
+  
+  NotificationPriority priority = 8;
+  bool is_read = 9;
+  int64 created_at = 10;
+}
+
+message Actor {
+  string user_id = 1;
+  string username = 2;
+  string avatar_url = 3;
+}
+
+message Target {
+  string type = 1;  // 'video', 'comment', 'user', 'message'
+  string id = 2;
+}
+
+message GetNotificationsRequest {
+  common.v1.PaginationRequest pagination = 1;
+  bool unread_only = 2;
+  NotificationType type_filter = 3;
+}
+
+message GetNotificationsResponse {
+  repeated Notification notifications = 1;
+  common.v1.PaginationResponse pagination = 2;
+  int32 unread_count = 3;
+}
+
+message MarkAsReadRequest {
+  string notification_id = 1;
+}
+
+message MarkAsReadResponse {
+  bool success = 1;
+}
+
+message MarkAllAsReadRequest {
+  // No fields - marks all for authenticated user
+}
+
+message MarkAllAsReadResponse {
+  bool success = 1;
+  int32 marked_count = 2;
+}
+
+message GetUnreadCountRequest {
+  // No fields - uses authenticated user
+}
+
+message GetUnreadCountResponse {
+  int32 count = 1;
+}
+
+message DeleteNotificationRequest {
+  string notification_id = 1;
+}
+
+message DeleteNotificationResponse {
+  bool success = 1;
+}
+
+// ==================== PREFERENCES ====================
+
+message NotificationPreferences {
+  bool likes = 1;
+  bool comments = 2;
+  bool follows = 3;
+  bool mentions = 4;
+  bool replies = 5;
+  bool messages = 6;
+  bool video_updates = 7;
+  bool marketing = 8;
+  
+  // Quiet hours (24-hour format, e.g., "22:00" to "08:00")
+  string quiet_hours_start = 9;  // e.g., "22:00"
+  string quiet_hours_end = 10;    // e.g., "08:00"
+}
+
+message GetPreferencesRequest {
+  // No fields - uses authenticated user
+}
+
+message GetPreferencesResponse {
+  NotificationPreferences preferences = 1;
+}
+
+message UpdatePreferencesRequest {
+  NotificationPreferences preferences = 1;
+}
+
+message UpdatePreferencesResponse {
+  NotificationPreferences preferences = 1;
+}
+
+// ==================== STREAMING ====================
+
+message StreamNotificationsRequest {
+  // No fields - streams all notifications for authenticated user
+}
+

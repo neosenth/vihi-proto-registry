@@ -4,71 +4,377 @@ package feed.v1;
 
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
 
-import "common/v1/errors.proto";
 import "common/v1/pagination.proto";
 
-// Feed service definition
+// FeedService provides personalized video feeds with location-aware recommendations
 service FeedService {
-  // Feed operations
-  rpc GetFeed(GetFeedRequest) returns (GetFeedResponse);
+  // ==================== MAIN FEEDS ====================
+  // Get personalized For You Page feed
   rpc GetForYouFeed(GetForYouFeedRequest) returns (GetForYouFeedResponse);
-  rpc GetTrending(GetTrendingRequest) returns (GetTrendingResponse);
+  // Get videos from followed users
+  rpc GetFollowingFeed(GetFollowingFeedRequest) returns (GetFollowingFeedResponse);
+  // Get videos near user's location
+  rpc GetNearbyFeed(GetNearbyFeedRequest) returns (GetNearbyFeedResponse);
+  // Get trending videos
+  rpc GetTrendingFeed(GetTrendingFeedRequest) returns (GetTrendingFeedResponse);
+
+  // ==================== DISCOVERY FEEDS ====================
+  // Get videos by category/topic
+  rpc GetCategoryFeed(GetCategoryFeedRequest) returns (GetCategoryFeedResponse);
+  // Get videos using a specific sound
+  rpc GetSoundFeed(GetSoundFeedRequest) returns (GetSoundFeedResponse);
+  // Get videos with a specific hashtag
+  rpc GetHashtagFeed(GetHashtagFeedRequest) returns (GetHashtagFeedResponse);
+  // Get videos from a specific creator
+  rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
+
+  // ==================== USER PREFERENCES ====================
+  // Update user's current location for proximity-based recommendations
+  rpc UpdateLocation(UpdateLocationRequest) returns (UpdateLocationResponse);
+  // Set content preferences (categories user likes/dislikes)
+  rpc SetContentPreferences(SetContentPreferencesRequest) returns (SetContentPreferencesResponse);
+  // Get user's content preferences
+  rpc GetContentPreferences(GetContentPreferencesRequest) returns (GetContentPreferencesResponse);
+
+  // ==================== FEED CONTROLS ====================
+  // Mark video as seen (for deduplication)
+  rpc MarkVideoSeen(MarkVideoSeenRequest) returns (MarkVideoSeenResponse);
+  // Batch mark videos as seen
+  rpc BatchMarkVideosSeen(BatchMarkVideosSeenRequest) returns (BatchMarkVideosSeenResponse);
+  // Hide a specific video from feeds
+  rpc HideVideo(HideVideoRequest) returns (HideVideoResponse);
+  // Mark "not interested" in content type (creator, hashtag, sound)
+  rpc NotInterested(NotInterestedRequest) returns (NotInterestedResponse);
+  // Force refresh feed (invalidate cache)
   rpc RefreshFeed(RefreshFeedRequest) returns (RefreshFeedResponse);
-  rpc GetRecommendedVideos(GetRecommendedVideosRequest) returns (GetRecommendedVideosResponse);
+
+  // ==================== ANALYTICS ====================
+  // Get feed engagement stats (for debugging/admin)
+  rpc GetFeedStats(GetFeedStatsRequest) returns (GetFeedStatsResponse);
 }
 
-// Video item in feed
+// ==================== COMMON TYPES ====================
+
+// Location information
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+  string place_name = 3;     // Human-readable name (e.g., "San Francisco, CA")
+  string place_id = 4;       // Optional place identifier
+  string city = 5;
+  string country = 6;
+  string country_code = 7;   // ISO 3166-1 alpha-2
+}
+
+// Video item in feed with full metadata
 message FeedVideo {
   string video_id = 1;
-  string user_id = 2;
-  string username = 3;
-  string title = 4;
-  string description = 5;
-  string thumbnail_url = 6;
-  int32 duration = 7;
-  int64 view_count = 8;
-  int64 like_count = 9;
-  int64 comment_count = 10;
-  int64 created_at = 11;
-  bool is_liked = 12; // Whether the current user has liked this video
+  string creator_id = 2;
+  
+  // Creator info (denormalized)
+  CreatorSummary creator = 3;
+  
+  // Video metadata
+  string description = 4;
+  string thumbnail_url = 5;
+  string video_url = 6;
+  int32 duration_ms = 7;
+  
+  // Location info
+  Location location = 8;
+  double distance_km = 9;    // Distance from user (if location-based feed)
+  
+  // Engagement stats
+  int64 view_count = 10;
+  int64 like_count = 11;
+  int64 comment_count = 12;
+  int64 share_count = 13;
+  int64 bookmark_count = 14;
+  
+  // User's interaction state
+  bool is_liked = 15;
+  bool is_bookmarked = 16;
+  bool is_following_creator = 17;
+  
+  // Content metadata
+  repeated string hashtags = 18;
+  SoundInfo sound = 19;
+  
+  // Timestamps
+  int64 created_at = 20;
+  int64 published_at = 21;
+  
+  // Feed metadata (why this video was shown)
+  FeedReason feed_reason = 22;
 }
 
-// GetFeed
-message GetFeedRequest {
-  string user_id = 1;
-  common.v1.PaginationRequest pagination = 2;
+// Compact creator info for feed display
+message CreatorSummary {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  bool is_verified = 5;
 }
 
-message GetFeedResponse {
-  repeated FeedVideo videos = 1;
-  common.v1.PaginationResponse pagination = 2;
+// Sound/music info
+message SoundInfo {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  string cover_url = 4;
+  int64 use_count = 5;
 }
 
-// GetForYouFeed
+// Reason why a video appeared in the feed (for transparency/debugging)
+message FeedReason {
+  FeedReasonType type = 1;
+  string description = 2;    // Human-readable (e.g., "Popular in your area")
+  map<string, float> scores = 3;  // Score breakdown for debugging
+}
+
+enum FeedReasonType {
+  FEED_REASON_TYPE_UNSPECIFIED = 0;
+  FEED_REASON_TYPE_FOLLOWING = 1;        // From followed creator
+  FEED_REASON_TYPE_NEARBY = 2;           // Near user's location
+  FEED_REASON_TYPE_TRENDING = 3;         // Currently trending
+  FEED_REASON_TYPE_SIMILAR_CONTENT = 4;  // Similar to videos you like
+  FEED_REASON_TYPE_SIMILAR_USERS = 5;    // Users like you enjoyed this
+  FEED_REASON_TYPE_HASHTAG = 6;          // Based on hashtag interest
+  FEED_REASON_TYPE_SOUND = 7;            // Based on sound/music interest
+  FEED_REASON_TYPE_CREATOR = 8;          // Suggested creator
+  FEED_REASON_TYPE_NEW_CREATOR = 9;      // Supporting new creators
+}
+
+// Trending period options
+enum TrendingPeriod {
+  TRENDING_PERIOD_UNSPECIFIED = 0;
+  TRENDING_PERIOD_HOURLY = 1;
+  TRENDING_PERIOD_DAILY = 2;
+  TRENDING_PERIOD_WEEKLY = 3;
+  TRENDING_PERIOD_MONTHLY = 4;
+}
+
+// Feed type for refresh/stats
+enum FeedType {
+  FEED_TYPE_UNSPECIFIED = 0;
+  FEED_TYPE_FOR_YOU = 1;
+  FEED_TYPE_FOLLOWING = 2;
+  FEED_TYPE_NEARBY = 3;
+  FEED_TYPE_TRENDING = 4;
+  FEED_TYPE_CATEGORY = 5;
+  FEED_TYPE_HASHTAG = 6;
+  FEED_TYPE_SOUND = 7;
+}
+
+// Content type for "not interested" feature
+enum ContentType {
+  CONTENT_TYPE_UNSPECIFIED = 0;
+  CONTENT_TYPE_VIDEO = 1;
+  CONTENT_TYPE_CREATOR = 2;
+  CONTENT_TYPE_HASHTAG = 3;
+  CONTENT_TYPE_SOUND = 4;
+  CONTENT_TYPE_CATEGORY = 5;
+}
+
+// ==================== FOR YOU FEED ====================
+
 message GetForYouFeedRequest {
-  string user_id = 1;
+  Location user_location = 1;  // Current location for proximity ranking
   common.v1.PaginationRequest pagination = 2;
+  bool include_seen = 3;       // Include previously seen videos (default: false)
 }
 
 message GetForYouFeedResponse {
   repeated FeedVideo videos = 1;
   common.v1.PaginationResponse pagination = 2;
+  string session_id = 3;       // For tracking feed session
 }
 
-// GetTrending
-message GetTrendingRequest {
+// ==================== FOLLOWING FEED ====================
+
+message GetFollowingFeedRequest {
   common.v1.PaginationRequest pagination = 1;
-  string period = 2; // "day", "week", "month"
+  bool include_seen = 2;
 }
 
-message GetTrendingResponse {
+message GetFollowingFeedResponse {
   repeated FeedVideo videos = 1;
   common.v1.PaginationResponse pagination = 2;
+  bool has_new_content = 3;    // Indicator for "new posts" badge
 }
 
-// RefreshFeed
+// ==================== NEARBY FEED ====================
+
+message GetNearbyFeedRequest {
+  Location user_location = 1;
+  double radius_km = 2;        // Search radius (default: 50km)
+  common.v1.PaginationRequest pagination = 3;
+}
+
+message GetNearbyFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+  int64 total_nearby_videos = 3;
+}
+
+// ==================== TRENDING FEED ====================
+
+message GetTrendingFeedRequest {
+  TrendingPeriod period = 1;
+  Location user_location = 2;  // Optional: for regional trending
+  string country_code = 3;     // Optional: filter by country
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message GetTrendingFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+  string trending_region = 3;  // Region name for display
+}
+
+// ==================== DISCOVERY FEEDS ====================
+
+message GetCategoryFeedRequest {
+  string category = 1;         // e.g., "comedy", "sports", "music"
+  Location user_location = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+
+message GetCategoryFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+  string category_display_name = 3;
+  int64 total_videos = 4;
+}
+
+message GetSoundFeedRequest {
+  string sound_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetSoundFeedResponse {
+  SoundInfo sound = 1;
+  repeated FeedVideo videos = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message GetHashtagFeedRequest {
+  string hashtag = 1;          // Without # prefix
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetHashtagFeedResponse {
+  string hashtag = 1;
+  int64 total_views = 2;
+  int64 total_videos = 3;
+  repeated FeedVideo videos = 4;
+  common.v1.PaginationResponse pagination = 5;
+}
+
+message GetCreatorFeedRequest {
+  string creator_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetCreatorFeedResponse {
+  CreatorSummary creator = 1;
+  repeated FeedVideo videos = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+// ==================== USER PREFERENCES ====================
+
+message UpdateLocationRequest {
+  Location location = 1;
+}
+
+message UpdateLocationResponse {
+  bool success = 1;
+  Location location = 2;
+}
+
+message ContentPreference {
+  string category = 1;
+  PreferenceLevel level = 2;
+}
+
+enum PreferenceLevel {
+  PREFERENCE_LEVEL_UNSPECIFIED = 0;
+  PREFERENCE_LEVEL_LOVED = 1;      // Strongly prefer
+  PREFERENCE_LEVEL_LIKED = 2;      // Mildly prefer
+  PREFERENCE_LEVEL_NEUTRAL = 3;    // No preference
+  PREFERENCE_LEVEL_DISLIKED = 4;   // Mildly avoid
+  PREFERENCE_LEVEL_HIDDEN = 5;     // Never show
+}
+
+message SetContentPreferencesRequest {
+  repeated ContentPreference preferences = 1;
+}
+
+message SetContentPreferencesResponse {
+  bool success = 1;
+  repeated ContentPreference preferences = 2;
+}
+
+message GetContentPreferencesRequest {
+  // No fields - uses authenticated user
+}
+
+message GetContentPreferencesResponse {
+  repeated ContentPreference preferences = 1;
+  repeated string hidden_creators = 2;
+  repeated string hidden_hashtags = 3;
+  repeated string hidden_sounds = 4;
+}
+
+// ==================== FEED CONTROLS ====================
+
+message MarkVideoSeenRequest {
+  string video_id = 1;
+  int32 watch_time_ms = 2;     // How long user watched
+  float watch_percentage = 3;  // 0.0 - 1.0
+}
+
+message MarkVideoSeenResponse {
+  bool success = 1;
+}
+
+message BatchMarkVideosSeenRequest {
+  repeated SeenVideo videos = 1;
+}
+
+message SeenVideo {
+  string video_id = 1;
+  int32 watch_time_ms = 2;
+  float watch_percentage = 3;
+}
+
+message BatchMarkVideosSeenResponse {
+  int32 marked_count = 1;
+}
+
+message HideVideoRequest {
+  string video_id = 1;
+  string reason = 2;           // Optional reason
+}
+
+message HideVideoResponse {
+  bool success = 1;
+}
+
+message NotInterestedRequest {
+  ContentType content_type = 1;
+  string content_id = 2;       // video_id, creator_id, hashtag, sound_id
+  string reason = 3;           // Optional feedback
+}
+
+message NotInterestedResponse {
+  bool success = 1;
+}
+
 message RefreshFeedRequest {
-  string user_id = 1;
+  FeedType feed_type = 1;
 }
 
 message RefreshFeedResponse {
@@ -76,13 +382,17 @@ message RefreshFeedResponse {
   string message = 2;
 }
 
-// GetRecommendedVideos
-message GetRecommendedVideosRequest {
-  string user_id = 1;
-  common.v1.PaginationRequest pagination = 2;
+// ==================== ANALYTICS ====================
+
+message GetFeedStatsRequest {
+  FeedType feed_type = 1;
+  int32 days = 2;              // Stats for last N days
 }
 
-message GetRecommendedVideosResponse {
-  repeated FeedVideo videos = 1;
-  common.v1.PaginationResponse pagination = 2;
+message GetFeedStatsResponse {
+  int64 total_impressions = 1;
+  int64 total_engagements = 2;
+  float engagement_rate = 3;
+  float avg_watch_time_seconds = 4;
+  map<string, int64> reason_breakdown = 5;  // Impressions by FeedReasonType
 }
