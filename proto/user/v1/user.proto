@@ -94,6 +94,10 @@ service UserService {
   rpc RequestAccountDeletion(RequestAccountDeletionRequest) returns (RequestAccountDeletionResponse);
   rpc ConfirmAccountDeletion(ConfirmAccountDeletionRequest) returns (ConfirmAccountDeletionResponse);
   rpc CancelAccountDeletion(CancelAccountDeletionRequest) returns (CancelAccountDeletionResponse);
+
+  // Avatar Upload (presigned URL pattern)
+  rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
+  rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
 }
 
 // User message
@@ -710,6 +714,30 @@ message CancelAccountDeletionRequest {
 message CancelAccountDeletionResponse {
   bool success = 1;
   string message = 2;
+}
+
+// Avatar Upload (presigned URL pattern)
+message InitiateAvatarUploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3;  // image/jpeg, image/png, image/webp
+}
+
+message InitiateAvatarUploadResponse {
+  string upload_url = 1;            // Presigned PUT URL for S3
+  map<string, string> headers = 2;  // Required headers for the upload
+  int64 expires_at = 3;             // When the presigned URL expires
+  string upload_id = 4;             // ID to reference in confirm
+}
+
+message ConfirmAvatarUploadRequest {
+  string upload_id = 1;
+  string etag = 2;  // S3 ETag returned after upload
+}
+
+message ConfirmAvatarUploadResponse {
+  User user = 1;            // Updated user with new avatar_url
+  string avatar_url = 2;    // The new avatar URL
 }
 
 // Enums
