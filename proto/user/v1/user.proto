@@ -128,6 +128,8 @@ message User {
   bool has_google_linked = 24;      // True if Google account is linked
   bool deletion_pending = 25;       // True if account deletion is pending
   int64 deletion_scheduled_at = 26; // When account will be deleted (only set if deletion_pending)
+  int64 follower_count = 27;        // Number of followers (maintained by database triggers)
+  int64 following_count = 28;       // Number of users being followed (maintained by database triggers)
 }
 
 // User roles for RBAC
