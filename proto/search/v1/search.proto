@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package search.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/search/v1;searchv1";
+
+import "common/v1/pagination.proto";
+
+// Search service definition
+service SearchService {
+  // Unified search across users, videos, and hashtags
+  rpc Search(SearchRequest) returns (SearchResponse);
+  
+  // Autocomplete search suggestions (future enhancement)
+  rpc SearchAutocomplete(SearchAutocompleteRequest) returns (SearchAutocompleteResponse);
+}
+
+// SearchRequest contains the search query and filters
+message SearchRequest {
+  string query = 1;                    // Search term
+  repeated SearchType types = 2;       // Filter by entity type (empty = all types)
+  common.v1.PaginationRequest pagination = 3;
+}
+
+// SearchType specifies which entity types to search
+enum SearchType {
+  SEARCH_TYPE_UNSPECIFIED = 0;
+  SEARCH_TYPE_USERS = 1;
+  SEARCH_TYPE_VIDEOS = 2;
+  SEARCH_TYPE_HASHTAGS = 3;
+}
+
+// SearchResponse contains unified search results
+message SearchResponse {
+  repeated SearchResult results = 1;   // Ranked search results
+  SearchSummary summary = 2;            // Summary of results by type
+  common.v1.PaginationResponse pagination = 3;
+}
+
+// SearchResult represents a single search result with relevance score
+message SearchResult {
+  SearchType type = 1;                 // Entity type
+  double relevance_score = 2;          // Relevance score (higher = more relevant)
+  oneof entity {
+    UserResult user = 3;
+    VideoResult video = 4;
+    HashtagResult hashtag = 5;
+  }
+}
+
+// UserResult contains user search result
+message UserResult {
+  string id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  string bio = 4;
+  int64 follower_count = 5;            // Optional, from user service
+  string first_name = 6;
+  string last_name = 7;
+}
+
+// VideoResult contains video search result
+message VideoResult {
+  string id = 1;
+  string user_id = 2;
+  string description = 3;
+  string thumbnail_url = 4;
+  int64 view_count = 5;
+  int64 like_count = 6;
+  string creator_username = 7;
+  string creator_avatar_url = 8;
+  int64 published_at = 9;
+}
+
+// HashtagResult contains hashtag search result
+message HashtagResult {
+  string id = 1;
+  string name = 2;
+  int64 use_count = 3;
+}
+
+// SearchSummary provides counts by entity type
+message SearchSummary {
+  int64 total_users = 1;
+  int64 total_videos = 2;
+  int64 total_hashtags = 3;
+  int64 total_results = 4;
+}
+
+// SearchAutocompleteRequest for autocomplete suggestions
+message SearchAutocompleteRequest {
+  string query = 1;                    // Partial query
+  int32 limit = 2;                     // Max number of suggestions
+}
+
+// SearchAutocompleteResponse contains autocomplete suggestions
+message SearchAutocompleteResponse {
+  repeated string suggestions = 1;     // List of suggestions
+}

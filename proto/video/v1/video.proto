@@ -33,6 +33,7 @@ service VideoService {
   rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
   rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
   rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
+  rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
   
   // Sounds/Audio
   rpc GetSound(GetSoundRequest) returns (GetSoundResponse);
@@ -404,6 +405,23 @@ message SearchSoundsRequest {
 message SearchSoundsResponse {
   repeated Sound sounds = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+// SearchHashtags
+message SearchHashtagsRequest {
+  string query = 1;
+  int32 limit = 2;  // Max number of hashtags to return
+}
+
+message SearchHashtagsResponse {
+  repeated Hashtag hashtags = 1;
+}
+
+// Hashtag message for search results
+message Hashtag {
+  string id = 1;
+  string name = 2;
+  int64 use_count = 3;
 }
 
 // ============================================================================
