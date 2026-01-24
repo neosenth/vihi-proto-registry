@@ -50,6 +50,22 @@ service VideoService {
   // Video Stats
   rpc GetVideoStats(GetVideoStatsRequest) returns (GetVideoStatsResponse);
   rpc IncrementViewCount(IncrementViewCountRequest) returns (IncrementViewCountResponse);
+  
+  // =========================================================================
+  // Internal RPCs (Service-to-Service only - not exposed via gateway)
+  // =========================================================================
+  
+  // UpdateVideoStatus updates the processing status of a video
+  // Called by media-service after processing completion
+  rpc UpdateVideoStatus(UpdateVideoStatusRequest) returns (UpdateVideoStatusResponse);
+  
+  // AddVideoFile registers a processed video file
+  // Called by media-service for each transcoded quality/variant
+  rpc AddVideoFile(AddVideoFileRequest) returns (AddVideoFileResponse);
+  
+  // BatchAddVideoFiles registers multiple processed video files at once
+  // More efficient than multiple AddVideoFile calls
+  rpc BatchAddVideoFiles(BatchAddVideoFilesRequest) returns (BatchAddVideoFilesResponse);
 }
 
 // ============================================================================
@@ -510,3 +526,61 @@ enum ProcessingStatus {
   PROCESSING_STATUS_COMPLETED = 3;
   PROCESSING_STATUS_FAILED = 4;
 }
+
+// ============================================================================
+// Internal RPC Messages (Service-to-Service)
+// ============================================================================
+
+// UpdateVideoStatus - Update video processing status
+message UpdateVideoStatusRequest {
+  string video_id = 1;
+  VideoStatus status = 2;
+  optional string error_message = 3;
+}
+
+message UpdateVideoStatusResponse {
+  bool success = 1;
+}
+
+// AddVideoFile - Register a single processed video file
+message AddVideoFileRequest {
+  string video_id = 1;
+  string file_type = 2;        // 'video', 'thumbnail', 'hls', 'preview', 'audio'
+  optional string quality = 3; // '1080p', '720p', '480p', '360p', null for non-quality files
+  string s3_bucket = 4;
+  string s3_key = 5;
+  int64 file_size = 6;
+  optional int32 duration_ms = 7;
+  optional int32 width = 8;
+  optional int32 height = 9;
+  optional int64 bitrate = 10;
+}
+
+message AddVideoFileResponse {
+  bool success = 1;
+  string file_id = 2;
+}
+
+// BatchAddVideoFiles - Register multiple processed files at once
+message BatchAddVideoFilesRequest {
+  string video_id = 1;
+  repeated VideoFileEntry files = 2;
+}
+
+message VideoFileEntry {
+  string file_type = 1;
+  optional string quality = 2;
+  string s3_bucket = 3;
+  string s3_key = 4;
+  int64 file_size = 5;
+  optional int32 duration_ms = 6;
+  optional int32 width = 7;
+  optional int32 height = 8;
+  optional int64 bitrate = 9;
+}
+
+message BatchAddVideoFilesResponse {
+  bool success = 1;
+  int32 files_added = 2;
+}
+
