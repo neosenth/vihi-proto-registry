@@ -16,6 +16,10 @@ service UserService {
   rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
 
+  // Registration Verification (Public)
+  rpc ResendRegisterOTP(ResendRegisterOTPRequest) returns (ResendRegisterOTPResponse);
+  rpc VerifyRegisterOTP(VerifyRegisterOTPRequest) returns (VerifyRegisterOTPResponse);
+
   // Authentication
   rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
@@ -159,6 +163,30 @@ message RegisterRequest {
 
 message RegisterResponse {
   User user = 1;
+}
+
+// ResendRegisterOTP
+message ResendRegisterOTPRequest {
+  string email = 1;
+}
+
+message ResendRegisterOTPResponse {
+  bool success = 1;
+  string message = 2;
+  int64 retry_after_seconds = 3;
+}
+
+// VerifyRegisterOTP
+message VerifyRegisterOTPRequest {
+  string email = 1;
+  string code = 2;
+}
+
+message VerifyRegisterOTPResponse {
+  User user = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_at = 4;
 }
 
 // GetUser
