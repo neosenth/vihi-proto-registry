@@ -10,7 +10,7 @@ import "common/v1/pagination.proto";
 // User service definition
 service UserService {
   // User CRUD operations
-  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse);
   rpc GetUser(GetUserRequest) returns (GetUserResponse);
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
   rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
@@ -149,15 +149,15 @@ enum Gender {
   GENDER_PREFER_NOT_TO_SAY = 4;
 }
 
-// CreateUser
-message CreateUserRequest {
+// Register (formerly CreateUser)
+message RegisterRequest {
   string username = 1;
   string email = 2;
   string password = 3;
   string phone = 4;
 }
 
-message CreateUserResponse {
+message RegisterResponse {
   User user = 1;
 }
 
