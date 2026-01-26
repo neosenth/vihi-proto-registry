@@ -89,7 +89,7 @@ fi
 
 URL="https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/${ZIP}"
 curl -LO "$URL"
-unzip -o "$ZIP" -d "$HOME/.local" bin/protoc include/
+unzip -o "$ZIP" -d "$HOME/.local" bin/protoc  # Extract only the binary to avoid unmatched patterns
 rm "$ZIP"
 echo "  -> Installed protoc to $HOME/.local/bin"
 
