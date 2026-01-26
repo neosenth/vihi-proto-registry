@@ -101,7 +101,7 @@ service UserService {
 
   // Avatar Upload (presigned URL pattern)
   rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
-  rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
+
   rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
 }
 
