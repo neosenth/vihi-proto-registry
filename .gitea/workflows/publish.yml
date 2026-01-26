@@ -142,6 +142,17 @@ jobs:
           cp -r gen/python/* /tmp/vihi-gen-python/
           
           cd /tmp/vihi-gen-python
+          # Ensure all directories are valid Python packages
+          find . -type d -not -path '*/.*' -exec touch {}/__init__.py \;
+
+          # Dynamically generate the packages list for Poetry
+          for d in */; do
+            if [ -d "$d" ]; then
+              pkg=${d%/}
+              echo "              { include = \"$pkg\" }," >> packages.tmp
+            fi
+          done
+
           # Always regenerate pyproject.toml to ensure correct dependencies
           cat > pyproject.toml << 'PYPROJECT'
           [tool.poetry]
@@ -149,13 +160,26 @@ jobs:
           version = "0.0.1"
           description = "Auto-generated ConnectRPC client for VIHI"
           authors = ["VIHI Bot <bot@neosenth.com>"]
-          license = "MIT"  # Adjust as needed
+          license = "MIT"
+          # Dynamically included packages
+          packages = [
+          __PACKAGES__
+          ]
           
           [tool.poetry.dependencies]
           python = "^3.8"
           protobuf = "^5.26.0"
-          connectrpc = "^0.7.0"
+          connect-python = "^0.8.0"
+
+          [build-system]
+          requires = ["poetry-core>=1.0.0"]
+          build-backend = "poetry.core.masonry.api"
           PYPROJECT
+
+          # Inject dynamic packages
+          sed -i "/__PACKAGES__/r packages.tmp" pyproject.toml
+          sed -i "/__PACKAGES__/d" pyproject.toml
+          rm packages.tmp
           
           # Fix indentation (remove leading spaces from heredoc)
           sed -i 's/^          //' pyproject.toml
