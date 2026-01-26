@@ -15,10 +15,10 @@ plugins:
   # New Python plugins (built-in for base Python/Protobuf, local for Connect)
   - protoc_builtin: python
     out: gen/python
-    opt: paths=source_relative
+    protoc_path: protoc  # Keep this if needed for explicit path
   - protoc_builtin: pyi
     out: gen/python
-    opt: paths=source_relative
+    protoc_path: protoc
   - local: protoc-gen-connect-python
     out: gen/python
     opt: paths=source_relative
