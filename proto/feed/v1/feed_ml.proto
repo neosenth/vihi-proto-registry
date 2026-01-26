@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package feed.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
+
+import "feed/v1/feed.proto";
+
+// FeedMLService provides personalized video recommendations powered by ML
+service FeedMLService {
+  // Get personalized recommendations
+  // Note: Data ingestion (indexing, user profiles) happens via Kafka consumers
+  rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
+}
+
+// ==================== RECOMMENDATION MESSAGES ====================
+
+message GetRecommendationsRequest {
+  string user_id = 1;
+  int32 limit = 2;
+  repeated string exclude_video_ids = 3;
+  FeedType feed_type = 4;
+}
+
+message GetRecommendationsResponse {
+  repeated ScoredVideo videos = 1;
+}
+
+message ScoredVideo {
+  string video_id = 1;
+  double score = 2;
+  map<string, double> score_breakdown = 3; // Debug info (e.g., {"affinity": 0.8, "recency": 0.5})
+}

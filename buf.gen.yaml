@@ -1,14 +1,24 @@
 version: v2
 plugins:
-  # Go plugins (local)
+  # Existing Go plugins (local)
   - local: protoc-gen-go
     out: gen/go
     opt: paths=source_relative
   - local: protoc-gen-connect-go
     out: gen/go
     opt: paths=source_relative
-  # Dart plugins (local - protobuf 3.x compatible for connectrpc)
+  # Existing Dart plugins (local - protobuf 3.x compatible for connectrpc)
   - local: protoc-gen-dart
     out: gen/dart
   - local: protoc-gen-connect-dart
     out: gen/dart
+  # New Python plugins (built-in for base Python/Protobuf, local for Connect)
+  - protoc_builtin: python
+    out: gen/python
+    opt: paths=source_relative
+  - protoc_builtin: pyi
+    out: gen/python
+    opt: paths=source_relative
+  - local: protoc-gen-connect-python
+    out: gen/python
+    opt: paths=source_relative
