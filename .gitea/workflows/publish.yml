@@ -26,11 +26,18 @@ jobs:
         with:
           sdk: stable
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install & Setup Tools
         run: |
           make setup
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
+          pip install --user protoc-gen-connect-python
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Generate SDKs
         run: |
@@ -119,6 +126,60 @@ jobs:
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
             echo "Pushing tag $TAG_NAME to Dart SDK..."
+            git tag -f $TAG_NAME
+            git push -f origin $TAG_NAME
+          fi
+
+      - name: Publish Python SDK
+        run: |
+          git config --global user.name "VIHI Bot"
+          git config --global user.email "bot@neosenth.com"
+          
+          git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-python.git /tmp/vihi-gen-python
+          
+          # Sync files
+          rm -rf /tmp/vihi-gen-python/*
+          cp -r gen/python/* /tmp/vihi-gen-python/
+          
+          cd /tmp/vihi-gen-python
+          # Always regenerate pyproject.toml to ensure correct dependencies
+          cat > pyproject.toml << 'PYPROJECT'
+          [tool.poetry]
+          name = "vihi-api"
+          version = "0.0.1"
+          description = "Auto-generated ConnectRPC client for VIHI"
+          authors = ["VIHI Bot <bot@neosenth.com>"]
+          license = "MIT"  # Adjust as needed
+          
+          [tool.poetry.dependencies]
+          python = "^3.8"
+          protobuf = "^5.26.0"
+          connectrpc = "^0.7.0"
+          PYPROJECT
+          
+          # Fix indentation (remove leading spaces from heredoc)
+          sed -i 's/^          //' pyproject.toml
+          
+          # 1. Handle Commits & Version Update
+          VERSION_UPDATED=false
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG_NAME=${{ github.ref_name }}
+            VERSION=${TAG_NAME#v}
+            sed -i "s/version = \".*\"/version = \"$VERSION\"/" pyproject.toml
+            git add pyproject.toml
+            VERSION_UPDATED=true
+          fi
+          
+          git add .
+          if ! git diff-index --quiet HEAD -- || [ "$VERSION_UPDATED" = true ]; then
+            git commit -m "chore: sync with registry @ ${{ github.sha }}"
+            git push origin main
+          fi
+          
+          # 2. Handle Tagging
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG_NAME=${{ github.ref_name }}
+            echo "Pushing tag $TAG_NAME to Python SDK..."
             git tag -f $TAG_NAME
             git push -f origin $TAG_NAME
           fi
