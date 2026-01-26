@@ -46,8 +46,12 @@ service FeedService {
   // Mark "not interested" in content type (creator, hashtag, sound)
   rpc NotInterested(NotInterestedRequest) returns (NotInterestedResponse);
   // Force refresh feed (invalidate cache)
+  // Force refresh feed (invalidate cache)
   rpc RefreshFeed(RefreshFeedRequest) returns (RefreshFeedResponse);
+}
 
+// Internal Feed Service (Admin/System only)
+service InternalFeedService {
   // ==================== ANALYTICS ====================
   // Get feed engagement stats (for debugging/admin)
   rpc GetFeedStats(GetFeedStatsRequest) returns (GetFeedStatsResponse);

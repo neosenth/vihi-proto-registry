@@ -48,13 +48,15 @@ service VideoService {
   rpc GetPlaybackURLs(GetPlaybackURLsRequest) returns (GetPlaybackURLsResponse);
   
   // Video Stats
+  // Video Stats
   rpc GetVideoStats(GetVideoStatsRequest) returns (GetVideoStatsResponse);
   rpc IncrementViewCount(IncrementViewCountRequest) returns (IncrementViewCountResponse);
-  
-  // =========================================================================
-  // Internal RPCs (Service-to-Service only - not exposed via gateway)
-  // =========================================================================
-  
+}
+
+// =========================================================================
+// Internal RPCs (Service-to-Service only - blocked by gateway)
+// =========================================================================
+service InternalVideoService {
   // UpdateVideoStatus updates the processing status of a video
   // Called by media-service after processing completion
   rpc UpdateVideoStatus(UpdateVideoStatusRequest) returns (UpdateVideoStatusResponse);

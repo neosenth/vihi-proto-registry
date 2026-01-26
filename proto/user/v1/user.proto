@@ -101,7 +101,21 @@ service UserService {
 
   // Avatar Upload (presigned URL pattern)
   rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
+  rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
   rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
+}
+
+// Public User message (safe for public exposure)
+message PublicUser {
+  string id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  string bio = 4;
+  int64 created_at = 5;
+  string first_name = 6;
+  string last_name = 7;
+  int64 follower_count = 8;
+  int64 following_count = 9;
 }
 
 // User message
@@ -195,7 +209,7 @@ message GetUserRequest {
 }
 
 message GetUserResponse {
-  User user = 1;
+  PublicUser user = 1;
 }
 
 // UpdateUser
@@ -234,7 +248,7 @@ message ListUsersRequest {
 }
 
 message ListUsersResponse {
-  repeated User users = 1;
+  repeated PublicUser users = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -335,7 +349,7 @@ message GetFollowersRequest {
 }
 
 message GetFollowersResponse {
-  repeated User followers = 1;
+  repeated PublicUser followers = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -346,7 +360,7 @@ message GetFollowingRequest {
 }
 
 message GetFollowingResponse {
-  repeated User following = 1;
+  repeated PublicUser following = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -589,7 +603,7 @@ message GetUserByUsernameRequest {
 }
 
 message GetUserByUsernameResponse {
-  User user = 1;
+  PublicUser user = 1;
 }
 
 // SearchUsers
@@ -599,7 +613,7 @@ message SearchUsersRequest {
 }
 
 message SearchUsersResponse {
-  repeated User users = 1;
+  repeated PublicUser users = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -656,7 +670,7 @@ message GetBlockedUsersRequest {
 }
 
 message GetBlockedUsersResponse {
-  repeated User blocked_users = 1;
+  repeated PublicUser blocked_users = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
