@@ -23,7 +23,6 @@ service UserService {
   // Authentication
   rpc Authenticate(AuthenticateRequest) returns (AuthenticateResponse);
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
-  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
 
   // OTP operations
@@ -103,6 +102,15 @@ service UserService {
   rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
 
   rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
+}
+
+// Internal User Service (Service-to-Service only - blocked by gateway)
+service InternalUserService {
+  // ValidateToken validates a JWT token (called by Gateway for auth)
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  // GetUser retrieves user details by ID (service-to-service only)
+  // Clients should use GetMe or GetUserByUsername instead
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
 }
 
 // Public User message (safe for public exposure)

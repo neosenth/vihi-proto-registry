@@ -76,12 +76,16 @@ service InteractionsService {
   // ==================== ANALYTICS/QUERY ====================
   // Get all interaction states for a video (is_liked, is_bookmarked, etc.)
   rpc GetVideoInteractionState(GetVideoInteractionStateRequest) returns (GetVideoInteractionStateResponse);
-  // Batch get interaction states for multiple videos (for feed)
-  rpc BatchGetVideoInteractionStates(BatchGetVideoInteractionStatesRequest) returns (BatchGetVideoInteractionStatesResponse);
   // Get engagement stats for a video
   rpc GetVideoEngagementStats(GetVideoEngagementStatsRequest) returns (GetVideoEngagementStatsResponse);
-  // Get user's engagement profile (for recommendations)
+}
+
+// Internal Interactions Service (Service-to-Service only - blocked by gateway)
+service InternalInteractionsService {
+  // GetUserEngagementProfile for ML/personalization (sensitive data)
   rpc GetUserEngagementProfile(GetUserEngagementProfileRequest) returns (GetUserEngagementProfileResponse);
+  // BatchGetVideoInteractionStates for feed optimization
+  rpc BatchGetVideoInteractionStates(BatchGetVideoInteractionStatesRequest) returns (BatchGetVideoInteractionStatesResponse);
 }
 
 // ==================== COMMON TYPES ====================
