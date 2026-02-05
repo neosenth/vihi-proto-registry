@@ -119,35 +119,35 @@ message PublicUser {
 }
 
 // User message
-// Note: email and phone are only set after verification, so no separate verified flags needed
+// Note: For non-admin APIs, email and phone are only returned after verification
 message User {
   string id = 1;
   string username = 2;
   string email = 3;
   string phone = 4;
-  // Fields 5-6 removed (email_verified, phone_verified) - redundant since email/phone only set after verification
-  string avatar_url = 7;
-  string bio = 8;
-  int64 created_at = 9;
-  int64 updated_at = 10;
-  AuthProvider auth_provider = 11;
-  bool can_change_username = 12;    // Computed based on rules
-  int64 next_username_change_at = 13; // Unix timestamp
-  string first_name = 14;
-  string last_name = 15;
-  Gender gender = 16;
-  string date_of_birth = 17;        // Format: YYYY-MM-DD
-  string country = 18;
-  bool has_password = 19;           // True if user has a password set (for UI to show password change option)
-  UserRole role = 20;               // User's role for RBAC
-  bool is_banned = 21;              // True if user is banned
-  int64 banned_until = 22;          // Unix timestamp, 0 = permanent ban (only set if is_banned)
-  string ban_reason = 23;           // Reason for ban (only set if is_banned)
-  bool has_google_linked = 24;      // True if Google account is linked
-  bool deletion_pending = 25;       // True if account deletion is pending
-  int64 deletion_scheduled_at = 26; // When account will be deleted (only set if deletion_pending)
-  int64 follower_count = 27;        // Number of followers (maintained by database triggers)
-  int64 following_count = 28;       // Number of users being followed (maintained by database triggers)
+  string avatar_url = 5;
+  string bio = 6;
+  int64 created_at = 7;
+  int64 updated_at = 8;
+  AuthProvider auth_provider = 9;
+  bool can_change_username = 10;    // Computed based on rules
+  int64 next_username_change_at = 11; // Unix timestamp
+  string first_name = 12;
+  string last_name = 13;
+  Gender gender = 14;
+  string date_of_birth = 15;        // Format: YYYY-MM-DD
+  string country = 16;
+  bool has_password = 17;           // True if user has a password set (for UI to show password change option)
+  UserRole role = 18;               // User's role for RBAC
+  bool is_banned = 19;              // True if user is banned
+  int64 banned_until = 20;          // Unix timestamp, 0 = permanent ban (only set if is_banned)
+  string ban_reason = 21;           // Reason for ban (only set if is_banned)
+  bool has_google_linked = 22;      // True if Google account is linked
+  bool deletion_pending = 23;       // True if account deletion is pending
+  int64 deletion_scheduled_at = 24; // When account will be deleted (only set if deletion_pending)
+  int64 follower_count = 25;        // Number of followers (maintained by database triggers)
+  int64 following_count = 26;       // Number of users being followed (maintained by database triggers)
+  bool verified = 27;               // True if user has verified their account (admin-only field)
 }
 
 // User roles for RBAC
