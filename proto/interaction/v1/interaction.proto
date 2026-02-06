@@ -1,14 +1,14 @@
 syntax = "proto3";
 
-package ixns.v1;
+package interaction.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ixns/v1;ixnsv1";
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/interaction/v1;interactionv1";
 
 import "common/v1/pagination.proto";
 
-// InteractionsService handles all user interactions with videos
+// InteractionService handles all user interactions with videos
 // including explicit actions (likes, comments, shares) and implicit behavior tracking
-service InteractionsService {
+service InteractionService {
   // ==================== LIKE OPERATIONS ====================
   // Like a video (idempotent toggle - calling twice will unlike)
   rpc LikeVideo(LikeVideoRequest) returns (LikeVideoResponse);
@@ -80,8 +80,8 @@ service InteractionsService {
   rpc GetVideoEngagementStats(GetVideoEngagementStatsRequest) returns (GetVideoEngagementStatsResponse);
 }
 
-// Internal Interactions Service (Service-to-Service only - blocked by gateway)
-service InternalInteractionsService {
+// Internal Interaction Service (Service-to-Service only - blocked by gateway)
+service InternalInteractionService {
   // GetUserEngagementProfile for ML/personalization (sensitive data)
   rpc GetUserEngagementProfile(GetUserEngagementProfileRequest) returns (GetUserEngagementProfileResponse);
   // BatchGetVideoInteractionStates for feed optimization
@@ -514,7 +514,7 @@ message GetUserEngagementProfileResponse {
   repeated string preferred_hashtags = 2;
   repeated string preferred_sounds = 3;
   repeated string preferred_creators = 4;
-  
+
   // Engagement patterns
   float avg_watch_time_seconds = 5;
   float avg_session_duration_minutes = 6;
@@ -522,7 +522,7 @@ message GetUserEngagementProfileResponse {
   float like_rate = 8;           // likes / views
   float comment_rate = 9;        // comments / views
   float share_rate = 10;         // shares / views
-  
+
   // Activity summary
   int64 total_watch_time_ms = 11;
   int64 total_videos_watched = 12;
@@ -545,4 +545,3 @@ message UserSummary {
   string avatar_url = 4;
   bool is_verified = 5;
 }
-

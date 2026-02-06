@@ -114,6 +114,11 @@ message Notification {
   NotificationPriority priority = 8;
   bool is_read = 9;
   int64 created_at = 10;
+
+  // Actions / CTA (for tap handling and deep links)
+  string action_id = 11;       // e.g. OPEN_VIDEO, OPEN_CHAT, OPEN_PROFILE
+  string action_deep_link = 12; // e.g. vihi://video/123
+  string category_id = 13;     // iOS notification category for action buttons
 }
 
 message Actor {
