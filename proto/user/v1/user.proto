@@ -111,6 +111,12 @@ service InternalUserService {
   // GetUser retrieves user details by ID (service-to-service only)
   // Clients should use GetMe or GetUserByUsername instead
   rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  // GetUsersBatch returns multiple users by IDs (service-to-service only)
+  rpc GetUsersBatch(GetUsersBatchRequest) returns (GetUsersBatchResponse);
+  // GetUserByUsername retrieves user by username (service-to-service only)
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  // SearchUsers searches users by query (service-to-service only)
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -218,6 +224,15 @@ message GetUserRequest {
 
 message GetUserResponse {
   PublicUser user = 1;
+}
+
+// GetUsersBatch (internal only)
+message GetUsersBatchRequest {
+  repeated string ids = 1;
+}
+
+message GetUsersBatchResponse {
+  repeated PublicUser users = 1;
 }
 
 // UpdateUser
