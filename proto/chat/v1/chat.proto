@@ -118,6 +118,8 @@ message Participant {
   string avatar_url = 3;
   int64 last_read_at = 4;
   bool is_muted = 5;
+  string first_name = 6;  // Display: prefer first_name + last_name, else username
+  string last_name = 7;
 }
 
 message GetConversationsRequest {
