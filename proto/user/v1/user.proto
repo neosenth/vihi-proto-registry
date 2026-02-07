@@ -73,6 +73,7 @@ service UserService {
 
   // User Lookup
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // GetUserByUsername: for resolution and display only (e.g. profile URLs). Use returned user_id for all further operations.
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
 
@@ -113,7 +114,8 @@ service InternalUserService {
   rpc GetUser(GetUserRequest) returns (GetUserResponse);
   // GetUsersBatch returns multiple users by IDs (service-to-service only)
   rpc GetUsersBatch(GetUsersBatchRequest) returns (GetUsersBatchResponse);
-  // GetUserByUsername retrieves user by username (service-to-service only)
+  // GetUserByUsername retrieves user by username (service-to-service only).
+  // For resolution and display only (e.g. profile URLs). Callers must use the returned user_id for all further operations; do not use username as a stable identifier.
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   // SearchUsers searches users by query (service-to-service only)
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
