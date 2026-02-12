@@ -26,15 +26,8 @@ service VideoService {
   rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
   rpc UpdateVideo(UpdateVideoRequest) returns (UpdateVideoResponse);
   rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
-  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
   rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
-  
-  // Video Discovery
-  rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
-  rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
-  rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
-  rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
-  
+
   // Sounds/Audio
   rpc GetSound(GetSoundRequest) returns (GetSoundResponse);
   rpc GetVideosBySound(GetVideosBySoundRequest) returns (GetVideosBySoundResponse);
@@ -46,11 +39,6 @@ service VideoService {
   
   // Video Playback URLs
   rpc GetPlaybackURLs(GetPlaybackURLsRequest) returns (GetPlaybackURLsResponse);
-  
-  // Video Stats
-  // Video Stats
-  rpc GetVideoStats(GetVideoStatsRequest) returns (GetVideoStatsResponse);
-  rpc IncrementViewCount(IncrementViewCountRequest) returns (IncrementViewCountResponse);
 }
 
 // =========================================================================
@@ -68,6 +56,13 @@ service InternalVideoService {
   // BatchAddVideoFiles registers multiple processed video files at once
   // More efficient than multiple AddVideoFile calls
   rpc BatchAddVideoFiles(BatchAddVideoFilesRequest) returns (BatchAddVideoFilesResponse);
+
+  // Video Discovery (service-to-service only; feed/search call these, return FeedVideo or search results)
+  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
+  rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
+  rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
+  rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
+  rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
 }
 
 // ============================================================================
@@ -95,13 +90,8 @@ message Video {
   
   // Sound/Audio
   Sound sound = 13;
-  
-  // Stats (may be eventually consistent)
-  int64 view_count = 14;
-  int64 like_count = 15;
-  int64 comment_count = 16;
-  int64 share_count = 17;
-  int64 save_count = 18;
+
+  reserved 14 to 18;  // Engagement stats moved to interaction service (view_count, like_count, comment_count, share_count, save_count)
   
   // Timestamps
   int64 created_at = 19;
@@ -478,31 +468,6 @@ message GetPlaybackURLsResponse {
   string thumbnail_url = 4;
   string preview_url = 5;         // Short preview GIF/video
   string vtt_url = 6;             // Seek preview VTT
-}
-
-// ============================================================================
-// Video Stats
-// ============================================================================
-
-message GetVideoStatsRequest {
-  string id = 1;
-}
-
-message GetVideoStatsResponse {
-  int64 view_count = 1;
-  int64 like_count = 2;
-  int64 comment_count = 3;
-  int64 share_count = 4;
-  int64 save_count = 5;
-}
-
-message IncrementViewCountRequest {
-  string video_id = 1;
-  string viewer_id = 2;           // For deduplication
-}
-
-message IncrementViewCountResponse {
-  int64 view_count = 1;
 }
 
 // ============================================================================

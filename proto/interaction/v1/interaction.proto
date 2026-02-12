@@ -545,3 +545,4 @@ message UserSummary {
   string avatar_url = 4;
   bool is_verified = 5;
 }
+
