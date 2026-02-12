@@ -322,6 +322,8 @@ message GetUserVideosRequest {
   string user_id = 1;
   common.v1.PaginationRequest pagination = 2;
   optional VideoVisibility visibility = 3;  // Filter by visibility (only owner can see private)
+  // When set and equal to user_id, returns all visibilities (owner viewing own profile; processing/draft included).
+  optional string requesting_user_id = 4;
 }
 
 message GetUserVideosResponse {

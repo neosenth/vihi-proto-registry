@@ -112,6 +112,10 @@ message FeedVideo {
   
   // Feed metadata (why this video was shown)
   FeedReason feed_reason = 22;
+
+  // Owner-only: set when viewer is the creator (GetCreatorFeed with viewer_id = creator_id).
+  optional string visibility = 23;     // e.g. VIDEO_VISIBILITY_PUBLIC, VIDEO_VISIBILITY_PRIVATE
+  optional string video_status = 24;    // e.g. VIDEO_STATUS_PROCESSING, VIDEO_STATUS_READY (for "Processing" / "Draft" UI)
 }
 
 // Compact creator info for feed display
