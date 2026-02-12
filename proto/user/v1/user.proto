@@ -119,6 +119,8 @@ service InternalUserService {
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   // SearchUsers searches users by query (service-to-service only)
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+  // GetFollowing returns users whom the given user_id is following (service-to-service only; e.g. feed service for following feed).
+  rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
 }
 
 // Public User message (safe for public exposure)
