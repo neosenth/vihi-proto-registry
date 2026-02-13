@@ -60,6 +60,11 @@ service InternalFeedService {
   // ==================== ANALYTICS ====================
   // Get feed engagement stats (for debugging/admin)
   rpc GetFeedStats(GetFeedStatsRequest) returns (GetFeedStatsResponse);
+
+  // ==================== SHARE PREVIEW ====================
+  // GetSharePreview returns aggregated share-preview data for a video (for share-link-service web preview).
+  // Uses BatchGetPlaybackURLs + video_scores + user service; no auth.
+  rpc GetSharePreview(GetSharePreviewRequest) returns (GetSharePreviewResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -463,4 +468,21 @@ message GetFeedStatsResponse {
   float engagement_rate = 3;
   float avg_watch_time_seconds = 4;
   map<string, int64> reason_breakdown = 5;  // Impressions by FeedReasonType
+}
+
+// ==================== SHARE PREVIEW ====================
+
+message GetSharePreviewRequest {
+  string video_id = 1;
+}
+
+message GetSharePreviewResponse {
+  string thumbnail_url = 1;
+  string caption = 2;
+  string creator_name = 3;
+  string creator_avatar_url = 4;
+  string app_deep_link = 5;
+  int64 like_count = 6;
+  int64 comment_count = 7;
+  int64 share_count = 8;
 }
