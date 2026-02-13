@@ -63,6 +63,9 @@ service InternalVideoService {
   rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
   rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
   rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
+
+  // BatchGetPlaybackURLs returns playback URLs + caption per video_id for feed enrichment (no client round-trips).
+  rpc BatchGetPlaybackURLs(BatchGetPlaybackURLsRequest) returns (BatchGetPlaybackURLsResponse);
 }
 
 // ============================================================================
@@ -91,18 +94,16 @@ message Video {
   // Sound/Audio
   Sound sound = 13;
 
-  reserved 14 to 18;  // Engagement stats moved to interaction service (view_count, like_count, comment_count, share_count, save_count)
-  
   // Timestamps
-  int64 created_at = 19;
-  int64 updated_at = 20;
-  int64 published_at = 21;
-  
+  int64 created_at = 14;
+  int64 updated_at = 15;
+  int64 published_at = 16;
+
   // Creator info (denormalized for feed)
-  UserSummary creator = 22;
+  UserSummary creator = 17;
 
   // Flexible metadata (JSON string)
-  string metadata_json = 23;
+  string metadata_json = 18;
 }
 
 // VideoQuality represents a transcoded video quality option
@@ -470,6 +471,24 @@ message GetPlaybackURLsResponse {
   string thumbnail_url = 4;
   string preview_url = 5;         // Short preview GIF/video
   string vtt_url = 6;             // Seek preview VTT
+}
+
+// Batch playback for feed enrichment (InternalVideoService only)
+message BatchGetPlaybackURLsRequest {
+  repeated string video_ids = 1;  // Max ~100 per request
+}
+
+message VideoPlaybackInfo {
+  string video_id = 1;
+  string hls_url = 2;
+  string thumbnail_url = 3;
+  string vtt_url = 4;
+  string caption = 5;             // Video description/caption
+  string preview_url = 6;         // Short preview clip (e.g. GIF or short video)
+}
+
+message BatchGetPlaybackURLsResponse {
+  repeated VideoPlaybackInfo entries = 1;  // One per video_id that was resolved; client maps by video_id
 }
 
 // ============================================================================

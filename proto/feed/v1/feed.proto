@@ -75,45 +75,49 @@ message Location {
   string country_code = 7;   // ISO 3166-1 alpha-2
 }
 
-// Video item in feed. Video metadata (description, thumbnail_url, video_url, duration_ms)
-// is not included; clients should fetch from video service (e.g. GetVideo, GetPlaybackURLs).
-// Creator display (username, avatar) is not included; clients should use creator_id with user.v1.UserService.GetUserSummaries.
+// Video item in feed. When enriched by feed service: creator and video_summary are set
+// so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
 message FeedVideo {
+  // Identity
   string video_id = 1;
   string creator_id = 2;
 
-  reserved 3, 4, 5, 6, 7;  // 3 = former creator (CreatorSummary); 4-7 = former description, thumbnail_url, video_url, duration_ms
+  // Enriched: creator display (feed service calls user batch).
+  optional CreatorSummary creator = 3;
+  // Enriched: playback URLs + caption (feed service calls BatchGetPlaybackURLs).
+  optional VideoSummary video_summary = 4;
 
-  // Location info
-  Location location = 8;
-  double distance_km = 9;    // Distance from user (if location-based feed)
-  
-  // Engagement stats (from interaction service: event-driven cache or real-time)
-  int64 view_count = 10;
-  int64 like_count = 11;
-  int64 comment_count = 12;
-  int64 share_count = 13;
-  int64 bookmark_count = 14;
+  // Location
+  Location location = 5;
+  double distance_km = 6;
 
-  // User's interaction state (from interaction.v1.InteractionService, e.g. BatchGetVideoInteractionStates)
-  bool is_liked = 15;
-  bool is_bookmarked = 16;
-  bool is_following_creator = 17;
-  
-  // Content metadata
-  repeated string hashtags = 18;
-  SoundInfo sound = 19;
-  
+  // Engagement counts (interaction service / video score)
+  int64 view_count = 7;
+  int64 like_count = 8;
+  int64 comment_count = 9;
+  int64 share_count = 10;
+  int64 bookmark_count = 11;
+
+  // User's interaction state (BatchGetVideoInteractionStates)
+  bool is_liked = 12;
+  bool is_bookmarked = 13;
+  bool is_following_creator = 14;
+  bool is_commented = 15;
+
+  // Content
+  repeated string hashtags = 16;
+  SoundInfo sound = 17;
+
   // Timestamps
-  int64 created_at = 20;
-  int64 published_at = 21;
-  
-  // Feed metadata (why this video was shown)
-  FeedReason feed_reason = 22;
+  int64 created_at = 18;
+  int64 published_at = 19;
 
-  // Owner-only: set when viewer is the creator (GetCreatorFeed with viewer_id = creator_id).
-  optional string visibility = 23;     // e.g. VIDEO_VISIBILITY_PUBLIC, VIDEO_VISIBILITY_PRIVATE
-  optional string video_status = 24;    // e.g. VIDEO_STATUS_PROCESSING, VIDEO_STATUS_READY (for "Processing" / "Draft" UI)
+  // Feed metadata
+  FeedReason feed_reason = 20;
+
+  // Owner-only (GetCreatorFeed when viewer == creator)
+  optional string visibility = 21;
+  optional string video_status = 22;
 }
 
 // Compact creator info for feed display
@@ -123,6 +127,15 @@ message CreatorSummary {
   string display_name = 3;
   string avatar_url = 4;
   bool is_verified = 5;
+}
+
+// Playback + caption for feed; populated by feed service via video.v1.InternalVideoService.BatchGetPlaybackURLs.
+message VideoSummary {
+  string hls_url = 1;
+  string thumbnail_url = 2;
+  string vtt_url = 3;       // Optional seek preview VTT
+  string caption = 4;       // Video description/caption
+  string preview_url = 5;  // Short preview clip (e.g. GIF or short video)
 }
 
 // Sound/music info
@@ -286,9 +299,8 @@ message GetCreatorFeedRequest {
 }
 
 message GetCreatorFeedResponse {
-  reserved 1;  // former creator (CreatorSummary); use GetUserSummaries(creator_id) for profile header
-  repeated FeedVideo videos = 2;
-  common.v1.PaginationResponse pagination = 3;
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
 }
 
 // ==================== DISCOVERY (InternalVideoService + enrichment) ====================

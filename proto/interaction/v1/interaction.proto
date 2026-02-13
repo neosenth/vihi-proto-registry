@@ -483,6 +483,8 @@ message BatchGetVideoInteractionStatesResponse {
 message VideoInteractionState {
   bool is_liked = 1;
   bool is_bookmarked = 2;
+  bool is_following_creator = 3;
+  bool is_commented = 4;   // Whether current user has commented on this video
 }
 
 message GetVideoEngagementStatsRequest {
