@@ -75,8 +75,8 @@ message Location {
   string country_code = 7;   // ISO 3166-1 alpha-2
 }
 
-// Video item in feed. When enriched by feed service: creator and video_summary are set
-// so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
+// Video item in feed. When enriched by feed service: creator and playback fields (hls_url, etc.)
+// are set so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
 message FeedVideo {
   // Identity
   string video_id = 1;
@@ -84,40 +84,45 @@ message FeedVideo {
 
   // Enriched: creator display (feed service calls user batch).
   optional CreatorSummary creator = 3;
+
   // Enriched: playback URLs + caption (feed service calls BatchGetPlaybackURLs).
-  optional VideoSummary video_summary = 4;
+  optional string hls_url = 4;
+  optional string thumbnail_url = 5;
+  optional string vtt_url = 6;       // Seek preview VTT
+  optional string caption = 7;      // Video description/caption
+  optional string preview_url = 8;  // Short preview clip (e.g. GIF or short video)
 
   // Location
-  Location location = 5;
-  double distance_km = 6;
+  Location location = 9;
+  double distance_km = 10;
 
   // Engagement counts (interaction service / video score)
-  int64 view_count = 7;
-  int64 like_count = 8;
-  int64 comment_count = 9;
-  int64 share_count = 10;
-  int64 bookmark_count = 11;
+  int64 view_count = 11;
+  int64 like_count = 12;
+  int64 comment_count = 13;
+  int64 share_count = 14;
+  int64 bookmark_count = 15;
 
   // User's interaction state (BatchGetVideoInteractionStates)
-  bool is_liked = 12;
-  bool is_bookmarked = 13;
-  bool is_following_creator = 14;
-  bool is_commented = 15;
+  bool is_liked = 16;
+  bool is_bookmarked = 17;
+  bool is_following_creator = 18;
+  bool is_commented = 19;
 
   // Content
-  repeated string hashtags = 16;
-  SoundInfo sound = 17;
+  repeated string hashtags = 20;
+  SoundInfo sound = 21;
 
   // Timestamps
-  int64 created_at = 18;
-  int64 published_at = 19;
+  int64 created_at = 22;
+  int64 published_at = 23;
 
   // Feed metadata
-  FeedReason feed_reason = 20;
+  FeedReason feed_reason = 24;
 
   // Owner-only (GetCreatorFeed when viewer == creator)
-  optional string visibility = 21;
-  optional string video_status = 22;
+  optional string visibility = 25;
+  optional string video_status = 26;
 }
 
 // Compact creator info for feed display
@@ -127,15 +132,6 @@ message CreatorSummary {
   string display_name = 3;
   string avatar_url = 4;
   bool is_verified = 5;
-}
-
-// Playback + caption for feed; populated by feed service via video.v1.InternalVideoService.BatchGetPlaybackURLs.
-message VideoSummary {
-  string hls_url = 1;
-  string thumbnail_url = 2;
-  string vtt_url = 3;       // Optional seek preview VTT
-  string caption = 4;       // Video description/caption
-  string preview_url = 5;  // Short preview clip (e.g. GIF or short video)
 }
 
 // Sound/music info
