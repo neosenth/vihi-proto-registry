@@ -77,14 +77,12 @@ message Location {
 
 // Video item in feed. Video metadata (description, thumbnail_url, video_url, duration_ms)
 // is not included; clients should fetch from video service (e.g. GetVideo, GetPlaybackURLs).
+// Creator display (username, avatar) is not included; clients should use creator_id with user.v1.UserService.GetUserSummaries.
 message FeedVideo {
   string video_id = 1;
   string creator_id = 2;
 
-  // Creator info (denormalized)
-  CreatorSummary creator = 3;
-
-  reserved 4, 5, 6, 7;  // former description, thumbnail_url, video_url, duration_ms
+  reserved 3, 4, 5, 6, 7;  // 3 = former creator (CreatorSummary); 4-7 = former description, thumbnail_url, video_url, duration_ms
 
   // Location info
   Location location = 8;
@@ -288,7 +286,7 @@ message GetCreatorFeedRequest {
 }
 
 message GetCreatorFeedResponse {
-  CreatorSummary creator = 1;
+  reserved 1;  // former creator (CreatorSummary); use GetUserSummaries(creator_id) for profile header
   repeated FeedVideo videos = 2;
   common.v1.PaginationResponse pagination = 3;
 }

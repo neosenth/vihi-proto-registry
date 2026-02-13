@@ -75,6 +75,8 @@ service UserService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
   // GetUserByUsername: for resolution and display only (e.g. profile URLs). Use returned user_id for all further operations.
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
+  // GetUserSummaries: batch fetch minimal user info by IDs (e.g. for feed creator display). Use instead of denormalized creator on feed items.
+  rpc GetUserSummaries(GetUserSummariesRequest) returns (GetUserSummariesResponse);
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
 
   // Availability Checks
@@ -237,6 +239,23 @@ message GetUsersBatchRequest {
 
 message GetUsersBatchResponse {
   repeated PublicUser users = 1;
+}
+
+// GetUserSummaries (client-facing: feed/profile creator display)
+message GetUserSummariesRequest {
+  repeated string user_ids = 1;  // Max ~100 per request
+}
+
+message UserSummary {
+  string id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  bool is_verified = 5;
+}
+
+message GetUserSummariesResponse {
+  repeated UserSummary users = 1;
 }
 
 // UpdateUser
