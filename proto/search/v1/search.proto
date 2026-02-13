@@ -63,7 +63,7 @@ message UserResult {
 message VideoResult {
   string id = 1;
   string user_id = 2;
-  string description = 3;
+  string caption = 3;       // Video caption (user-facing text; aligned with video/feed schema)
   string thumbnail_url = 4;
   int64 view_count = 5;
   int64 like_count = 6;
