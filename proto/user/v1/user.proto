@@ -111,11 +111,11 @@ service UserService {
 service InternalUserService {
   // ValidateToken validates a JWT token (called by Gateway for auth)
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
-  // GetUser retrieves user details by ID (service-to-service only)
-  // Clients should use GetMe or GetUserByUsername instead
-  rpc GetUser(GetUserRequest) returns (GetUserResponse);
-  // GetUsersBatch returns multiple users by IDs (service-to-service only)
-  rpc GetUsersBatch(GetUsersBatchRequest) returns (GetUsersBatchResponse);
+  // GetUser retrieves full user details by ID (service-to-service only)
+  // Returns full User (including phone, email, role) — not PublicUser
+  rpc GetUser(GetUserRequest) returns (InternalGetUserResponse);
+  // GetUsersBatch returns full user details for multiple IDs (service-to-service only)
+  rpc GetUsersBatch(GetUsersBatchRequest) returns (InternalGetUsersBatchResponse);
   // GetUserByUsername retrieves user by username (service-to-service only).
   // For resolution and display only (e.g. profile URLs). Callers must use the returned user_id for all further operations; do not use username as a stable identifier.
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
@@ -239,6 +239,15 @@ message GetUsersBatchRequest {
 
 message GetUsersBatchResponse {
   repeated PublicUser users = 1;
+}
+
+// Internal responses (service-to-service only — returns full User with phone, email, etc.)
+message InternalGetUserResponse {
+  User user = 1;
+}
+
+message InternalGetUsersBatchResponse {
+  repeated User users = 1;
 }
 
 // GetUserSummaries (client-facing: feed/profile creator display)
