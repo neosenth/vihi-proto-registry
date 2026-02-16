@@ -1,0 +1,546 @@
+syntax = "proto3";
+
+package job.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/job/v1;jobv1";
+
+import "common/v1/pagination.proto";
+
+// ===================== SERVICE =====================
+
+service JobService {
+  // Job CRUD
+  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  rpc UpdateJob(UpdateJobRequest) returns (UpdateJobResponse);
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+  rpc ListMyPostedJobs(ListMyPostedJobsRequest) returns (ListMyPostedJobsResponse);
+
+  // Bidding
+  rpc PlaceBid(PlaceBidRequest) returns (PlaceBidResponse);
+  rpc WithdrawBid(WithdrawBidRequest) returns (WithdrawBidResponse);
+  rpc GetJobBids(GetJobBidsRequest) returns (GetJobBidsResponse);
+  rpc GetMyBids(GetMyBidsRequest) returns (GetMyBidsResponse);
+  rpc AcceptBid(AcceptBidRequest) returns (AcceptBidResponse);
+  rpc RejectBid(RejectBidRequest) returns (RejectBidResponse);
+
+  // Bid Quota
+  rpc GetMyBidQuota(GetMyBidQuotaRequest) returns (GetMyBidQuotaResponse);
+
+  // Hiring
+  rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
+  rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
+  rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
+
+  // Smart Messages
+  rpc SendSmartMessage(SendSmartMessageRequest) returns (SendSmartMessageResponse);
+  rpc RespondToSmartMessage(RespondToSmartMessageRequest) returns (RespondToSmartMessageResponse);
+  rpc GetJobTimeline(GetJobTimelineRequest) returns (GetJobTimelineResponse);
+
+  // Ratings
+  rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
+  rpc GetJobRatings(GetJobRatingsRequest) returns (GetJobRatingsResponse);
+  rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
+
+  // Discovery
+  rpc SearchJobs(SearchJobsRequest) returns (SearchJobsResponse);
+  rpc GetNearbyJobs(GetNearbyJobsRequest) returns (GetNearbyJobsResponse);
+}
+
+// InternalJobService is for service-to-service calls (no user auth)
+service InternalJobService {
+  rpc GetJobByVideoId(GetJobByVideoIdRequest) returns (GetJobByVideoIdResponse);
+  rpc BatchGetJobsByVideoIds(BatchGetJobsByVideoIdsRequest) returns (BatchGetJobsByVideoIdsResponse);
+}
+
+// ===================== ENUMS =====================
+
+enum JobStatus {
+  JOB_STATUS_UNSPECIFIED = 0;
+  JOB_STATUS_OPEN = 1;
+  JOB_STATUS_HIRED = 2;
+  JOB_STATUS_COMPLETED = 3;
+  JOB_STATUS_CANCELLED = 4;
+  JOB_STATUS_EXPIRED = 5;
+}
+
+enum JobType {
+  JOB_TYPE_UNSPECIFIED = 0;
+  JOB_TYPE_ON_SITE = 1;
+  JOB_TYPE_REMOTE = 2;
+  JOB_TYPE_HYBRID = 3;
+}
+
+enum JobUrgency {
+  JOB_URGENCY_UNSPECIFIED = 0;
+  JOB_URGENCY_NORMAL = 1;
+  JOB_URGENCY_URGENT = 2;
+  JOB_URGENCY_FLEXIBLE = 3;
+}
+
+enum BidStatus {
+  BID_STATUS_UNSPECIFIED = 0;
+  BID_STATUS_PENDING = 1;
+  BID_STATUS_ACCEPTED = 2;
+  BID_STATUS_REJECTED = 3;
+  BID_STATUS_WITHDRAWN = 4;
+  BID_STATUS_HIRED = 5;
+}
+
+enum SmartMessageType {
+  SMART_MESSAGE_TYPE_UNSPECIFIED = 0;
+  SMART_MESSAGE_TYPE_JOB_CARD = 1;
+  SMART_MESSAGE_TYPE_BID_ACCEPTED = 2;
+  SMART_MESSAGE_TYPE_HIRE_CONFIRMATION = 3;
+  SMART_MESSAGE_TYPE_SCHEDULE_VISIT = 4;
+  SMART_MESSAGE_TYPE_REMOTE_WORK = 5;
+  SMART_MESSAGE_TYPE_DEADLINE = 6;
+  SMART_MESSAGE_TYPE_MILESTONE = 7;
+  SMART_MESSAGE_TYPE_RATE_REVIEW = 8;
+  SMART_MESSAGE_TYPE_JOB_COMPLETED = 9;
+  SMART_MESSAGE_TYPE_JOB_CANCELLED = 10;
+  SMART_MESSAGE_TYPE_CUSTOM = 11;
+}
+
+enum SmartMessageStatus {
+  SMART_MESSAGE_STATUS_UNSPECIFIED = 0;
+  SMART_MESSAGE_STATUS_PENDING = 1;
+  SMART_MESSAGE_STATUS_ACCEPTED = 2;
+  SMART_MESSAGE_STATUS_DECLINED = 3;
+  SMART_MESSAGE_STATUS_EXPIRED = 4;
+}
+
+// ===================== MESSAGES =====================
+
+message UserSummary {
+  string user_id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+  optional float avg_rating = 5;
+  optional int32 completed_jobs = 6;
+  optional int32 cancellation_count = 7;
+}
+
+message Job {
+  string id = 1;
+  string video_id = 2;
+  string poster_id = 3;
+
+  string title = 4;
+  string description = 5;
+  repeated string tags = 6;
+  JobType job_type = 7;
+  JobUrgency urgency = 8;
+
+  // Budget (paisa / cents — smallest currency unit)
+  int64 budget_min = 9;
+  int64 budget_max = 10;
+  string currency = 11;
+
+  // Location (for on-site jobs)
+  double location_lat = 12;
+  double location_lng = 13;
+  string location_name = 14;
+  double service_radius_km = 15;
+
+  // Timeframe
+  int64 deadline = 16;
+  int64 job_start_by = 17;
+  int64 job_end_by = 18;
+  string estimated_duration = 19;
+
+  // Status & counts
+  JobStatus status = 20;
+  int32 total_bid_count = 21;
+  int32 accepted_bid_count = 22;
+  string hired_bid_id = 23;
+  string hired_user_id = 24;
+
+  int32 poster_cancellation_count = 25;
+
+  UserSummary poster = 26;
+  int64 created_at = 27;
+  int64 updated_at = 28;
+}
+
+message Bid {
+  string id = 1;
+  string job_id = 2;
+  string bidder_id = 3;
+
+  int64 amount = 4;
+  string currency = 5;
+  string pitch = 6;
+  int64 start_date = 7;
+  int64 completion_date = 8;
+
+  BidStatus status = 9;
+  string conversation_id = 10;
+  UserSummary bidder = 11;
+
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+message BidQuota {
+  int32 daily_limit = 1;
+  int32 used_today = 2;
+  int32 remaining = 3;
+  int64 resets_at = 4;
+}
+
+message Rating {
+  string id = 1;
+  string job_id = 2;
+  string rater_id = 3;
+  string rated_user_id = 4;
+  string rater_role = 5;
+
+  int32 score = 6;
+  string review_text = 7;
+  repeated string photo_urls = 8;
+  repeated string video_urls = 9;
+
+  int64 created_at = 10;
+}
+
+message UserRatingSummary {
+  string user_id = 1;
+  float avg_rating = 2;
+  int32 total_ratings = 3;
+  int32 completed_jobs_as_worker = 4;
+  int32 completed_jobs_as_poster = 5;
+  int32 cancellation_count = 6;
+}
+
+message SmartMessage {
+  string id = 1;
+  string job_id = 2;
+  string conversation_id = 3;
+  string chat_message_id = 4;
+  SmartMessageType type = 5;
+  string sender_id = 6;
+  string payload_json = 7;
+  SmartMessageStatus status = 8;
+  int64 created_at = 9;
+}
+
+message JobRibbon {
+  string job_id = 1;
+  string job_title = 2;
+  string job_status = 3;
+  int64 bid_amount = 4;
+  string currency = 5;
+  string video_thumbnail_url = 6;
+  string poster_name = 7;
+  string worker_name = 8;
+}
+
+// For feed enrichment
+message JobSummary {
+  string job_id = 1;
+  string title = 2;
+  repeated string tags = 3;
+  int64 budget_min = 4;
+  int64 budget_max = 5;
+  string currency = 6;
+  string job_status = 7;
+  int32 bid_count = 8;
+  string job_type = 9;
+  string location_name = 10;
+  int64 deadline = 11;
+  string urgency = 12;
+}
+
+// ===================== REQUEST/RESPONSE =====================
+
+// --- Job CRUD ---
+
+message CreateJobRequest {
+  string video_id = 1;
+  string title = 2;
+  string description = 3;
+  repeated string tags = 4;
+  JobType job_type = 5;
+  JobUrgency urgency = 6;
+  int64 budget_min = 7;
+  int64 budget_max = 8;
+  string currency = 9;
+  double location_lat = 10;
+  double location_lng = 11;
+  string location_name = 12;
+  double service_radius_km = 13;
+  int64 deadline = 14;
+  int64 job_start_by = 15;
+  int64 job_end_by = 16;
+  string estimated_duration = 17;
+}
+
+message CreateJobResponse {
+  Job job = 1;
+}
+
+message GetJobRequest {
+  string job_id = 1;
+}
+
+message GetJobResponse {
+  Job job = 1;
+}
+
+message UpdateJobRequest {
+  string job_id = 1;
+  optional string title = 2;
+  optional string description = 3;
+  repeated string tags = 4;
+  optional JobType job_type = 5;
+  optional JobUrgency urgency = 6;
+  optional int64 budget_min = 7;
+  optional int64 budget_max = 8;
+  optional string currency = 9;
+  optional double location_lat = 10;
+  optional double location_lng = 11;
+  optional string location_name = 12;
+  optional double service_radius_km = 13;
+  optional int64 deadline = 14;
+  optional int64 job_start_by = 15;
+  optional int64 job_end_by = 16;
+  optional string estimated_duration = 17;
+}
+
+message UpdateJobResponse {
+  Job job = 1;
+}
+
+message CancelJobRequest {
+  string job_id = 1;
+  string reason = 2;
+}
+
+message CancelJobResponse {
+  bool success = 1;
+}
+
+message ListMyPostedJobsRequest {
+  optional JobStatus status_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message ListMyPostedJobsResponse {
+  repeated Job jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// --- Bidding ---
+
+message PlaceBidRequest {
+  string job_id = 1;
+  int64 amount = 2;
+  string pitch = 3;
+  int64 start_date = 4;
+  int64 completion_date = 5;
+}
+
+message PlaceBidResponse {
+  Bid bid = 1;
+  BidQuota quota = 2;
+}
+
+message WithdrawBidRequest {
+  string bid_id = 1;
+}
+
+message WithdrawBidResponse {
+  bool success = 1;
+  BidQuota quota = 2;
+}
+
+message GetJobBidsRequest {
+  string job_id = 1;
+  optional BidStatus status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+
+message GetJobBidsResponse {
+  repeated Bid bids = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetMyBidsRequest {
+  optional BidStatus status_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetMyBidsResponse {
+  repeated Bid bids = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message AcceptBidRequest {
+  string bid_id = 1;
+}
+
+message AcceptBidResponse {
+  Bid bid = 1;
+  string conversation_id = 2;
+}
+
+message RejectBidRequest {
+  string bid_id = 1;
+  string reason = 2;
+}
+
+message RejectBidResponse {
+  bool success = 1;
+}
+
+// --- Bid Quota ---
+
+message GetMyBidQuotaRequest {}
+
+message GetMyBidQuotaResponse {
+  BidQuota quota = 1;
+}
+
+// --- Hiring ---
+
+message HireBidderRequest {
+  string bid_id = 1;
+}
+
+message HireBidderResponse {
+  Job job = 1;
+  Bid bid = 2;
+  string conversation_id = 3;
+}
+
+message CompleteJobRequest {
+  string job_id = 1;
+  string summary = 2;
+}
+
+message CompleteJobResponse {
+  Job job = 1;
+}
+
+message CancelHiringRequest {
+  string job_id = 1;
+  string reason = 2;
+  bool reopen_job = 3;
+}
+
+message CancelHiringResponse {
+  Job job = 1;
+  bool reopened = 2;
+}
+
+// --- Smart Messages ---
+
+message SendSmartMessageRequest {
+  string job_id = 1;
+  string conversation_id = 2;
+  SmartMessageType type = 3;
+  string payload_json = 4;
+}
+
+message SendSmartMessageResponse {
+  SmartMessage smart_message = 1;
+}
+
+message RespondToSmartMessageRequest {
+  string smart_message_id = 1;
+  SmartMessageStatus response = 2;
+  string response_payload_json = 3;
+}
+
+message RespondToSmartMessageResponse {
+  SmartMessage smart_message = 1;
+}
+
+message GetJobTimelineRequest {
+  string job_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetJobTimelineResponse {
+  repeated SmartMessage timeline = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// --- Ratings ---
+
+message SubmitRatingRequest {
+  string job_id = 1;
+  int32 score = 2;
+  string review_text = 3;
+  repeated string photo_urls = 4;
+  repeated string video_urls = 5;
+}
+
+message SubmitRatingResponse {
+  Rating rating = 1;
+}
+
+message GetJobRatingsRequest {
+  string job_id = 1;
+}
+
+message GetJobRatingsResponse {
+  repeated Rating ratings = 1;
+}
+
+message GetUserRatingSummaryRequest {
+  string user_id = 1;
+}
+
+message GetUserRatingSummaryResponse {
+  UserRatingSummary summary = 1;
+}
+
+// --- Discovery ---
+
+message SearchJobsRequest {
+  string query = 1;
+  repeated string tags = 2;
+  optional JobType job_type = 3;
+  optional JobUrgency urgency = 4;
+  optional int64 budget_min = 5;
+  optional int64 budget_max = 6;
+  common.v1.PaginationRequest pagination = 7;
+}
+
+message SearchJobsResponse {
+  repeated Job jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetNearbyJobsRequest {
+  double latitude = 1;
+  double longitude = 2;
+  double radius_km = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message GetNearbyJobsResponse {
+  repeated Job jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// --- Internal ---
+
+message GetJobByVideoIdRequest {
+  string video_id = 1;
+}
+
+message GetJobByVideoIdResponse {
+  Job job = 1;
+}
+
+message BatchGetJobsByVideoIdsRequest {
+  repeated string video_ids = 1;
+}
+
+message BatchGetJobsByVideoIdsResponse {
+  map<string, Job> jobs = 1;
+}
