@@ -181,6 +181,7 @@ message InitiateVideoUploadRequest {
   repeated string mentions = 8;
   optional string sound_id = 9;   // If using an existing sound
   optional int32 sound_start_ms = 10;
+  optional bool is_job = 11;      // Gig economy job posting (vihi-job-service)
 }
 
 message InitiateVideoUploadResponse {
@@ -308,6 +309,7 @@ message UpdateVideoRequest {
   optional Location location = 4;
   repeated string hashtags = 5;
   repeated string mentions = 6;
+  optional bool is_job = 7;      // Gig economy job posting (vihi-job-service)
 }
 
 message UpdateVideoResponse {
