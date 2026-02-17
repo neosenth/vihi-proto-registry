@@ -104,6 +104,9 @@ message Video {
 
   // Flexible metadata (JSON string)
   string metadata_json = 18;
+
+  // Gig job: when true, this video is a job posting (vihi-job-service)
+  bool is_job = 19;
 }
 
 // VideoQuality represents a transcoded video quality option

@@ -41,6 +41,7 @@ enum MessageType {
   MESSAGE_TYPE_VIDEO_SHARE = 4;  // Share video from feed
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
+  MESSAGE_TYPE_SMART = 7;        // Job smart message (job card, hire confirmation, etc.)
 }
 
 // ==================== MESSAGE DATA TYPES ====================
@@ -105,6 +106,20 @@ message Conversation {
   int32 unread_count = 5;
   int64 created_at = 6;
   int64 updated_at = 7;
+  optional string job_id = 8;       // Set for job-related DMs (poster–bidder)
+  optional JobRibbon job_ribbon = 9;
+}
+
+// JobRibbon: summary shown in conversation header for job chats
+message JobRibbon {
+  string job_id = 1;
+  string job_title = 2;
+  string job_status = 3;
+  int64 bid_amount = 4;
+  string currency = 5;
+  string video_thumbnail_url = 6;
+  string poster_name = 7;
+  string worker_name = 8;
 }
 
 enum ConversationType {
@@ -134,6 +149,9 @@ message GetConversationsResponse {
 
 message GetOrCreateConversationRequest {
   string other_user_id = 1;
+  // When creating a new conversation, optionally attach job context (job-service)
+  optional string job_id = 2;
+  optional JobRibbon job_ribbon = 3;
 }
 
 message GetOrCreateConversationResponse {
@@ -188,6 +206,11 @@ message Message {
   
   // Read status
   repeated string read_by = 18;  // User IDs who have read this
+
+  // Smart message (when message_type = MESSAGE_TYPE_SMART)
+  string smart_message_type = 19;
+  string smart_message_payload = 20;  // JSON
+  string job_id = 21;
 }
 
 message UserSummary {
@@ -219,6 +242,11 @@ message SendMessageRequest {
   
   // Reply
   string reply_to_id = 10;
+  
+  // Smart message (when message_type = MESSAGE_TYPE_SMART)
+  string smart_message_type = 11;
+  string smart_message_payload = 12;  // JSON
+  string job_id = 13;
 }
 
 message SendMessageResponse {
