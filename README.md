@@ -166,7 +166,7 @@ The TypeScript SDK is published as **vihi-api** in the `vihi-gen-ts` repository.
 Configure authentication first (e.g. `.netrc` or git credential helper; see [Authentication for Private Repositories](#-authentication-for-private-repositories)), then:
 
 ```bash
-npm install git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.66
+npm install git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.69
 ```
 
 Or add to `package.json`:
@@ -174,7 +174,7 @@ Or add to `package.json`:
 ```json
 {
   "dependencies": {
-    "vihi-api": "git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.66"
+    "vihi-api": "git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.69"
   }
 }
 ```
