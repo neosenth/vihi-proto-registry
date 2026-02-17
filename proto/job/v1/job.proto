@@ -31,6 +31,7 @@ service JobService {
   rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
   rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
   rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
+  rpc WorkerCancelAfterHire(WorkerCancelAfterHireRequest) returns (WorkerCancelAfterHireResponse);
 
   // Smart Messages
   rpc SendSmartMessage(SendSmartMessageRequest) returns (SendSmartMessageResponse);
@@ -433,6 +434,16 @@ message CancelHiringRequest {
 message CancelHiringResponse {
   Job job = 1;
   bool reopened = 2;
+}
+
+// WorkerCancelAfterHire: hired worker backs out; job reopens, worker gets +1 cancellation, quota refunded
+message WorkerCancelAfterHireRequest {
+  string job_id = 1;
+  string reason = 2;
+}
+
+message WorkerCancelAfterHireResponse {
+  Job job = 1;
 }
 
 // --- Smart Messages ---
