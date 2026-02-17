@@ -31,6 +31,13 @@ service ChatService {
   rpc MessageStream(stream ChatEvent) returns (stream ChatEvent);
 }
 
+// InternalChatService is service-to-service only.
+// It allows backend services (e.g. job-service) to execute chat actions without gateway user headers.
+service InternalChatService {
+  rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
+  rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
+}
+
 // ==================== MESSAGE TYPES ====================
 
 enum MessageType {
