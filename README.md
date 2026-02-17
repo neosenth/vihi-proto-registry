@@ -4,15 +4,15 @@ The single source of truth for gRPC and ConnectRPC definitions across the VIHI e
 
 ## 🚀 Overview
 
-This repository contains all `.proto` files used by VIHI microservices and clients. It provides a robust, version-locked workflow for generating consistent Go and Dart (Flutter) code.
+This repository contains all `.proto` files used by VIHI microservices and clients. It provides a robust, version-locked workflow for generating consistent Go, Dart (Flutter), Python, and TypeScript code.
 
 ### Key Features
 
 - **Source of Truth:** Pure `.proto` files located in `proto/`
-- **Generated Code:** Ready-to-use SDKs in `gen/` for Go and Dart
+- **Generated Code:** Ready-to-use SDKs in `gen/` for Go, Dart, Python, and TypeScript
 - **Version Locked:** Enforces specific plugin versions for deterministic builds
 - **Multi-Protocol Support:** Generates code for ConnectRPC, gRPC, and gRPC-Web
-- **Automated Publishing:** CI/CD automatically publishes SDKs to separate repositories
+- **Automated Publishing:** CI/CD automatically publishes SDKs to separate repositories (vihi-gen-go, vihi-gen-dart, vihi-gen-python, vihi-gen-ts)
 
 ## 📦 Available Services
 
@@ -31,7 +31,9 @@ The registry includes Protobuf definitions for:
 
 - **Go 1.25.1+** (for Go SDK generation)
 - **Dart/Flutter SDK** (for Dart SDK generation)
-- **[Buf CLI](https://buf.build/docs/installation)** (for proto linting and code generation)
+- **Python 3.10+** (for Python SDK generation)
+- **Node.js 18+ and npm** (for TypeScript SDK generation)
+- **[Buf CLI](https://buf.build/docs/installation)** (installed via `make setup`)
 
 ### Initial Setup
 
@@ -40,24 +42,19 @@ The registry includes Protobuf definitions for:
    make setup
    ```
 
-   This installs:
-   - `buf` v1.57.0
-   - `protoc-gen-go` v1.31.0
-   - `protoc-gen-connect-go` v1.12.0
-   
-   Note: Dart plugins use remote Buf Schema Registry plugins (no local install needed):
-   - `buf.build/protocolbuffers/dart` - Protobuf messages
-   - `buf.build/connectrpc/dart` - Connect service clients
+   This installs Buf, Go plugins, Dart plugins, Python plugin, Protobuf compiler, and (via `npm install`) TypeScript codegen plugins (`@bufbuild/protoc-gen-es`, `@connectrpc/protoc-gen-connect-es`).
 
 2. **Update your PATH:**
    ```bash
    export PATH=$PATH:$(go env GOPATH)/bin
    export PATH=$PATH:$HOME/.pub-cache/bin
+   export PATH=$PATH:$HOME/.local/bin
+   export PATH=$PATH:$(pwd)/node_modules/.bin   # from repo root, for TS codegen
    ```
 
-   Or add to your `~/.zshrc` or `~/.bashrc`:
+   Or add to your `~/.zshrc` or `~/.bashrc` (use the repo root for the last line when working in this repo):
    ```bash
-   export PATH=$PATH:$(go env GOPATH)/bin:$HOME/.pub-cache/bin
+   export PATH=$PATH:$(go env GOPATH)/bin:$HOME/.pub-cache/bin:$HOME/.local/bin
    ```
 
 3. **Generate code:**
@@ -65,7 +62,7 @@ The registry includes Protobuf definitions for:
    make generate
    ```
 
-   This generates Go and Dart SDKs in the `gen/` directory.
+   This generates Go, Dart, Python, and TypeScript SDKs in the `gen/` directory.
 
 ## 📁 Repository Structure
 
@@ -79,12 +76,15 @@ vihi-proto-registry/
 │   ├── interaction/v1/  # Interaction service
 │   └── media/v1/       # Media service
 ├── gen/                # Generated SDKs (git-ignored)
-│   ├── go/            # Go SDK (ConnectRPC + gRPC)
-│   └── dart/          # Dart SDK (ConnectRPC + Protobuf)
+│   ├── go/             # Go SDK (ConnectRPC + gRPC)
+│   ├── dart/           # Dart SDK (ConnectRPC + Protobuf)
+│   ├── python/         # Python SDK (ConnectRPC)
+│   └── ts/             # TypeScript SDK (Connect-ES)
 ├── scripts/            # Setup and utility scripts
-├── Makefile           # Build commands
-├── buf.yaml          # Buf configuration
-└── buf.gen.yaml      # Code generation configuration
+├── package.json        # Node deps for TS codegen plugins
+├── Makefile            # Build commands
+├── buf.yaml            # Buf configuration
+└── buf.gen.yaml        # Code generation configuration
 ```
 
 ## 🚢 Using in Microservices
@@ -159,6 +159,71 @@ final response = await userService.sendPhoneLoginOTP(
 );
 ```
 
+### TypeScript / Node or Browser
+
+The TypeScript SDK is published as **vihi-api** in the `vihi-gen-ts` repository. Install it from your Git host (e.g. via tag):
+
+Configure authentication first (e.g. `.netrc` or git credential helper; see [Authentication for Private Repositories](#-authentication-for-private-repositories)), then:
+
+```bash
+npm install git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.66
+```
+
+Or add to `package.json`:
+
+```json
+{
+  "dependencies": {
+    "vihi-api": "git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.66"
+  }
+}
+```
+
+**Node.js** – create a transport and client:
+
+```ts
+import { createClient } from "@connectrpc/connect";
+import { createConnectTransport } from "@connectrpc/connect-node";
+import { UserService } from "vihi-api/user/v1/user_connect.js";
+// Use generated message types from vihi-api/user/v1/user_pb.js as needed
+
+const transport = createConnectTransport({
+  httpVersion: "1.1",
+  baseUrl: "https://api.example.com",
+});
+
+const userClient = createClient(UserService, transport);
+
+// Example: call a method
+const response = await userClient.sendPhoneLoginOTP({
+  phone: "+919876543210",
+});
+```
+
+**Browser** – use the web transport instead:
+
+```ts
+import { createClient } from "@connectrpc/connect";
+import { createConnectTransport } from "@connectrpc/connect-web";
+import { UserService } from "vihi-api/user/v1/user_connect.js";
+
+const transport = createConnectTransport({
+  baseUrl: "https://api.example.com",
+});
+
+const userClient = createClient(UserService, transport);
+```
+
+Install runtime dependencies in your app (they are peer dependencies of the generated code):
+
+```bash
+npm install @connectrpc/connect @bufbuild/protobuf
+# For Node: npm install @connectrpc/connect-node
+# For browser: npm install @connectrpc/connect-web
+```
+
+Import paths follow the proto package layout: `vihi-api/<package>/v1/<service>_connect.js` for the service client and `vihi-api/<package>/v1/<package>_pb.js` for message types (e.g. `vihi-api/common/v1/pagination_pb.js`).
+
 ## 🔄 Development Workflow
 
 ### Making Changes
@@ -190,8 +255,8 @@ final response = await userService.sendPhoneLoginOTP(
 ### Available Make Commands
 
 ```bash
-make setup      # Install version-locked plugins
-make generate   # Generate Go and Dart SDKs
+make setup      # Install version-locked plugins (Go, Dart, Python, Node/TS)
+make generate   # Generate Go, Dart, Python, and TypeScript SDKs
 make lint       # Lint proto files
 make breaking   # Check for breaking changes against main
 make clean      # Remove generated files
@@ -222,15 +287,16 @@ make clean      # Remove generated files
 
 The repository uses Gitea Actions to automatically:
 
-1. **Generate SDKs** when code is pushed
-2. **Publish Go SDK** to `vihi-gen-go` repository
-3. **Publish Dart SDK** to `vihi-gen-dart` repository
-4. **Tag releases** when version tags are pushed
+1. **Generate SDKs** (Go, Dart, Python, TypeScript) when a version tag is pushed
+2. **Publish Go SDK** to `vihi-gen-go`
+3. **Publish Dart SDK** to `vihi-gen-dart`
+4. **Publish Python SDK** to `vihi-gen-python`
+5. **Publish TypeScript SDK** to `vihi-gen-ts` (package name: `vihi-api`)
+6. **Tag releases** in each SDK repo to match the registry tag (e.g. `v0.0.67`)
 
 ### Workflow Triggers
 
-- **Push to main:** Updates SDK repositories
-- **Push tags (v*):** Creates versioned releases
+- **Push tags (v*):** Runs codegen and publishes all four SDKs with the same version tag
 
 ## 🛡️ License
 
