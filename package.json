@@ -1,0 +1,9 @@
+{
+  "name": "vihi-proto-registry",
+  "private": true,
+  "description": "Proto registry and codegen tooling for VIHI (package.json for TS codegen plugins only)",
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "^2.11.0",
+    "@connectrpc/protoc-gen-connect-es": "^2.4.0"
+  }
+}

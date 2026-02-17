@@ -31,6 +31,13 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
       - name: Install & Setup Tools
         run: |
           make setup
@@ -38,6 +45,10 @@ jobs:
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
           pip install --user protoc-gen-connect-python
           echo "$HOME/.local/bin" >> $GITHUB_PATH
+          if [ -f package.json ]; then
+            npm ci || npm install
+            echo "$(pwd)/node_modules/.bin" >> $GITHUB_PATH
+          fi
 
       - name: Generate SDKs
         run: |
@@ -204,6 +215,54 @@ jobs:
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
             echo "Pushing tag $TAG_NAME to Python SDK..."
+            git tag -f $TAG_NAME
+            git push -f origin $TAG_NAME
+          fi
+
+      - name: Publish TypeScript SDK
+        run: |
+          git config --global user.name "VIHI Bot"
+          git config --global user.email "bot@neosenth.com"
+          
+          git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-ts.git /tmp/vihi-gen-ts
+          
+          # Sync files (same pattern as Go SDK; * does not match .git)
+          rm -rf /tmp/vihi-gen-ts/*
+          cp -r gen/ts/* /tmp/vihi-gen-ts/
+          
+          cd /tmp/vihi-gen-ts
+          VERSION="0.0.1"
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG_NAME=${{ github.ref_name }}
+            VERSION=${TAG_NAME#v}
+          fi
+          cat > package.json << 'PKG'
+          {
+            "name": "vihi-api",
+            "version": "0.0.1",
+            "description": "Auto-generated ConnectRPC client for VIHI",
+            "type": "module",
+            "exports": { "./*": "./*" },
+            "dependencies": {
+              "@bufbuild/protobuf": "^2.2.0",
+              "@connectrpc/connect": "^2.4.0"
+            }
+          }
+          PKG
+          sed -i "s/\"version\": \"0.0.1\"/\"version\": \"$VERSION\"/" package.json
+          sed -i 's/^          //' package.json
+          
+          npm install
+          
+          git add .
+          if ! git diff-index --quiet HEAD --; then
+            git commit -m "chore: sync with registry @ ${{ github.sha }}"
+            git push origin main
+          fi
+          
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG_NAME=${{ github.ref_name }}
+            echo "Pushing tag $TAG_NAME to TypeScript SDK..."
             git tag -f $TAG_NAME
             git push -f origin $TAG_NAME
           fi

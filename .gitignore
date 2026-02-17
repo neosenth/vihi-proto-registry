@@ -90,5 +90,8 @@ unlinked_*.ds
 go.work
 go.work.sum
 
-# Note: go.sum and pubspec.lock are intentionally NOT ignored
-# as they should be committed for reproducible builds
+# Node (TypeScript codegen plugins)
+node_modules/
+
+# Note: go.sum, pubspec.lock, and package-lock.json are intentionally NOT ignored
+# as they should be committed for reproducible builds.

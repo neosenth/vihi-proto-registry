@@ -33,7 +33,17 @@ if ! command -v python3 &> /dev/null; then
     exit 1
 fi
 
-# 4. Check for curl and unzip (for protoc download)
+# 4. Check for Node.js and npm (for TypeScript codegen)
+if ! command -v node &> /dev/null; then
+    echo "❌ Error: Node.js is not installed. Please install Node.js LTS (https://nodejs.org)."
+    exit 1
+fi
+if ! command -v npm &> /dev/null; then
+    echo "❌ Error: npm is not installed. Please install npm (bundled with Node.js)."
+    exit 1
+fi
+
+# 5. Check for curl and unzip (for protoc download)
 if ! command -v curl &> /dev/null || ! command -v unzip &> /dev/null; then
     echo "❌ Error: curl and unzip are required. Install them via your package manager (e.g., apt/brew)."
     exit 1
@@ -93,6 +103,17 @@ unzip -o "$ZIP" -d "$HOME/.local" bin/protoc  # Extract only the binary to avoid
 rm "$ZIP"
 echo "  -> Installed protoc to $HOME/.local/bin"
 
+# Install TypeScript codegen plugins via npm (from repo root where package.json lives)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+if [ -f "$REPO_ROOT/package.json" ]; then
+    echo "📦 Installing TypeScript codegen plugins (npm)..."
+    (cd "$REPO_ROOT" && npm install)
+    echo "  -> protoc-gen-es, protoc-gen-connect-es in $REPO_ROOT/node_modules/.bin"
+else
+    echo "⚠️  No package.json in $REPO_ROOT; skipping npm install. Add package.json with @bufbuild/protoc-gen-es and @connectrpc/protoc-gen-connect-es for TS codegen."
+fi
+
 echo ""
 echo "✨ Installation complete with locked versions!"
 echo "-------------------------------------------------------"
@@ -106,5 +127,8 @@ echo "  export PATH=\$PATH:\$HOME/.pub-cache/bin"
 echo ""
 echo "For Python plugin and protoc:"
 echo "  export PATH=\$PATH:\$HOME/.local/bin"
+echo ""
+echo "For TypeScript plugins (from repo root):"
+echo "  export PATH=\$PATH:\$(pwd)/node_modules/.bin"
 echo "-------------------------------------------------------"
 echo "After updating your PATH (e.g., add to ~/.bashrc or ~/.zshrc and source it), run 'make generate' in vihi-proto-registry."

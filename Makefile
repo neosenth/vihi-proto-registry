@@ -1,13 +1,14 @@
 # Use the version-locked tools by prepending them to the PATH
 GOPATH := $(shell go env GOPATH)
-export PATH := $(GOPATH)/bin:$(HOME)/.pub-cache/bin:$(PATH)
+# node_modules/.bin for protoc-gen-es, protoc-gen-connect-es (after make setup / npm install)
+export PATH := $(CURDIR)/node_modules/.bin:$(GOPATH)/bin:$(HOME)/.pub-cache/bin:$(PATH)
 
 .PHONY: setup generate clean lint breaking tag tag-patch tag-minor tag-major
 
 # Default target
 all: generate
 
-# Install local dependencies
+# Install local dependencies (Go, Dart, Python, Node plugins; npm install runs inside setup-plugins.sh when package.json exists)
 setup:
 	bash scripts/setup-plugins.sh
 
