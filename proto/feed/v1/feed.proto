@@ -128,6 +128,26 @@ message FeedVideo {
   // Owner-only (GetCreatorFeed when viewer == creator)
   optional string visibility = 25;
   optional string video_status = 26;
+
+  // Job video (enriched via InternalJobService.BatchGetJobsByVideoIds)
+  optional bool is_job = 27;
+  optional JobSummary job = 28;
+}
+
+// Job summary for feed (when video is a job)
+message JobSummary {
+  string job_id = 1;
+  string title = 2;
+  repeated string tags = 3;
+  int64 budget_min = 4;
+  int64 budget_max = 5;
+  string currency = 6;
+  string job_status = 7;
+  int32 bid_count = 8;
+  string job_type = 9;
+  string location_name = 10;
+  int64 deadline = 11;
+  string urgency = 12;
 }
 
 // Compact creator info for feed display
