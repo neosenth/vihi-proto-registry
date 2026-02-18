@@ -26,6 +26,9 @@ service JobService {
 
   // Bid Quota
   rpc GetMyBidQuota(GetMyBidQuotaRequest) returns (GetMyBidQuotaResponse);
+  rpc GetMyJobPostingQuota(GetMyJobPostingQuotaRequest) returns (GetMyJobPostingQuotaResponse);
+  rpc ReserveJobPostSlot(ReserveJobPostSlotRequest) returns (ReserveJobPostSlotResponse);
+  rpc ReleaseJobPostSlot(ReleaseJobPostSlotRequest) returns (ReleaseJobPostSlotResponse);
 
   // Hiring
   rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
@@ -52,6 +55,7 @@ service JobService {
 service InternalJobService {
   rpc GetJobByVideoId(GetJobByVideoIdRequest) returns (GetJobByVideoIdResponse);
   rpc BatchGetJobsByVideoIds(BatchGetJobsByVideoIdsRequest) returns (BatchGetJobsByVideoIdsResponse);
+  rpc ValidateJobPostReservation(ValidateJobPostReservationRequest) returns (ValidateJobPostReservationResponse);
 }
 
 // ===================== ENUMS =====================
@@ -191,6 +195,14 @@ message BidQuota {
   int64 resets_at = 4;
 }
 
+message JobPostingQuota {
+  int32 daily_limit = 1;
+  int32 used_today = 2;
+  int32 active_reservations = 3;
+  int32 remaining = 4;
+  int64 resets_at = 5;
+}
+
 message Rating {
   string id = 1;
   string job_id = 2;
@@ -276,6 +288,7 @@ message CreateJobRequest {
   int64 job_start_by = 15;
   int64 job_end_by = 16;
   string estimated_duration = 17;
+  string reservation_id = 18;
 }
 
 message CreateJobResponse {
@@ -402,6 +415,31 @@ message GetMyBidQuotaRequest {}
 
 message GetMyBidQuotaResponse {
   BidQuota quota = 1;
+}
+
+// --- Job Post Quota ---
+
+message GetMyJobPostingQuotaRequest {}
+
+message GetMyJobPostingQuotaResponse {
+  JobPostingQuota quota = 1;
+}
+
+message ReserveJobPostSlotRequest {}
+
+message ReserveJobPostSlotResponse {
+  bool allowed = 1;
+  string reservation_id = 2;
+  int64 expires_at = 3;
+  JobPostingQuota quota = 4;
+}
+
+message ReleaseJobPostSlotRequest {
+  string reservation_id = 1;
+}
+
+message ReleaseJobPostSlotResponse {
+  bool success = 1;
 }
 
 // --- Hiring ---
@@ -554,4 +592,14 @@ message BatchGetJobsByVideoIdsRequest {
 
 message BatchGetJobsByVideoIdsResponse {
   map<string, Job> jobs = 1;
+}
+
+message ValidateJobPostReservationRequest {
+  string reservation_id = 1;
+}
+
+message ValidateJobPostReservationResponse {
+  bool valid = 1;
+  string user_id = 2;
+  int64 expires_at = 3;
 }
