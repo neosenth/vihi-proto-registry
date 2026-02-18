@@ -16,6 +16,7 @@ service ChatService {
   // Messages
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc ListConversationSharedVideos(ListConversationSharedVideosRequest) returns (ListConversationSharedVideosResponse);
   rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
   
   // Read receipts
@@ -268,6 +269,23 @@ message GetMessagesRequest {
 
 message GetMessagesResponse {
   repeated Message messages = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message SharedVideoItem {
+  string video_id = 1;
+  string shared_by_user_id = 2;
+  int64 shared_at = 3;
+}
+
+message ListConversationSharedVideosRequest {
+  string conversation_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+  string pivot_video_id = 3;  // Optional: prioritize this video at top of first page.
+}
+
+message ListConversationSharedVideosResponse {
+  repeated SharedVideoItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
