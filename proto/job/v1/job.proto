@@ -42,8 +42,11 @@ service JobService {
   rpc GetJobTimeline(GetJobTimelineRequest) returns (GetJobTimelineResponse);
 
   // Ratings
+  rpc InitiateReviewMediaUpload(InitiateReviewMediaUploadRequest) returns (InitiateReviewMediaUploadResponse);
+  rpc ConfirmReviewMediaUpload(ConfirmReviewMediaUploadRequest) returns (ConfirmReviewMediaUploadResponse);
   rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
   rpc GetJobRatings(GetJobRatingsRequest) returns (GetJobRatingsResponse);
+  rpc GetUserRatings(GetUserRatingsRequest) returns (GetUserRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
 
   // Discovery
@@ -113,6 +116,12 @@ enum SmartMessageStatus {
   SMART_MESSAGE_STATUS_ACCEPTED = 2;
   SMART_MESSAGE_STATUS_DECLINED = 3;
   SMART_MESSAGE_STATUS_EXPIRED = 4;
+}
+
+enum ReviewMediaKind {
+  REVIEW_MEDIA_KIND_UNSPECIFIED = 0;
+  REVIEW_MEDIA_KIND_IMAGE = 1;
+  REVIEW_MEDIA_KIND_VIDEO = 2;
 }
 
 // ===================== MESSAGES =====================
@@ -533,10 +542,22 @@ message SubmitRatingResponse {
 
 message GetJobRatingsRequest {
   string job_id = 1;
+  common.v1.PaginationRequest pagination = 2;
 }
 
 message GetJobRatingsResponse {
   repeated Rating ratings = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetUserRatingsRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetUserRatingsResponse {
+  repeated Rating ratings = 1;
+  common.v1.PaginationResponse pagination = 2;
 }
 
 message GetUserRatingSummaryRequest {
@@ -545,6 +566,30 @@ message GetUserRatingSummaryRequest {
 
 message GetUserRatingSummaryResponse {
   UserRatingSummary summary = 1;
+}
+
+message InitiateReviewMediaUploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3;
+  ReviewMediaKind media_kind = 4;
+}
+
+message InitiateReviewMediaUploadResponse {
+  string upload_id = 1;
+  string upload_url = 2;
+  map<string, string> headers = 3;
+  int64 expires_at = 4;
+}
+
+message ConfirmReviewMediaUploadRequest {
+  string upload_id = 1;
+  string etag = 2;
+}
+
+message ConfirmReviewMediaUploadResponse {
+  string media_url = 1;
+  string thumbnail_url = 2;
 }
 
 // --- Discovery ---
