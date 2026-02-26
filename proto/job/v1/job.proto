@@ -35,6 +35,8 @@ service JobService {
   rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
   rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
   rpc WorkerCancelAfterHire(WorkerCancelAfterHireRequest) returns (WorkerCancelAfterHireResponse);
+  rpc GetJobOrder(GetJobOrderRequest) returns (GetJobOrderResponse);
+  rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
 
   // Smart Messages
   rpc SendSmartMessage(SendSmartMessageRequest) returns (SendSmartMessageResponse);
@@ -58,6 +60,8 @@ service JobService {
 service InternalJobService {
   rpc GetJobByVideoId(GetJobByVideoIdRequest) returns (GetJobByVideoIdResponse);
   rpc BatchGetJobsByVideoIds(BatchGetJobsByVideoIdsRequest) returns (BatchGetJobsByVideoIdsResponse);
+  // Batch bid-state lookup for a bidder across multiple jobs (service-to-service).
+  rpc BatchGetBidStatesByBidder(BatchGetBidStatesByBidderRequest) returns (BatchGetBidStatesByBidderResponse);
   rpc ValidateJobPostReservation(ValidateJobPostReservationRequest) returns (ValidateJobPostReservationResponse);
 }
 
@@ -84,6 +88,14 @@ enum JobUrgency {
   JOB_URGENCY_NORMAL = 1;
   JOB_URGENCY_URGENT = 2;
   JOB_URGENCY_FLEXIBLE = 3;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_ACTIVE = 1;
+  ORDER_STATUS_COMPLETED = 2;
+  ORDER_STATUS_CANCELLED_BY_POSTER = 3;
+  ORDER_STATUS_CANCELLED_BY_WORKER = 4;
 }
 
 enum BidStatus {
@@ -147,9 +159,9 @@ message Job {
   JobType job_type = 7;
   JobUrgency urgency = 8;
 
-  // Budget (paisa / cents — smallest currency unit)
-  int64 budget_min = 9;
-  int64 budget_max = 10;
+  // Pricing (smallest currency unit, e.g., paisa)
+  int64 estimated_price = 9;
+  int64 accepted_price = 10;
   string currency = 11;
 
   // Location (for on-site jobs)
@@ -264,8 +276,8 @@ message JobSummary {
   string job_id = 1;
   string title = 2;
   repeated string tags = 3;
-  int64 budget_min = 4;
-  int64 budget_max = 5;
+  int64 estimated_price = 4;
+  int64 accepted_price = 5;
   string currency = 6;
   string job_status = 7;
   int32 bid_count = 8;
@@ -273,6 +285,21 @@ message JobSummary {
   string location_name = 10;
   int64 deadline = 11;
   string urgency = 12;
+}
+
+message JobOrder {
+  string id = 1;
+  string job_id = 2;
+  string poster_id = 3;
+  string worker_id = 4;
+  string hired_bid_id = 5;
+  int64 estimated_price = 6;
+  int64 accepted_price = 7;
+  string currency = 8;
+  OrderStatus status = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+  int64 closed_at = 12;
 }
 
 // ===================== REQUEST/RESPONSE =====================
@@ -286,8 +313,8 @@ message CreateJobRequest {
   repeated string tags = 4;
   JobType job_type = 5;
   JobUrgency urgency = 6;
-  int64 budget_min = 7;
-  int64 budget_max = 8;
+  int64 estimated_price = 7;
+  reserved 8; // accepted_price is server-managed (set on hire)
   string currency = 9;
   double location_lat = 10;
   double location_lng = 11;
@@ -319,8 +346,8 @@ message UpdateJobRequest {
   repeated string tags = 4;
   optional JobType job_type = 5;
   optional JobUrgency urgency = 6;
-  optional int64 budget_min = 7;
-  optional int64 budget_max = 8;
+  optional int64 estimated_price = 7;
+  reserved 8; // accepted_price is server-managed (set on hire)
   optional string currency = 9;
   optional double location_lat = 10;
   optional double location_lng = 11;
@@ -493,6 +520,24 @@ message WorkerCancelAfterHireResponse {
   Job job = 1;
 }
 
+message GetJobOrderRequest {
+  string job_id = 1;
+}
+
+message GetJobOrderResponse {
+  JobOrder order = 1;
+}
+
+message ListMyOrdersRequest {
+  optional OrderStatus status_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message ListMyOrdersResponse {
+  repeated JobOrder orders = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
 // --- Smart Messages ---
 
 message SendSmartMessageRequest {
@@ -599,8 +644,8 @@ message SearchJobsRequest {
   repeated string tags = 2;
   optional JobType job_type = 3;
   optional JobUrgency urgency = 4;
-  optional int64 budget_min = 5;
-  optional int64 budget_max = 6;
+  optional int64 estimated_price_min = 5;
+  optional int64 estimated_price_max = 6;
   common.v1.PaginationRequest pagination = 7;
 }
 
@@ -637,6 +682,21 @@ message BatchGetJobsByVideoIdsRequest {
 
 message BatchGetJobsByVideoIdsResponse {
   map<string, Job> jobs = 1;
+}
+
+message BatchGetBidStatesByBidderRequest {
+  repeated string job_ids = 1;
+  string bidder_id = 2;
+}
+
+message BidStateByJob {
+  string job_id = 1;
+  bool has_bid = 2;
+  string bid_id = 3;
+}
+
+message BatchGetBidStatesByBidderResponse {
+  map<string, BidStateByJob> bid_states = 1;
 }
 
 message ValidateJobPostReservationRequest {
