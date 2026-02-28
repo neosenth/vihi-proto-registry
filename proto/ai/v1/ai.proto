@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package ai.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
+
+import "common/v1/pagination.proto";
+
+// AIService provides asynchronous AI analysis for uploaded videos.
+service AIService {
+  // Step 1: Initiate upload to object storage using presigned URLs.
+  rpc InitiateVideoAnalysisUpload(InitiateVideoAnalysisUploadRequest) returns (InitiateVideoAnalysisUploadResponse);
+
+  // Step 2: Submit uploaded object for Gemini analysis.
+  rpc SubmitVideoAnalysis(SubmitVideoAnalysisRequest) returns (SubmitVideoAnalysisResponse);
+
+  // Poll a single analysis job.
+  rpc GetVideoAnalysisJob(GetVideoAnalysisJobRequest) returns (GetVideoAnalysisJobResponse);
+
+  // List current user's analysis jobs.
+  rpc ListMyVideoAnalysisJobs(ListMyVideoAnalysisJobsRequest) returns (ListMyVideoAnalysisJobsResponse);
+}
+
+// ============================================================
+// Enums
+// ============================================================
+
+enum VideoAnalysisJobStatus {
+  VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED = 0;
+  VIDEO_ANALYSIS_JOB_STATUS_QUEUED = 1;
+  VIDEO_ANALYSIS_JOB_STATUS_PROCESSING = 2;
+  VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED = 3;
+  VIDEO_ANALYSIS_JOB_STATUS_FAILED = 4;
+  VIDEO_ANALYSIS_JOB_STATUS_CANCELLED = 5;
+}
+
+enum Jobsite {
+  JOBSITE_UNSPECIFIED = 0;
+  JOBSITE_ONSITE = 1;
+  JOBSITE_OFFSITE = 2;
+  JOBSITE_HYBRID = 3;
+}
+
+enum Urgency {
+  URGENCY_UNSPECIFIED = 0;
+  URGENCY_URGENT = 1;
+  URGENCY_HIGH_PRIORITY = 2;
+  URGENCY_REGULAR = 3;
+}
+
+// ============================================================
+// Upload Flow
+// ============================================================
+
+message InitiateVideoAnalysisUploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3; // e.g. video/mp4, video/quicktime
+}
+
+message InitiateVideoAnalysisUploadResponse {
+  string upload_session_id = 1;
+  string upload_url = 2;            // Single-part presigned PUT URL
+  string upload_id = 3;             // Multipart upload id
+  map<string, string> headers = 4;  // Required request headers
+  int64 expires_at = 5;             // Unix epoch seconds
+
+  bool is_multipart = 6;
+  repeated UploadPart parts = 7;
+
+  // Canonical storage location for submitted object.
+  string s3_bucket = 8;
+  string s3_key = 9;
+}
+
+message UploadPart {
+  int32 part_number = 1;
+  string upload_url = 2;
+  int64 start_byte = 3;
+  int64 end_byte = 4;
+}
+
+message UploadPartResult {
+  int32 part_number = 1;
+  string etag = 2;
+}
+
+// ============================================================
+// Analysis Flow
+// ============================================================
+
+message SubmitVideoAnalysisRequest {
+  // Object location from initiate response.
+  string s3_bucket = 1;
+  string s3_key = 2;
+
+  // Upload completion data.
+  string upload_session_id = 3;
+  string upload_id = 4;
+  string etag = 5; // Single-part upload etag
+  repeated UploadPartResult parts = 6; // Multipart completion parts
+
+  // User context used for pricing estimation and auditability.
+  double location_latitude = 7;
+  double location_longitude = 8;
+
+  // Client idempotency and execution control.
+  string client_request_id = 9;
+  bool force_rerun = 10;
+}
+
+message SubmitVideoAnalysisResponse {
+  VideoAnalysisJob job = 1;
+  bool deduplicated = 2; // True when an existing job/result is reused.
+}
+
+message GetVideoAnalysisJobRequest {
+  string job_id = 1;
+}
+
+message GetVideoAnalysisJobResponse {
+  VideoAnalysisJob job = 1;
+}
+
+message ListMyVideoAnalysisJobsRequest {
+  common.v1.PaginationRequest pagination = 1;
+  optional VideoAnalysisJobStatus status_filter = 2;
+}
+
+message ListMyVideoAnalysisJobsResponse {
+  repeated VideoAnalysisJob jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// ============================================================
+// Domain Models
+// ============================================================
+
+message VideoAnalysisJob {
+  string id = 1;
+  string user_id = 2;
+  VideoAnalysisJobStatus status = 3;
+
+  string s3_bucket = 4;
+  string s3_key = 5;
+
+  string client_request_id = 6;
+  bool deduplicated = 7;
+
+  string error_message = 8;
+
+  int64 created_at = 9;
+  int64 updated_at = 10;
+  int64 started_at = 11;
+  int64 completed_at = 12;
+
+  TaskAnalysisResult result = 13;
+}
+
+message TaskAnalysisResult {
+  string category = 1;
+  string title = 2;
+  string description = 3;
+
+  // Estimated amount in smallest currency unit.
+  int64 estimated_price = 4;
+  // ISO currency code (normalized uppercase, e.g. INR, USD, AED).
+  string currency = 5;
+
+  repeated string tags = 6;
+  Jobsite jobsite = 7;
+  string estimated_duration = 8;
+  Urgency urgency = 9;
+}

@@ -212,6 +212,7 @@ message Comment {
   bool is_creator_liked = 11;  // Liked by video creator
   int64 created_at = 12;
   int64 updated_at = 13;
+  bool is_deleted = 14;        // Tombstoned/deleted comment placeholder
 }
 
 message CreateCommentRequest {
@@ -239,6 +240,8 @@ message DeleteCommentRequest {
 
 message DeleteCommentResponse {
   bool success = 1;
+  int64 comment_count = 2;  // Authoritative visible count after delete action
+  int64 count_delta = 3;    // Applied delta for this action (-1, 0, ...)
 }
 
 message GetVideoCommentsRequest {
@@ -249,7 +252,8 @@ message GetVideoCommentsRequest {
 
 message GetVideoCommentsResponse {
   repeated Comment comments = 1;
-  int64 total_count = 2;
+  int64 total_count = 2;          // Total visible top-level comments for this page key
+  int64 total_visible_count = 4;  // Total visible comments including replies
   common.v1.PaginationResponse pagination = 3;
 }
 
@@ -470,6 +474,7 @@ message GetVideoInteractionStateResponse {
   int64 share_count = 7;
   int64 bookmark_count = 8;
   int64 view_count = 9;
+  bool is_commented = 10;  // Alias of has_commented for naming consistency
 }
 
 message BatchGetVideoInteractionStatesRequest {
