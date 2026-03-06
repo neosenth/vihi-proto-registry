@@ -9,7 +9,7 @@ import "feed/v1/feed.proto";
 // FeedMLService provides personalized video recommendations powered by ML
 service FeedMLService {
   // Get personalized recommendations
-  // Note: Data ingestion (indexing, user profiles) happens via Kafka consumers
+  // Note: Data ingestion (indexing, user profiles) happens via NATS consumers
   rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
 }
 
