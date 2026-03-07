@@ -46,11 +46,11 @@ service VideoService {
 // =========================================================================
 service InternalVideoService {
   // UpdateVideoStatus updates the processing status of a video
-  // Called by media-service after processing completion
+  // Called by vihi-video-worker after processing completion
   rpc UpdateVideoStatus(UpdateVideoStatusRequest) returns (UpdateVideoStatusResponse);
   
   // AddVideoFile registers a processed video file
-  // Called by media-service for each transcoded quality/variant
+  // Called by vihi-video-worker for each transcoded quality/variant
   rpc AddVideoFile(AddVideoFileRequest) returns (AddVideoFileResponse);
   
   // BatchAddVideoFiles registers multiple processed video files at once
