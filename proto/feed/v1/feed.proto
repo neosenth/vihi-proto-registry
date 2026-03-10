@@ -97,9 +97,9 @@ message FeedVideo {
   // Enriched: playback URLs + caption (feed service calls BatchGetPlaybackURLs).
   optional string hls_url = 4;
   optional string thumbnail_url = 5;
-  optional string vtt_url = 6;       // Seek preview VTT
   optional string caption = 7;      // Video description/caption
-  optional string preview_url = 8;  // Short preview clip (e.g. GIF or short video)
+  reserved 6, 8;
+  reserved "vtt_url", "preview_url";
 
   // Location
   Location location = 9;

@@ -83,8 +83,9 @@ message Video {
   
   // URLs (populated after processing)
   string thumbnail_url = 7;
-  string video_url = 8;
   repeated VideoQuality qualities = 9;
+  reserved 8;
+  reserved "video_url";
   
   // Metadata
   Location location = 10;
@@ -475,8 +476,8 @@ message GetPlaybackURLsResponse {
   repeated VideoQuality qualities = 2;
   string hls_url = 3;             // HLS playlist URL for adaptive streaming
   string thumbnail_url = 4;
-  string preview_url = 5;         // Short preview GIF/video
-  string vtt_url = 6;             // Seek preview VTT
+  reserved 5, 6;
+  reserved "preview_url", "vtt_url";
 }
 
 // Batch playback for feed enrichment (InternalVideoService only)
@@ -488,9 +489,9 @@ message VideoPlaybackInfo {
   string video_id = 1;
   string hls_url = 2;
   string thumbnail_url = 3;
-  string vtt_url = 4;
   string caption = 5;             // Video description/caption
-  string preview_url = 6;         // Short preview clip (e.g. GIF or short video)
+  reserved 4, 6;
+  reserved "vtt_url", "preview_url";
 }
 
 message BatchGetPlaybackURLsResponse {
