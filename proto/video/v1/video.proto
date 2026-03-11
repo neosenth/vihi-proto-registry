@@ -83,9 +83,8 @@ message Video {
   
   // URLs (populated after processing)
   string thumbnail_url = 7;
-  repeated VideoQuality qualities = 9;
-  reserved 8;
-  reserved "video_url";
+  reserved 8, 9;
+  reserved "video_url", "qualities";
   
   // Metadata
   Location location = 10;
@@ -473,11 +472,10 @@ message GetPlaybackURLsRequest {
 
 message GetPlaybackURLsResponse {
   string video_id = 1;
-  repeated VideoQuality qualities = 2;
-  string hls_url = 3;             // HLS playlist URL for adaptive streaming
+  string hls_url = 3;             // HLS master playlist URL for adaptive streaming
   string thumbnail_url = 4;
-  reserved 5, 6;
-  reserved "preview_url", "vtt_url";
+  reserved 2, 5, 6;
+  reserved "qualities", "preview_url", "vtt_url";
 }
 
 // Batch playback for feed enrichment (InternalVideoService only)
