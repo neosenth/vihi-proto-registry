@@ -58,6 +58,8 @@ service InteractionService {
   rpc ReportVideo(ReportVideoRequest) returns (ReportVideoResponse);
   // Report a comment
   rpc ReportComment(ReportCommentRequest) returns (ReportCommentResponse);
+  // Report a User
+  rpc ReportUser(ReportUserRequest) returns (ReportUserResponse);
 
   // ==================== VIEW TRACKING ====================
   // Track a video view session (called when video starts playing)
@@ -374,6 +376,17 @@ message ReportCommentRequest {
 }
 
 message ReportCommentResponse {
+  bool success = 1;
+  string report_id = 2;
+}
+
+message ReportUserRequest {
+  string user_id = 1;
+  ReportReason reason = 2;
+  string details = 3;
+}
+
+message ReportUserResponse {
   bool success = 1;
   string report_id = 2;
 }
