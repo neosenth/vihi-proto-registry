@@ -88,6 +88,8 @@ service InternalInteractionService {
   rpc GetUserEngagementProfile(GetUserEngagementProfileRequest) returns (GetUserEngagementProfileResponse);
   // BatchGetVideoInteractionStates for feed optimization
   rpc BatchGetVideoInteractionStates(BatchGetVideoInteractionStatesRequest) returns (BatchGetVideoInteractionStatesResponse);
+  // GetUserBookmarks for feed-service (GetBookmarkFeed). Accepts user_id in request.
+  rpc GetUserBookmarks(GetUserBookmarksInternalRequest) returns (GetUserBookmarksResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -343,6 +345,13 @@ message IsVideoBookmarkedResponse {
 message GetUserBookmarksRequest {
   string collection_id = 1;  // Optional - filter by collection
   common.v1.PaginationRequest pagination = 2;
+}
+
+// Internal request for GetUserBookmarks (service-to-service). user_id is required.
+message GetUserBookmarksInternalRequest {
+  string user_id = 1;
+  string collection_id = 2;  // Optional - filter by collection
+  common.v1.PaginationRequest pagination = 3;
 }
 
 message GetUserBookmarksResponse {

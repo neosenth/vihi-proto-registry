@@ -63,6 +63,12 @@ service InternalJobService {
   // Batch bid-state lookup for a bidder across multiple jobs (service-to-service).
   rpc BatchGetBidStatesByBidder(BatchGetBidStatesByBidderRequest) returns (BatchGetBidStatesByBidderResponse);
   rpc ValidateJobPostReservation(ValidateJobPostReservationRequest) returns (ValidateJobPostReservationResponse);
+  // For feed-service GetJobPostedFeed. Accepts user_id in request.
+  rpc ListMyPostedJobs(ListMyPostedJobsInternalRequest) returns (ListMyPostedJobsResponse);
+  // For feed-service GetJobDoneFeed. Accepts user_id in request.
+  rpc ListMyOrders(ListMyOrdersInternalRequest) returns (ListMyOrdersResponse);
+  // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> video_id).
+  rpc BatchGetJobsByJobIds(BatchGetJobsByJobIdsRequest) returns (BatchGetJobsByJobIdsResponse);
 }
 
 // ===================== ENUMS =====================
@@ -377,6 +383,12 @@ message ListMyPostedJobsRequest {
   common.v1.PaginationRequest pagination = 2;
 }
 
+message ListMyPostedJobsInternalRequest {
+  string user_id = 1;
+  optional JobStatus status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+
 message ListMyPostedJobsResponse {
   repeated Job jobs = 1;
   common.v1.PaginationResponse pagination = 2;
@@ -533,9 +545,23 @@ message ListMyOrdersRequest {
   common.v1.PaginationRequest pagination = 2;
 }
 
+message ListMyOrdersInternalRequest {
+  string user_id = 1;
+  optional OrderStatus status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+
 message ListMyOrdersResponse {
   repeated JobOrder orders = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message BatchGetJobsByJobIdsRequest {
+  repeated string job_ids = 1;
+}
+
+message BatchGetJobsByJobIdsResponse {
+  map<string, Job> jobs = 1;
 }
 
 // --- Smart Messages ---

@@ -27,6 +27,12 @@ service FeedService {
   rpc GetHashtagFeed(GetHashtagFeedRequest) returns (GetHashtagFeedResponse);
   // Get videos from a specific creator
   rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
+  // Get current user's bookmarked videos (auth required).
+  rpc GetBookmarkFeed(GetBookmarkFeedRequest) returns (GetBookmarkFeedResponse);
+  // Get jobs posted by creator_id (own or viewed user). Auth required.
+  rpc GetJobPostedFeed(GetJobPostedFeedRequest) returns (GetJobPostedFeedResponse);
+  // Get jobs completed by user_id as worker (own or viewed user). Auth required.
+  rpc GetJobDoneFeed(GetJobDoneFeedRequest) returns (GetJobDoneFeedResponse);
   // Discovery (calls InternalVideoService, returns FeedVideo with interaction + user data)
   rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
   rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
@@ -330,6 +336,38 @@ message GetCreatorFeedRequest {
 }
 
 message GetCreatorFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetBookmarkFeedRequest {
+  common.v1.PaginationRequest pagination = 1;
+  string collection_id = 2;  // Optional - for future bookmark collections
+}
+
+message GetBookmarkFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetJobPostedFeedRequest {
+  string creator_id = 1;  // Required - whose jobs to show (own or viewed user)
+  common.v1.PaginationRequest pagination = 2;
+  optional string status_filter = 3;  // JOB_STATUS_OPEN, HIRED, COMPLETED, etc.
+}
+
+message GetJobPostedFeedResponse {
+  repeated FeedVideo videos = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetJobDoneFeedRequest {
+  string user_id = 1;  // Required - whose completed jobs to show (own or viewed user)
+  common.v1.PaginationRequest pagination = 2;
+  optional string status_filter = 3;  // ORDER_STATUS_ACTIVE, COMPLETED, etc.
+}
+
+message GetJobDoneFeedResponse {
   repeated FeedVideo videos = 1;
   common.v1.PaginationResponse pagination = 2;
 }
