@@ -287,6 +287,7 @@ message ChatJobRibbonItem {
   string truncated_description = 5;
   string status_label = 6;  // "Job Hiring Pending" | "Job start pending" | "Job in progress" | "Job Completed"
   string media_url = 7;
+  string video_id = 19;  // Job video ID for thumbnail and playback (opens shared video feed)
   bool is_urgent = 8;
   string location_name = 9;
   int64 scheduled_time = 10;
