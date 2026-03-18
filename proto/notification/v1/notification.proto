@@ -201,6 +201,9 @@ message NotificationPreferences {
   // Quiet hours (24-hour format, e.g., "22:00" to "08:00")
   string quiet_hours_start = 9;  // e.g., "22:00"
   string quiet_hours_end = 10;    // e.g., "08:00"
+  
+  // User's language preference for localized push notifications
+  string locale = 11;
 }
 
 message GetPreferencesRequest {
