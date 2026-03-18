@@ -19,7 +19,6 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.25.1'
-          cache: true
 
       - name: Set up Dart
         uses: dart-lang/setup-dart@v1
@@ -35,58 +34,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-
-      - name: Restore Go tool cache
-        id: cache-go-tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/go/bin
-          key: proto-tools-go-${{ runner.os }}-${{ runner.arch }}-go1.25.1-${{ hashFiles('scripts/setup-plugins.sh') }}
-          restore-keys: |
-            proto-tools-go-${{ runner.os }}-${{ runner.arch }}-go1.25.1-
-
-      - name: Restore Dart tool cache
-        id: cache-dart-tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.pub-cache
-          key: proto-tools-dart-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/setup-plugins.sh') }}
-          restore-keys: |
-            proto-tools-dart-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Restore Python/protoc cache
-        id: cache-python-tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.local
-            ~/.cache/pip
-          key: proto-tools-python-${{ runner.os }}-${{ runner.arch }}-py3.12-${{ hashFiles('scripts/setup-plugins.sh') }}
-          restore-keys: |
-            proto-tools-python-${{ runner.os }}-${{ runner.arch }}-py3.12-
-
-      - name: Restore node_modules cache
-        id: cache-node-tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-          key: proto-tools-node-${{ runner.os }}-${{ runner.arch }}-node20-${{ hashFiles('package-lock.json', 'scripts/setup-plugins.sh') }}
-          restore-keys: |
-            proto-tools-node-${{ runner.os }}-${{ runner.arch }}-node20-
 
       - name: Install & Setup Tools
-        env:
-          CACHE_HIT_GO_TOOLS: ${{ steps.cache-go-tools.outputs.cache-hit }}
-          CACHE_HIT_DART_TOOLS: ${{ steps.cache-dart-tools.outputs.cache-hit }}
-          CACHE_HIT_PYTHON_TOOLS: ${{ steps.cache-python-tools.outputs.cache-hit }}
-          CACHE_HIT_NODE_TOOLS: ${{ steps.cache-node-tools.outputs.cache-hit }}
         run: |
-          echo "Cache hits -> go:${CACHE_HIT_GO_TOOLS} dart:${CACHE_HIT_DART_TOOLS} python:${CACHE_HIT_PYTHON_TOOLS} node:${CACHE_HIT_NODE_TOOLS}"
           make setup
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
           echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
