@@ -10,6 +10,7 @@ import "common/v1/pagination.proto";
 service ChatService {
   // Conversations
   rpc GetConversations(GetConversationsRequest) returns (GetConversationsResponse);
+  rpc GetConversation(GetConversationRequest) returns (GetConversationResponse);
   rpc GetOrCreateConversation(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse);
   
@@ -173,6 +174,14 @@ message DeleteConversationRequest {
 
 message DeleteConversationResponse {
   bool success = 1;
+}
+
+message GetConversationRequest {
+  string conversation_id = 1;
+}
+
+message GetConversationResponse {
+  Conversation conversation = 1;
 }
 
 // ==================== MESSAGES ====================
