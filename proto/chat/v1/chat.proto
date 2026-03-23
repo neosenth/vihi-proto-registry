@@ -38,6 +38,8 @@ service ChatService {
 service InternalChatService {
   rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
+  // Shallow-merge merge_json into messages.smart_message_payload (SMART rows only). job-service only.
+  rpc UpdateSmartMessagePayloadInternal(UpdateSmartMessagePayloadRequest) returns (UpdateSmartMessagePayloadResponse);
 }
 
 // ==================== MESSAGE TYPES ====================
@@ -79,10 +81,15 @@ message ChatEvent {
     MessageRead message_read = 2;
     TypingIndicator typing = 3;
     UserPresence presence = 4;
+    MessageUpdated message_updated = 5;
   }
 }
 
 message MessageSent {
+  Message message = 1;
+}
+
+message MessageUpdated {
   Message message = 1;
 }
 
@@ -228,6 +235,8 @@ message Message {
   string smart_message_type = 19;
   string smart_message_payload = 20;  // JSON
   string job_id = 21;
+  // When set, only this participant sees the row in history and realtime (plus stream rules).
+  optional string visible_to_user_id = 22;
 }
 
 message UserSummary {
@@ -264,9 +273,21 @@ message SendMessageRequest {
   string smart_message_type = 11;
   string smart_message_payload = 12;  // JSON
   string job_id = 13;
+  optional string visible_to_user_id = 14;
 }
 
 message SendMessageResponse {
+  Message message = 1;
+}
+
+message UpdateSmartMessagePayloadRequest {
+  string conversation_id = 1;
+  string message_id = 2;
+  // JSON object merged (shallow) into existing smart_message_payload.
+  string merge_json = 3;
+}
+
+message UpdateSmartMessagePayloadResponse {
   Message message = 1;
 }
 

@@ -32,7 +32,13 @@ service JobService {
 
   // Hiring
   rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
+  rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
+  rpc IssueHappyCode(IssueHappyCodeRequest) returns (IssueHappyCodeResponse);
+  rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
+  rpc ResendHappyCode(ResendHappyCodeRequest) returns (ResendHappyCodeResponse);
+  rpc RegenerateHappyCode(RegenerateHappyCodeRequest) returns (RegenerateHappyCodeResponse);
   rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
+  rpc CompleteJobWithHappyCode(CompleteJobWithHappyCodeRequest) returns (CompleteJobWithHappyCodeResponse);
   rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
   rpc WorkerCancelAfterHire(WorkerCancelAfterHireRequest) returns (WorkerCancelAfterHireResponse);
   rpc GetJobOrder(GetJobOrderRequest) returns (GetJobOrderResponse);
@@ -49,6 +55,7 @@ service JobService {
   rpc ConfirmReviewMediaUpload(ConfirmReviewMediaUploadRequest) returns (ConfirmReviewMediaUploadResponse);
   rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
   rpc GetJobRatings(GetJobRatingsRequest) returns (GetJobRatingsResponse);
+  rpc GetRatingById(GetRatingByIdRequest) returns (GetRatingByIdResponse);
   rpc GetUserRatings(GetUserRatingsRequest) returns (GetUserRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
 
@@ -127,6 +134,15 @@ enum SmartMessageType {
   SMART_MESSAGE_TYPE_JOB_COMPLETED = 9;
   SMART_MESSAGE_TYPE_JOB_CANCELLED = 10;
   SMART_MESSAGE_TYPE_CUSTOM = 11;
+  SMART_MESSAGE_TYPE_JOB_CARD_V1 = 12;
+  SMART_MESSAGE_TYPE_BID_ACCEPTED_V1 = 13;
+  SMART_MESSAGE_TYPE_HIRE_CONFIRMATION_V1 = 14;
+  SMART_MESSAGE_TYPE_JOB_RATING_REQUEST_V1 = 15;
+  SMART_MESSAGE_TYPE_JOB_RATING_RECEIVED_NOTICE_V1 = 16;
+  SMART_MESSAGE_TYPE_HAPPY_CODE_POSTER_SESSION_V1 = 17;
+  SMART_MESSAGE_TYPE_HAPPY_CODE_WORKER_PROMPT_V1 = 18;
+  SMART_MESSAGE_TYPE_JOB_COMPLETED_V1 = 19;
+  SMART_MESSAGE_TYPE_JOB_CANCELLED_V1 = 20;
 }
 
 enum SmartMessageStatus {
@@ -265,6 +281,9 @@ message SmartMessage {
   string payload_json = 7;
   SmartMessageStatus status = 8;
   int64 created_at = 9;
+  string lifecycle_key = 10;
+  string visible_to_user_id = 11;
+  string interaction_state = 12;
 }
 
 message JobRibbon {
@@ -330,6 +349,10 @@ message JobOrder {
   int64 created_at = 10;
   int64 updated_at = 11;
   int64 closed_at = 12;
+  int64 worker_acknowledged_at = 13;
+  string happy_code = 14;
+  int64 happy_code_issued_at = 15;
+  int64 happy_code_last_sent_at = 16;
 }
 
 // ===================== REQUEST/RESPONSE =====================
@@ -526,12 +549,71 @@ message HireBidderResponse {
   string conversation_id = 3;
 }
 
+message AcknowledgeHireRequest {
+  string job_id = 1;
+}
+
+message AcknowledgeHireResponse {
+  Job job = 1;
+  JobOrder order = 2;
+}
+
+message IssueHappyCodeRequest {
+  string job_id = 1;
+}
+
+message IssueHappyCodeResponse {
+  string happy_code = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message GetHappyCodeForPosterRequest {
+  string job_id = 1;
+}
+
+message GetHappyCodeForPosterResponse {
+  string happy_code = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message ResendHappyCodeRequest {
+  string job_id = 1;
+}
+
+message ResendHappyCodeResponse {
+  bool success = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message RegenerateHappyCodeRequest {
+  string job_id = 1;
+}
+
+message RegenerateHappyCodeResponse {
+  string happy_code = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
 message CompleteJobRequest {
   string job_id = 1;
   string summary = 2;
 }
 
 message CompleteJobResponse {
+  Job job = 1;
+}
+
+message CompleteJobWithHappyCodeRequest {
+  string job_id = 1;
+  string happy_code = 2;
+  string summary = 3;
+}
+
+message CompleteJobWithHappyCodeResponse {
   Job job = 1;
 }
 
@@ -651,6 +733,14 @@ message GetJobRatingsRequest {
 message GetJobRatingsResponse {
   repeated Rating ratings = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message GetRatingByIdRequest {
+  string rating_id = 1;
+}
+
+message GetRatingByIdResponse {
+  Rating rating = 1;
 }
 
 message GetUserRatingsRequest {
