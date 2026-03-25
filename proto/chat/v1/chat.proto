@@ -82,7 +82,18 @@ message ChatEvent {
     TypingIndicator typing = 3;
     UserPresence presence = 4;
     MessageUpdated message_updated = 5;
+    Ping ping = 6;
+    Pong pong = 7;
   }
+}
+
+message Ping {
+  int64 client_time_ms = 1;
+}
+
+message Pong {
+  int64 client_time_ms = 1;
+  int64 server_time_ms = 2;
 }
 
 message MessageSent {
@@ -380,4 +391,3 @@ message ConfirmMediaUploadResponse {
   string thumbnail_url = 2;  // For images/videos/documents
   map<string, string> metadata = 3;
 }
-

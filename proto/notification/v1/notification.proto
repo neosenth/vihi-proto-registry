@@ -102,6 +102,7 @@ enum NotificationStreamEventType {
   NOTIFICATION_STREAM_EVENT_TYPE_UPSERT_THREAD = 1;
   NOTIFICATION_STREAM_EVENT_TYPE_DELETE_THREAD = 2;
   NOTIFICATION_STREAM_EVENT_TYPE_MARK_ALL_READ = 3;
+  NOTIFICATION_STREAM_EVENT_TYPE_KEEPALIVE = 4;
 }
 
 message RegisterDeviceRequest {
@@ -265,6 +266,10 @@ message MarkAllNotificationsReadEvent {
   int64 thread_version = 1;
 }
 
+message NotificationKeepaliveEvent {
+  int64 server_time_ms = 1;
+}
+
 message NotificationStreamEvent {
   NotificationStreamEventType event_type = 1;
 
@@ -272,9 +277,11 @@ message NotificationStreamEvent {
     NotificationThread thread = 2;
     DeleteNotificationThreadEvent delete_thread = 3;
     MarkAllNotificationsReadEvent mark_all_read = 4;
+    NotificationKeepaliveEvent keepalive = 5;
   }
 }
 
 message StreamNotificationsResponse {
   NotificationStreamEvent event = 1;
+  int32 unread_count = 2;
 }
