@@ -107,6 +107,13 @@ service UserService {
   rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
 }
 
+// PresenceService owns global app activity status ("online anywhere in app").
+service PresenceService {
+  rpc GetActivityStatusSettings(GetActivityStatusSettingsRequest) returns (GetActivityStatusSettingsResponse);
+  rpc UpdateActivityStatusSettings(UpdateActivityStatusSettingsRequest) returns (UpdateActivityStatusSettingsResponse);
+  rpc PresenceStream(stream PresenceCommand) returns (stream PresenceEvent);
+}
+
 // Internal User Service (Service-to-Service only - blocked by gateway)
 service InternalUserService {
   // ValidateToken validates a JWT token (called by Gateway for auth)
@@ -123,6 +130,13 @@ service InternalUserService {
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
   // GetFollowing returns users whom the given user_id is following (service-to-service only; e.g. feed service for following feed).
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
+}
+
+// InternalPresenceService is for service-to-service access to raw activity status.
+// It bypasses viewer privacy visibility rules and is intended for backend decisions
+// such as push suppression and other system workflows.
+service InternalPresenceService {
+  rpc GetPresenceEntries(GetPresenceEntriesRequest) returns (GetPresenceEntriesResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -758,6 +772,93 @@ message UnbanUserRequest {
 message UnbanUserResponse {
   bool success = 1;
   User user = 2;
+}
+
+// ==================== GLOBAL ACTIVITY STATUS ====================
+
+message ActivityStatusSettings {
+  bool show_activity_status = 1;
+}
+
+message GetActivityStatusSettingsRequest {}
+
+message GetActivityStatusSettingsResponse {
+  ActivityStatusSettings settings = 1;
+}
+
+message UpdateActivityStatusSettingsRequest {
+  ActivityStatusSettings settings = 1;
+}
+
+message UpdateActivityStatusSettingsResponse {
+  ActivityStatusSettings settings = 1;
+}
+
+enum PresenceState {
+  PRESENCE_STATE_UNSPECIFIED = 0;
+  PRESENCE_STATE_UNKNOWN = 1;
+  PRESENCE_STATE_ONLINE = 2;
+  PRESENCE_STATE_OFFLINE = 3;
+}
+
+message PresenceEntry {
+  string user_id = 1;
+  PresenceState state = 2;
+  int64 last_active_at_ms = 3;
+}
+
+message Heartbeat {
+  int64 client_time_ms = 1;
+}
+
+message WatchReplace {
+  repeated string user_ids = 1;
+}
+
+message WatchAdd {
+  repeated string user_ids = 1;
+}
+
+message WatchRemove {
+  repeated string user_ids = 1;
+}
+
+message PresenceCommand {
+  oneof command {
+    Heartbeat heartbeat = 1;
+    WatchReplace watch_replace = 2;
+    WatchAdd watch_add = 3;
+    WatchRemove watch_remove = 4;
+  }
+}
+
+message Ready {
+  string session_id = 1;
+  int64 server_time_ms = 2;
+}
+
+message PresenceSnapshot {
+  repeated PresenceEntry entries = 1;
+}
+
+message Keepalive {
+  int64 server_time_ms = 1;
+}
+
+message PresenceEvent {
+  oneof event {
+    Ready ready = 1;
+    PresenceSnapshot snapshot = 2;
+    Keepalive keepalive = 3;
+  }
+}
+
+message GetPresenceEntriesRequest {
+  repeated string user_ids = 1;
+}
+
+message GetPresenceEntriesResponse {
+  repeated PresenceEntry entries = 1;
 }
 
 // Admin Operations - GetUsersByRole
