@@ -380,8 +380,7 @@ message VerifyOTPResponse {
 
 // FollowUser
 message FollowUserRequest {
-  string follower_id = 1;
-  string following_id = 2;
+  string target_user_id = 1;
 }
 
 message FollowUserResponse {
@@ -390,8 +389,7 @@ message FollowUserResponse {
 
 // UnfollowUser
 message UnfollowUserRequest {
-  string follower_id = 1;
-  string following_id = 2;
+  string target_user_id = 1;
 }
 
 message UnfollowUserResponse {

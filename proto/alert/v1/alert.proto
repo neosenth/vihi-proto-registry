@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package alert.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/alert/v1;alertv1";
+
+service AlertService {
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse);
+  rpc StreamAlerts(StreamAlertsRequest) returns (stream StreamAlertsResponse);
+  rpc MarkAlertRead(MarkAlertReadRequest) returns (MarkAlertReadResponse);
+  rpc MarkAllAlertsRead(MarkAllAlertsReadRequest) returns (MarkAllAlertsReadResponse);
+  rpc GetUnreadAlertCount(GetUnreadAlertCountRequest) returns (GetUnreadAlertCountResponse);
+}
+
+enum AlertKind {
+  ALERT_KIND_UNSPECIFIED = 0;
+  ALERT_KIND_SOCIAL_LIKE = 1;
+  ALERT_KIND_SOCIAL_COMMENT = 2;
+  ALERT_KIND_SOCIAL_MENTION = 3;
+  ALERT_KIND_SOCIAL_REPLY = 4;
+  ALERT_KIND_SOCIAL_MILESTONE = 5;
+  ALERT_KIND_SOCIAL_TRENDING = 6;
+  ALERT_KIND_FOLLOW_RECEIVED = 7;
+  ALERT_KIND_JOB_BID_RECEIVED = 8;
+  ALERT_KIND_JOB_BID_OUTCOME = 9;
+  ALERT_KIND_JOB_HIRED = 10;
+  ALERT_KIND_JOB_COMPLETED = 11;
+  ALERT_KIND_JOB_CANCELLED = 12;
+  ALERT_KIND_JOB_QUOTA_REFUNDED = 13;
+  ALERT_KIND_JOB_RATING = 14;
+  ALERT_KIND_JOB_HAPPY_CODE = 15;
+  ALERT_KIND_SMART_JOB = 16;
+  ALERT_KIND_VIDEO_WORKFLOW = 17;
+  ALERT_KIND_SYSTEM = 18;
+}
+
+enum AlertState {
+  ALERT_STATE_UNSPECIFIED = 0;
+  ALERT_STATE_INFO = 1;
+  ALERT_STATE_PENDING = 2;
+  ALERT_STATE_ACCEPTED = 3;
+  ALERT_STATE_REJECTED = 4;
+  ALERT_STATE_WITHDRAWN = 5;
+  ALERT_STATE_CANCELLED = 6;
+  ALERT_STATE_HIRED = 7;
+  ALERT_STATE_COMPLETED = 8;
+  ALERT_STATE_FAILED = 9;
+  ALERT_STATE_EXPIRED = 10;
+  ALERT_STATE_DISMISSED = 11;
+}
+
+enum AlertActionType {
+  ALERT_ACTION_TYPE_UNSPECIFIED = 0;
+  ALERT_ACTION_TYPE_OPEN_PROFILE = 1;
+  ALERT_ACTION_TYPE_OPEN_JOB = 2;
+  ALERT_ACTION_TYPE_OPEN_VIDEO = 3;
+  ALERT_ACTION_TYPE_OPEN_CHAT = 4;
+  ALERT_ACTION_TYPE_FOLLOW_BACK = 5;
+  ALERT_ACTION_TYPE_ACCEPT_BID = 6;
+  ALERT_ACTION_TYPE_REJECT_BID = 7;
+  ALERT_ACTION_TYPE_OPEN_RATING = 8;
+  ALERT_ACTION_TYPE_OPEN_HAPPY_CODE = 9;
+  ALERT_ACTION_TYPE_OPEN_ORDER = 10;
+  ALERT_ACTION_TYPE_OPEN_BIDS = 11;
+  ALERT_ACTION_TYPE_DISMISS = 12;
+}
+
+enum AlertActionStyle {
+  ALERT_ACTION_STYLE_UNSPECIFIED = 0;
+  ALERT_ACTION_STYLE_PRIMARY = 1;
+  ALERT_ACTION_STYLE_SECONDARY = 2;
+  ALERT_ACTION_STYLE_DESTRUCTIVE = 3;
+  ALERT_ACTION_STYLE_SUBTLE = 4;
+}
+
+enum AlertTargetType {
+  ALERT_TARGET_TYPE_UNSPECIFIED = 0;
+  ALERT_TARGET_TYPE_USER = 1;
+  ALERT_TARGET_TYPE_VIDEO = 2;
+  ALERT_TARGET_TYPE_COMMENT = 3;
+  ALERT_TARGET_TYPE_JOB = 4;
+  ALERT_TARGET_TYPE_BID = 5;
+  ALERT_TARGET_TYPE_CONVERSATION = 6;
+  ALERT_TARGET_TYPE_ORDER = 7;
+  ALERT_TARGET_TYPE_RATING = 8;
+  ALERT_TARGET_TYPE_SYSTEM = 9;
+}
+
+enum AlertStreamEventType {
+  ALERT_STREAM_EVENT_TYPE_UNSPECIFIED = 0;
+  ALERT_STREAM_EVENT_TYPE_UPSERT_THREAD = 1;
+  ALERT_STREAM_EVENT_TYPE_DELETE_THREAD = 2;
+  ALERT_STREAM_EVENT_TYPE_MARK_ALL_READ = 3;
+}
+
+message AlertActor {
+  string user_id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+}
+
+message AlertTarget {
+  AlertTargetType type = 1;
+  string id = 2;
+  string parent_id = 3;
+}
+
+message AlertAction {
+  AlertActionType action_type = 1;
+  string label = 2;
+  AlertActionStyle style = 3;
+  string deep_link = 4;
+  bool enabled = 5;
+}
+
+message AlertThread {
+  string id = 1;
+  string aggregate_key = 2;
+  AlertKind kind = 3;
+  AlertState state = 4;
+  string title = 5;
+  string body = 6;
+  map<string, string> metadata = 7;
+  AlertActor actor = 8;
+  AlertTarget target = 9;
+  AlertAction primary_action = 10;
+  AlertAction secondary_action = 11;
+  optional string conversation_id = 12;
+  optional string job_id = 13;
+  optional string bid_id = 14;
+  optional string video_id = 15;
+  bool is_read = 16;
+  int64 created_at = 17;
+  int64 updated_at = 18;
+  int64 thread_version = 19;
+}
+
+message ListAlertsRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+  bool unread_only = 3;
+  optional AlertKind kind_filter = 4;
+}
+
+message ListAlertsResponse {
+  repeated AlertThread alerts = 1;
+  string next_cursor = 2;
+  int32 unread_count = 3;
+}
+
+message MarkAlertReadRequest {
+  string alert_id = 1;
+}
+
+message MarkAlertReadResponse {
+  bool success = 1;
+  optional AlertThread alert = 2;
+}
+
+message MarkAllAlertsReadRequest {}
+
+message MarkAllAlertsReadResponse {
+  bool success = 1;
+  int32 marked_count = 2;
+  int64 thread_version = 3;
+}
+
+message GetUnreadAlertCountRequest {}
+
+message GetUnreadAlertCountResponse {
+  int32 count = 1;
+}
+
+message StreamAlertsRequest {}
+
+message DeleteAlertThreadEvent {
+  string alert_id = 1;
+  string aggregate_key = 2;
+  int64 thread_version = 3;
+}
+
+message MarkAllReadEvent {
+  int64 thread_version = 1;
+}
+
+message AlertStreamEvent {
+  AlertStreamEventType event_type = 1;
+
+  oneof payload {
+    AlertThread thread = 2;
+    DeleteAlertThreadEvent delete_thread = 3;
+    MarkAllReadEvent mark_all_read = 4;
+  }
+}
+
+message StreamAlertsResponse {
+  AlertStreamEvent event = 1;
+}
