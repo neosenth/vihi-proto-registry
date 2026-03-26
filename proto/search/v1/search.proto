@@ -8,7 +8,7 @@ import "common/v1/pagination.proto";
 
 // Search service definition
 service SearchService {
-  // Unified search across users, videos, and hashtags
+  // Unified search across users, content, and hashtags
   rpc Search(SearchRequest) returns (SearchResponse);
   
   // Autocomplete search suggestions (future enhancement)
@@ -26,7 +26,7 @@ message SearchRequest {
 enum SearchType {
   SEARCH_TYPE_UNSPECIFIED = 0;
   SEARCH_TYPE_USERS = 1;
-  SEARCH_TYPE_VIDEOS = 2;
+  SEARCH_TYPE_CONTENT = 2;
   SEARCH_TYPE_HASHTAGS = 3;
 }
 
@@ -43,7 +43,7 @@ message SearchResult {
   double relevance_score = 2;          // Relevance score (higher = more relevant)
   oneof entity {
     UserResult user = 3;
-    VideoResult video = 4;
+    ContentResult content = 4;
     HashtagResult hashtag = 5;
   }
 }
@@ -59,11 +59,11 @@ message UserResult {
   string last_name = 7;
 }
 
-// VideoResult contains video search result (FeedVideo-shaped when search calls feed service)
-message VideoResult {
-  string id = 1;
+// ContentResult contains content search result (FeedItem-shaped when search calls feed service)
+message ContentResult {
+  string hero_media_asset_id = 1;
   string user_id = 2;
-  string caption = 3;       // Video caption (user-facing text; aligned with video/feed schema)
+  string caption = 3;       // Content caption (user-facing text; aligned with content/feed schema)
   string thumbnail_url = 4;
   int64 view_count = 5;
   int64 like_count = 6;
@@ -76,6 +76,9 @@ message VideoResult {
   int64 bookmark_count = 12;
   bool is_liked = 13;
   bool is_bookmarked = 14;
+  string content_id = 15;
+  string content_type = 16;
+  string visibility_state = 17;
 }
 
 // HashtagResult contains hashtag search result
@@ -88,7 +91,7 @@ message HashtagResult {
 // SearchSummary provides counts by entity type
 message SearchSummary {
   int64 total_users = 1;
-  int64 total_videos = 2;
+  int64 total_contents = 2;
   int64 total_hashtags = 3;
   int64 total_results = 4;
 }

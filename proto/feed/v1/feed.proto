@@ -11,35 +11,35 @@ service FeedService {
   // ==================== MAIN FEEDS ====================
   // Get personalized For You Page feed
   rpc GetForYouFeed(GetForYouFeedRequest) returns (GetForYouFeedResponse);
-  // Get videos from followed users
+  // Get content from followed users
   rpc GetFollowingFeed(GetFollowingFeedRequest) returns (GetFollowingFeedResponse);
-  // Get videos near user's location
+  // Get content near user's location
   rpc GetNearbyFeed(GetNearbyFeedRequest) returns (GetNearbyFeedResponse);
-  // Get trending videos
+  // Get trending content
   rpc GetTrendingFeed(GetTrendingFeedRequest) returns (GetTrendingFeedResponse);
 
   // ==================== DISCOVERY FEEDS ====================
-  // Get videos by category/topic
+  // Get content by category/topic
   rpc GetCategoryFeed(GetCategoryFeedRequest) returns (GetCategoryFeedResponse);
-  // Get videos using a specific sound
+  // Get content using a specific sound
   rpc GetSoundFeed(GetSoundFeedRequest) returns (GetSoundFeedResponse);
-  // Get videos with a specific hashtag
+  // Get content with a specific hashtag
   rpc GetHashtagFeed(GetHashtagFeedRequest) returns (GetHashtagFeedResponse);
-  // Get videos from a specific creator
+  // Get content from a specific creator
   rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
-  // Get current user's bookmarked videos (auth required).
+  // Get current user's bookmarked content (auth required).
   rpc GetBookmarkFeed(GetBookmarkFeedRequest) returns (GetBookmarkFeedResponse);
   // Get jobs posted by creator_id (own or viewed user). Auth required.
   rpc GetJobPostedFeed(GetJobPostedFeedRequest) returns (GetJobPostedFeedResponse);
   // Get jobs completed by user_id as worker (own or viewed user). Auth required.
   rpc GetJobDoneFeed(GetJobDoneFeedRequest) returns (GetJobDoneFeedResponse);
-  // Discovery (calls InternalVideoService, returns FeedVideo with interaction + user data)
-  rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
-  rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
-  rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
+  // Discovery (calls InternalVideoService, returns FeedItem with interaction + user data)
+  rpc GetContentByHashtag(GetContentByHashtagRequest) returns (GetContentByHashtagResponse);
+  rpc GetContentByLocation(GetContentByLocationRequest) returns (GetContentByLocationResponse);
+  rpc SearchContent(SearchContentRequest) returns (SearchContentResponse);
   rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
   // Get one canonical feed item by content_id (auth-aware enrichment).
-  rpc GetFeedVideo(GetFeedVideoRequest) returns (GetFeedVideoResponse);
+  rpc GetFeedItem(GetFeedItemRequest) returns (GetFeedItemResponse);
 
   // ==================== USER PREFERENCES ====================
   // Update user's current location for proximity-based recommendations
@@ -50,12 +50,12 @@ service FeedService {
   rpc GetContentPreferences(GetContentPreferencesRequest) returns (GetContentPreferencesResponse);
 
   // ==================== FEED CONTROLS ====================
-  // Mark video as seen (for deduplication)
-  rpc MarkVideoSeen(MarkVideoSeenRequest) returns (MarkVideoSeenResponse);
-  // Batch mark videos as seen
-  rpc BatchMarkVideosSeen(BatchMarkVideosSeenRequest) returns (BatchMarkVideosSeenResponse);
-  // Hide a specific video from feeds
-  rpc HideVideo(HideVideoRequest) returns (HideVideoResponse);
+  // Mark content as seen (for deduplication)
+  rpc MarkContentSeen(MarkContentSeenRequest) returns (MarkContentSeenResponse);
+  // Batch mark content as seen
+  rpc BatchMarkContentSeen(BatchMarkContentSeenRequest) returns (BatchMarkContentSeenResponse);
+  // Hide a specific content item from feeds
+  rpc HideContent(HideContentRequest) returns (HideContentResponse);
   // Mark "not interested" in content type (creator, hashtag, sound)
   rpc NotInterested(NotInterestedRequest) returns (NotInterestedResponse);
   // Force refresh feed (invalidate cache)
@@ -71,10 +71,10 @@ service InternalFeedService {
 
   // ==================== SHARE PREVIEW ====================
   // GetSharePreview returns aggregated share-preview data for a content item (for share-link-service web preview).
-  // Uses BatchGetPlaybackURLs + video_scores + user service; no auth.
+  // Uses BatchGetPlaybackURLs + content scores + user service; no auth.
   rpc GetSharePreview(GetSharePreviewRequest) returns (GetSharePreviewResponse);
   // Get one canonical feed item by content_id for internal consumers.
-  rpc GetFeedVideoByContentId(GetFeedVideoByContentIdRequest) returns (GetFeedVideoByContentIdResponse);
+  rpc GetFeedItemByContentId(GetFeedItemByContentIdRequest) returns (GetFeedItemByContentIdResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -92,9 +92,9 @@ message Location {
 
 // Content item in feed. When enriched by feed service: creator and playback fields (hls_url, etc.)
 // are set so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
-message FeedVideo {
+message FeedItem {
   // Identity
-  string video_id = 1;   // Hero media asset ID used for playback.
+  string hero_media_asset_id = 1;   // Hero media asset ID used for playback.
   string creator_id = 2;
 
   // Enriched: creator display (feed service calls user batch).
@@ -103,7 +103,7 @@ message FeedVideo {
   // Enriched: playback URLs + caption (feed service calls BatchGetPlaybackURLs).
   optional string hls_url = 4;
   optional string thumbnail_url = 5;
-  optional string caption = 7;      // Video description/caption
+  optional string caption = 7;      // Content description/caption
   reserved 6, 8;
   reserved "vtt_url", "preview_url";
 
@@ -118,7 +118,7 @@ message FeedVideo {
   int64 share_count = 14;
   int64 bookmark_count = 15;
 
-  // User's interaction state (BatchGetVideoInteractionStates)
+  // User's interaction state (BatchGetContentInteractionStates)
   bool is_liked = 16;
   bool is_bookmarked = 17;
   bool is_following_creator = 18;
@@ -137,7 +137,7 @@ message FeedVideo {
 
   // Owner-only (GetCreatorFeed when viewer == creator)
   optional string visibility = 25;
-  optional string video_status = 26;
+  optional string hero_media_status = 26;
 
   // Job content (enriched via InternalJobService.BatchGetJobsByContentIds)
   optional bool is_job = 27;
@@ -199,7 +199,7 @@ enum FeedReasonType {
   FEED_REASON_TYPE_FOLLOWING = 1;        // From followed creator
   FEED_REASON_TYPE_NEARBY = 2;           // Near user's location
   FEED_REASON_TYPE_TRENDING = 3;         // Currently trending
-  FEED_REASON_TYPE_SIMILAR_CONTENT = 4;  // Similar to videos you like
+  FEED_REASON_TYPE_SIMILAR_CONTENT = 4;  // Similar to content you like
   FEED_REASON_TYPE_SIMILAR_USERS = 5;    // Users like you enjoyed this
   FEED_REASON_TYPE_HASHTAG = 6;          // Based on hashtag interest
   FEED_REASON_TYPE_SOUND = 7;            // Based on sound/music interest
@@ -243,11 +243,11 @@ enum ContentType {
 message GetForYouFeedRequest {
   Location user_location = 1;  // Current location for proximity ranking
   common.v1.PaginationRequest pagination = 2;
-  bool include_seen = 3;       // Include previously seen videos (default: false)
+  bool include_seen = 3;       // Include previously seen content (default: false)
 }
 
 message GetForYouFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
   string session_id = 3;       // For tracking feed session
 }
@@ -260,7 +260,7 @@ message GetFollowingFeedRequest {
 }
 
 message GetFollowingFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
   bool has_new_content = 3;    // Indicator for "new posts" badge
 }
@@ -274,9 +274,9 @@ message GetNearbyFeedRequest {
 }
 
 message GetNearbyFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
-  int64 total_nearby_videos = 3;
+  int64 total_nearby_items = 3;
 }
 
 // ==================== TRENDING FEED ====================
@@ -289,7 +289,7 @@ message GetTrendingFeedRequest {
 }
 
 message GetTrendingFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
   string trending_region = 3;  // Region name for display
 }
@@ -303,10 +303,10 @@ message GetCategoryFeedRequest {
 }
 
 message GetCategoryFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
   string category_display_name = 3;
-  int64 total_videos = 4;
+  int64 total_items = 4;
 }
 
 message GetSoundFeedRequest {
@@ -316,7 +316,7 @@ message GetSoundFeedRequest {
 
 message GetSoundFeedResponse {
   SoundInfo sound = 1;
-  repeated FeedVideo videos = 2;
+  repeated FeedItem items = 2;
   common.v1.PaginationResponse pagination = 3;
 }
 
@@ -328,8 +328,8 @@ message GetHashtagFeedRequest {
 message GetHashtagFeedResponse {
   string hashtag = 1;
   int64 total_views = 2;
-  int64 total_videos = 3;
-  repeated FeedVideo videos = 4;
+  int64 total_items = 3;
+  repeated FeedItem items = 4;
   common.v1.PaginationResponse pagination = 5;
 }
 
@@ -339,7 +339,7 @@ message GetCreatorFeedRequest {
 }
 
 message GetCreatorFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -349,7 +349,7 @@ message GetBookmarkFeedRequest {
 }
 
 message GetBookmarkFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -360,7 +360,7 @@ message GetJobPostedFeedRequest {
 }
 
 message GetJobPostedFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -371,43 +371,43 @@ message GetJobDoneFeedRequest {
 }
 
 message GetJobDoneFeedResponse {
-  repeated FeedVideo videos = 1;
+  repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
 // ==================== DISCOVERY (InternalVideoService + enrichment) ====================
 
-message GetVideosByHashtagRequest {
+message GetContentByHashtagRequest {
   string hashtag = 1;  // With or without # prefix
   common.v1.PaginationRequest pagination = 2;
 }
 
-message GetVideosByHashtagResponse {
-  repeated FeedVideo videos = 1;
+message GetContentByHashtagResponse {
+  repeated FeedItem items = 1;
   int64 total_count = 2;
   common.v1.PaginationResponse pagination = 3;
 }
 
-message GetVideosByLocationRequest {
+message GetContentByLocationRequest {
   double latitude = 1;
   double longitude = 2;
   double radius_km = 3;
   common.v1.PaginationRequest pagination = 4;
 }
 
-message GetVideosByLocationResponse {
-  repeated FeedVideo videos = 1;
+message GetContentByLocationResponse {
+  repeated FeedItem items = 1;
   int64 total_count = 2;
   common.v1.PaginationResponse pagination = 3;
 }
 
-message SearchVideosRequest {
+message SearchContentRequest {
   string query = 1;
   common.v1.PaginationRequest pagination = 2;
 }
 
-message SearchVideosResponse {
-  repeated FeedVideo videos = 1;
+message SearchContentResponse {
+  repeated FeedItem items = 1;
   int64 total_count = 2;
   common.v1.PaginationResponse pagination = 3;
 }
@@ -421,12 +421,12 @@ message SearchHashtagsResponse {
   repeated HashtagSummary hashtags = 1;
 }
 
-message GetFeedVideoRequest {
+message GetFeedItemRequest {
   string content_id = 1;
 }
 
-message GetFeedVideoResponse {
-  FeedVideo video = 1;
+message GetFeedItemResponse {
+  FeedItem item = 1;
 }
 
 message HashtagSummary {
@@ -482,36 +482,36 @@ message GetContentPreferencesResponse {
 
 // ==================== FEED CONTROLS ====================
 
-message MarkVideoSeenRequest {
+message MarkContentSeenRequest {
   string content_id = 1;
   int32 watch_time_ms = 2;     // How long user watched
   float watch_percentage = 3;  // 0.0 - 1.0
 }
 
-message MarkVideoSeenResponse {
+message MarkContentSeenResponse {
   bool success = 1;
 }
 
-message BatchMarkVideosSeenRequest {
-  repeated SeenVideo videos = 1;
+message BatchMarkContentSeenRequest {
+  repeated SeenContent items = 1;
 }
 
-message SeenVideo {
+message SeenContent {
   string content_id = 1;
   int32 watch_time_ms = 2;
   float watch_percentage = 3;
 }
 
-message BatchMarkVideosSeenResponse {
+message BatchMarkContentSeenResponse {
   int32 marked_count = 1;
 }
 
-message HideVideoRequest {
+message HideContentRequest {
   string content_id = 1;
   string reason = 2;           // Optional reason
 }
 
-message HideVideoResponse {
+message HideContentResponse {
   bool success = 1;
 }
 
@@ -568,11 +568,11 @@ message GetSharePreviewResponse {
   optional JobSummary job = 10;
 }
 
-message GetFeedVideoByContentIdRequest {
+message GetFeedItemByContentIdRequest {
   string content_id = 1;
   optional string requesting_user_id = 2;
 }
 
-message GetFeedVideoByContentIdResponse {
-  FeedVideo video = 1;
+message GetFeedItemByContentIdResponse {
+  FeedItem item = 1;
 }
