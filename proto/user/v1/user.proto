@@ -110,10 +110,8 @@ service UserService {
   rpc InitiateSupportAttachmentUpload(InitiateSupportAttachmentUploadRequest) returns (InitiateSupportAttachmentUploadResponse);
   rpc ConfirmSupportAttachmentUpload(ConfirmSupportAttachmentUploadRequest) returns (ConfirmSupportAttachmentUploadResponse);
   rpc CreateSupportTicket(CreateSupportTicketRequest) returns (CreateSupportTicketResponse);
-}
 
-// PresenceService owns global app activity status ("online anywhere in app").
-service PresenceService {
+  // Presence owns global app activity status ("online anywhere in app").
   rpc GetActivityStatusSettings(GetActivityStatusSettingsRequest) returns (GetActivityStatusSettingsResponse);
   rpc UpdateActivityStatusSettings(UpdateActivityStatusSettingsRequest) returns (UpdateActivityStatusSettingsResponse);
   rpc PresenceStream(stream PresenceCommand) returns (stream PresenceEvent);
