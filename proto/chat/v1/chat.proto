@@ -39,8 +39,6 @@ service ChatService {
 service InternalChatService {
   rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
-  // Shallow-merge merge_json into messages.smart_message_payload (SMART rows only). job-service only.
-  rpc UpdateSmartMessagePayloadInternal(UpdateSmartMessagePayloadRequest) returns (UpdateSmartMessagePayloadResponse);
   rpc UpsertSmartCardInternal(UpsertSmartCardRequest) returns (UpsertSmartCardResponse);
 }
 
@@ -298,17 +296,6 @@ message SendMessageRequest {
 }
 
 message SendMessageResponse {
-  Message message = 1;
-}
-
-message UpdateSmartMessagePayloadRequest {
-  string conversation_id = 1;
-  string message_id = 2;
-  // JSON object merged (shallow) into existing smart_message_payload.
-  string merge_json = 3;
-}
-
-message UpdateSmartMessagePayloadResponse {
   Message message = 1;
 }
 
