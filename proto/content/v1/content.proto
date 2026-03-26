@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package content.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
+
+import "common/v1/pagination.proto";
+
+service ContentService {
+  rpc GetContent(GetContentRequest) returns (GetContentResponse);
+  rpc ListCreatorContent(ListCreatorContentRequest) returns (ListCreatorContentResponse);
+  rpc ArchiveContent(ArchiveContentRequest) returns (ArchiveContentResponse);
+}
+
+service InternalContentService {
+  rpc UpsertMediaBackedContent(UpsertMediaBackedContentRequest) returns (UpsertMediaBackedContentResponse);
+  rpc AttachJobExtension(AttachJobExtensionRequest) returns (AttachJobExtensionResponse);
+  rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
+  rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
+}
+
+enum ContentType {
+  CONTENT_TYPE_UNSPECIFIED = 0;
+  CONTENT_TYPE_VIDEO_POST = 1;
+  CONTENT_TYPE_JOB_POST = 2;
+}
+
+enum ContentState {
+  CONTENT_STATE_UNSPECIFIED = 0;
+  CONTENT_STATE_DRAFT = 1;
+  CONTENT_STATE_LIVE = 2;
+  CONTENT_STATE_ARCHIVED = 3;
+  CONTENT_STATE_TOMBSTONED = 4;
+}
+
+enum ContentVisibility {
+  CONTENT_VISIBILITY_UNSPECIFIED = 0;
+  CONTENT_VISIBILITY_PUBLIC = 1;
+  CONTENT_VISIBILITY_PRIVATE = 2;
+  CONTENT_VISIBILITY_HIDDEN = 3;
+}
+
+message HeroMedia {
+  string media_asset_id = 1;
+  string hls_url = 2;
+  string thumbnail_url = 3;
+  string caption = 4;
+  string processing_status = 5;
+}
+
+message JobExtensionSummary {
+  string job_id = 1;
+  string title = 2;
+  string currency = 3;
+  int64 estimated_price = 4;
+  int64 accepted_price = 5;
+  string job_status = 6;
+  int32 bid_count = 7;
+  string urgency = 8;
+  string location_name = 9;
+}
+
+message Content {
+  string content_id = 1;
+  string creator_id = 2;
+  ContentType content_type = 3;
+  ContentState state = 4;
+  ContentVisibility visibility = 5;
+  HeroMedia hero_media = 6;
+  JobExtensionSummary job = 7;
+  int64 created_at = 8;
+  int64 updated_at = 9;
+  int64 archived_at = 10;
+  int64 tombstoned_at = 11;
+}
+
+message GetContentRequest {
+  string content_id = 1;
+}
+
+message GetContentResponse {
+  Content content = 1;
+}
+
+message ListCreatorContentRequest {
+  string creator_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+  optional ContentType content_type_filter = 3;
+}
+
+message ListCreatorContentResponse {
+  repeated Content items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message ArchiveContentRequest {
+  string content_id = 1;
+  string reason = 2;
+}
+
+message ArchiveContentResponse {
+  Content content = 1;
+}
+
+message UpsertMediaBackedContentRequest {
+  string content_id = 1;
+  string creator_id = 2;
+  ContentType content_type = 3;
+  ContentState state = 4;
+  ContentVisibility visibility = 5;
+  HeroMedia hero_media = 6;
+}
+
+message UpsertMediaBackedContentResponse {
+  Content content = 1;
+}
+
+message AttachJobExtensionRequest {
+  string content_id = 1;
+  JobExtensionSummary job = 2;
+}
+
+message AttachJobExtensionResponse {
+  Content content = 1;
+}
+
+message BatchGetContentsByIdsRequest {
+  repeated string content_ids = 1;
+}
+
+message BatchGetContentsByIdsResponse {
+  repeated Content items = 1;
+}
+
+message CanArchiveContentRequest {
+  string content_id = 1;
+  string actor_id = 2;
+}
+
+message CanArchiveContentResponse {
+  bool allowed = 1;
+  string reason_code = 2;
+  string message = 3;
+}

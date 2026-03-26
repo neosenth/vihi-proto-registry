@@ -142,6 +142,9 @@ message FeedVideo {
   // Job video (enriched via InternalJobService.BatchGetJobsByVideoIds)
   optional bool is_job = 27;
   optional JobSummary job = 28;
+  string content_id = 29;
+  string content_type = 30;
+  string visibility_state = 31;
 }
 
 // Job summary for feed (when video is a job)
@@ -420,6 +423,7 @@ message SearchHashtagsResponse {
 
 message GetFeedVideoRequest {
   string video_id = 1;
+  string content_id = 2;
 }
 
 message GetFeedVideoResponse {

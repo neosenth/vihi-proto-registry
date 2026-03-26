@@ -67,6 +67,8 @@ service JobService {
 service InternalJobService {
   rpc GetJobByVideoId(GetJobByVideoIdRequest) returns (GetJobByVideoIdResponse);
   rpc BatchGetJobsByVideoIds(BatchGetJobsByVideoIdsRequest) returns (BatchGetJobsByVideoIdsResponse);
+  rpc GetJobByContentId(GetJobByContentIdRequest) returns (GetJobByContentIdResponse);
+  rpc BatchGetJobsByContentIds(BatchGetJobsByContentIdsRequest) returns (BatchGetJobsByContentIdsResponse);
   // Batch bid-state lookup for a bidder across multiple jobs (service-to-service).
   rpc BatchGetBidStatesByBidder(BatchGetBidStatesByBidderRequest) returns (BatchGetBidStatesByBidderResponse);
   rpc ValidateJobPostReservation(ValidateJobPostReservationRequest) returns (ValidateJobPostReservationResponse);
@@ -76,6 +78,7 @@ service InternalJobService {
   rpc ListMyOrders(ListMyOrdersInternalRequest) returns (ListMyOrdersResponse);
   // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> video_id).
   rpc BatchGetJobsByJobIds(BatchGetJobsByJobIdsRequest) returns (BatchGetJobsByJobIdsResponse);
+  rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
 }
 
 // ===================== ENUMS =====================
@@ -234,6 +237,7 @@ message Job {
   UserSummary poster = 26;
   int64 created_at = 27;
   int64 updated_at = 28;
+  string content_id = 29;
 }
 
 message Bid {
@@ -407,6 +411,7 @@ message JobSummary {
   string location_name = 10;
   int64 deadline = 11;
   string urgency = 12;
+  string content_id = 13;
 }
 
 message JobOrder {
@@ -433,7 +438,7 @@ message JobOrder {
 // --- Job CRUD ---
 
 message CreateJobRequest {
-  string video_id = 1;
+  string content_id = 1;
   string title = 2;
   string description = 3;
   repeated string tags = 4;
@@ -935,6 +940,22 @@ message BatchGetJobsByVideoIdsResponse {
   map<string, Job> jobs = 1;
 }
 
+message GetJobByContentIdRequest {
+  string content_id = 1;
+}
+
+message GetJobByContentIdResponse {
+  Job job = 1;
+}
+
+message BatchGetJobsByContentIdsRequest {
+  repeated string content_ids = 1;
+}
+
+message BatchGetJobsByContentIdsResponse {
+  map<string, Job> jobs = 1;
+}
+
 message BatchGetBidStatesByBidderRequest {
   repeated string job_ids = 1;
   string bidder_id = 2;
@@ -958,4 +979,15 @@ message ValidateJobPostReservationResponse {
   bool valid = 1;
   string user_id = 2;
   int64 expires_at = 3;
+}
+
+message CanArchiveContentRequest {
+  string content_id = 1;
+  string actor_id = 2;
+}
+
+message CanArchiveContentResponse {
+  bool allowed = 1;
+  string reason_code = 2;
+  string message = 3;
 }
