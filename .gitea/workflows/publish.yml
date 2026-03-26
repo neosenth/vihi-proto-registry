@@ -121,12 +121,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          workspace_dir="$(pwd -P)"
+          test -f "${workspace_dir}/Makefile"
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -e HOME=/opt/vihi-home \
             -e PYTHONUSERBASE=/opt/vihi-home/.local \
             -e PUB_CACHE=/opt/vihi-home/.pub-cache \
-            -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "${workspace_dir}:/workspace" \
             -w /workspace \
             "${{ steps.tools-image.outputs.image_ref }}" \
             bash -c '
