@@ -75,6 +75,7 @@ service InternalVideoService {
 // Video message - main video entity
 message Video {
   string id = 1;
+  string content_id = 20;  // Canonical post/content identity (distinct from media asset ID)
   string user_id = 2;
   string caption = 3;       // Video description/caption (user-facing text)
   VideoStatus status = 4;
@@ -195,6 +196,7 @@ message InitiateVideoUploadResponse {
   // For multipart uploads (files > 100MB)
   bool is_multipart = 6;
   repeated UploadPart parts = 7;
+  string content_id = 8;
 }
 
 message UploadPart {
@@ -580,4 +582,3 @@ message BatchAddVideoFilesResponse {
   bool success = 1;
   int32 files_added = 2;
 }
-
