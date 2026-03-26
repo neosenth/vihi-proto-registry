@@ -32,6 +32,10 @@ service JobService {
 
   // Hiring
   rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
+  rpc StartJob(StartJobRequest) returns (StartJobResponse);
+  rpc RequestJobCompletion(RequestJobCompletionRequest) returns (RequestJobCompletionResponse);
+  rpc RequestJobCancellation(RequestJobCancellationRequest) returns (RequestJobCancellationResponse);
+  rpc ExecuteJobWorkflowAction(ExecuteJobWorkflowActionRequest) returns (ExecuteJobWorkflowActionResponse);
   rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
   rpc IssueHappyCode(IssueHappyCodeRequest) returns (IssueHappyCodeResponse);
   rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
@@ -110,6 +114,62 @@ enum OrderStatus {
   ORDER_STATUS_COMPLETED = 2;
   ORDER_STATUS_CANCELLED_BY_POSTER = 3;
   ORDER_STATUS_CANCELLED_BY_WORKER = 4;
+}
+
+enum JobWorkflowState {
+  JOB_WORKFLOW_STATE_UNSPECIFIED = 0;
+  JOB_WORKFLOW_STATE_AWAITING_HIRE = 1;
+  JOB_WORKFLOW_STATE_AWAITING_WORKER_START = 2;
+  JOB_WORKFLOW_STATE_IN_PROGRESS = 3;
+  JOB_WORKFLOW_STATE_COMPLETION_REQUESTED = 4;
+  JOB_WORKFLOW_STATE_HAPPY_CODE_ISSUED = 5;
+  JOB_WORKFLOW_STATE_COMPLETED = 6;
+  JOB_WORKFLOW_STATE_CANCELLED_BY_POSTER = 7;
+  JOB_WORKFLOW_STATE_CANCELLED_BY_WORKER = 8;
+  JOB_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_POSTER = 9;
+  JOB_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_WORKER = 10;
+  JOB_WORKFLOW_STATE_SUPERSEDED = 11;
+  JOB_WORKFLOW_STATE_AWAITING_START_APPROVAL = 12;
+}
+
+enum JobWorkflowViewerRole {
+  JOB_WORKFLOW_VIEWER_ROLE_UNSPECIFIED = 0;
+  JOB_WORKFLOW_VIEWER_ROLE_POSTER = 1;
+  JOB_WORKFLOW_VIEWER_ROLE_WORKER = 2;
+}
+
+enum JobWorkflowActionType {
+  JOB_WORKFLOW_ACTION_TYPE_UNSPECIFIED = 0;
+  JOB_WORKFLOW_ACTION_TYPE_VIEW = 1;
+  JOB_WORKFLOW_ACTION_TYPE_OPEN_JOB = 2;
+  JOB_WORKFLOW_ACTION_TYPE_HIRE = 3;
+  JOB_WORKFLOW_ACTION_TYPE_REJECT = 4;
+  JOB_WORKFLOW_ACTION_TYPE_START_JOB = 5;
+  JOB_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 6;
+  JOB_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE = 7;
+  JOB_WORKFLOW_ACTION_TYPE_VIEW_HAPPY_CODE = 8;
+  JOB_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE = 9;
+  JOB_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE = 10;
+  JOB_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE = 11;
+  JOB_WORKFLOW_ACTION_TYPE_RATE_NOW = 12;
+  JOB_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN = 13;
+  JOB_WORKFLOW_ACTION_TYPE_CANCEL_JOB = 14;
+  JOB_WORKFLOW_ACTION_TYPE_BACK_OUT = 15;
+  JOB_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION = 16;
+}
+
+enum WorkflowActionStyle {
+  WORKFLOW_ACTION_STYLE_UNSPECIFIED = 0;
+  WORKFLOW_ACTION_STYLE_PRIMARY = 1;
+  WORKFLOW_ACTION_STYLE_SECONDARY = 2;
+  WORKFLOW_ACTION_STYLE_DESTRUCTIVE = 3;
+}
+
+enum WorkflowCardKind {
+  WORKFLOW_CARD_KIND_UNSPECIFIED = 0;
+  WORKFLOW_CARD_KIND_ACTIONABLE = 1;
+  WORKFLOW_CARD_KIND_INFORMATIONAL = 2;
+  WORKFLOW_CARD_KIND_MILESTONE = 3;
 }
 
 enum BidStatus {
@@ -318,6 +378,71 @@ message ChatJobRibbonItem {
   bool can_hire = 16;
   bool can_reject = 17;
   bool is_poster = 18;
+}
+
+message WorkflowAction {
+  JobWorkflowActionType action_type = 1;
+  string label = 2;
+  WorkflowActionStyle style = 3;
+  bool requires_confirmation = 4;
+  string confirmation_title = 5;
+  string confirmation_body = 6;
+}
+
+message WorkflowCard {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string bid_id = 3;
+  string conversation_id = 4;
+  JobWorkflowViewerRole viewer_role = 5;
+  JobWorkflowState workflow_state = 6;
+  int64 version = 7;
+  WorkflowCardKind card_kind = 8;
+  string projection_key = 9;
+  string title = 10;
+  string body = 11;
+  string job_title = 12;
+  string state_label = 13;
+  int64 price = 14;
+  string currency = 15;
+  string media_url = 16;
+  string video_id = 17;
+  bool requires_attention = 18;
+  repeated WorkflowAction actions = 19;
+  int64 updated_at = 20;
+  bool is_terminal = 21;
+}
+
+message WorkflowRibbonItem {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string bid_id = 3;
+  string conversation_id = 4;
+  JobWorkflowViewerRole viewer_role = 5;
+  JobWorkflowState workflow_state = 6;
+  int64 version = 7;
+  string title = 8;
+  string description = 9;
+  string truncated_description = 10;
+  string state_label = 11;
+  string media_url = 12;
+  string video_id = 13;
+  bool is_urgent = 14;
+  string location_name = 15;
+  int64 scheduled_time = 16;
+  int64 price = 17;
+  string currency = 18;
+  WorkflowAction primary_action = 19;
+  repeated WorkflowAction secondary_actions = 20;
+  bool requires_attention = 21;
+  int64 sort_updated_at = 22;
+  bool is_terminal = 23;
+}
+
+message WorkflowSnapshot {
+  WorkflowRibbonItem ribbon_item = 1;
+  repeated WorkflowCard cards = 2;
+  string display_happy_code = 3;
 }
 
 // For feed enrichment
@@ -549,6 +674,68 @@ message HireBidderResponse {
   string conversation_id = 3;
 }
 
+message StartJobRequest {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string conversation_id = 3;
+  int64 expected_version = 4;
+}
+
+message StartJobResponse {
+  WorkflowSnapshot snapshot = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message RequestJobCompletionRequest {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string conversation_id = 3;
+  string summary = 4;
+  int64 expected_version = 5;
+}
+
+message RequestJobCompletionResponse {
+  WorkflowSnapshot snapshot = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message RequestJobCancellationRequest {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string conversation_id = 3;
+  string reason = 4;
+  int64 expected_version = 5;
+}
+
+message RequestJobCancellationResponse {
+  WorkflowSnapshot snapshot = 1;
+  Job job = 2;
+  JobOrder order = 3;
+}
+
+message ExecuteJobWorkflowActionRequest {
+  string workflow_instance_id = 1;
+  string job_id = 2;
+  string conversation_id = 3;
+  string bid_id = 4;
+  JobWorkflowActionType action_type = 5;
+  int64 expected_version = 6;
+  string happy_code = 7;
+  string reason = 8;
+  bool reopen_job = 9;
+}
+
+message ExecuteJobWorkflowActionResponse {
+  WorkflowSnapshot snapshot = 1;
+  Job job = 2;
+  Bid bid = 3;
+  JobOrder order = 4;
+  bool reopened = 5;
+  string conversation_id = 6;
+}
+
 message AcknowledgeHireRequest {
   string job_id = 1;
 }
@@ -668,6 +855,7 @@ message ListActiveJobsForConversationRequest {
 
 message ListActiveJobsForConversationResponse {
   repeated ChatJobRibbonItem items = 1;
+  repeated WorkflowRibbonItem workflow_items = 2;
 }
 
 message BatchGetJobsByJobIdsRequest {

@@ -5,6 +5,7 @@ package chat.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/chat/v1;chatv1";
 
 import "common/v1/pagination.proto";
+import "job/v1/job.proto";
 
 // ChatService handles real-time messaging between users
 service ChatService {
@@ -40,6 +41,7 @@ service InternalChatService {
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
   // Shallow-merge merge_json into messages.smart_message_payload (SMART rows only). job-service only.
   rpc UpdateSmartMessagePayloadInternal(UpdateSmartMessagePayloadRequest) returns (UpdateSmartMessagePayloadResponse);
+  rpc UpsertSmartCardInternal(UpsertSmartCardRequest) returns (UpsertSmartCardResponse);
 }
 
 // ==================== MESSAGE TYPES ====================
@@ -248,6 +250,10 @@ message Message {
   string job_id = 21;
   // When set, only this participant sees the row in history and realtime (plus stream rules).
   optional string visible_to_user_id = 22;
+  string workflow_instance_id = 23;
+  string smart_projection_key = 24;
+  int64 smart_version = 25;
+  job.v1.WorkflowCard smart_card = 26;
 }
 
 message UserSummary {
@@ -285,6 +291,10 @@ message SendMessageRequest {
   string smart_message_payload = 12;  // JSON
   string job_id = 13;
   optional string visible_to_user_id = 14;
+  string workflow_instance_id = 15;
+  string smart_projection_key = 16;
+  int64 smart_version = 17;
+  job.v1.WorkflowCard smart_card = 18;
 }
 
 message SendMessageResponse {
@@ -299,6 +309,20 @@ message UpdateSmartMessagePayloadRequest {
 }
 
 message UpdateSmartMessagePayloadResponse {
+  Message message = 1;
+}
+
+message UpsertSmartCardRequest {
+  string conversation_id = 1;
+  string job_id = 2;
+  string workflow_instance_id = 3;
+  string smart_projection_key = 4;
+  int64 smart_version = 5;
+  job.v1.WorkflowCard smart_card = 6;
+  optional string visible_to_user_id = 7;
+}
+
+message UpsertSmartCardResponse {
   Message message = 1;
 }
 
