@@ -135,12 +135,8 @@ service InternalUserService {
   rpc GetFollowers(GetFollowersRequest) returns (GetFollowersResponse);
   // GetFollowing returns users whom the given user_id is following (service-to-service only; e.g. feed service for following feed).
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
-}
-
-// InternalPresenceService is for service-to-service access to raw activity status.
-// It bypasses viewer privacy visibility rules and is intended for backend decisions
-// such as push suppression and other system workflows.
-service InternalPresenceService {
+  // GetPresenceEntries bypasses viewer privacy visibility rules for backend-only decisions
+  // such as push suppression and other system workflows.
   rpc GetPresenceEntries(GetPresenceEntriesRequest) returns (GetPresenceEntriesResponse);
 }
 
