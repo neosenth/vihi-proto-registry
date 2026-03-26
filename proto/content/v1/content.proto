@@ -17,6 +17,11 @@ service InternalContentService {
   rpc AttachJobExtension(AttachJobExtensionRequest) returns (AttachJobExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
   rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
+  rpc ListCreatorContentInternal(ListCreatorContentInternalRequest) returns (ListCreatorContentInternalResponse);
+  rpc SearchContents(SearchContentsRequest) returns (SearchContentsResponse);
+  rpc GetContentsByHashtag(GetContentsByHashtagRequest) returns (GetContentsByHashtagResponse);
+  rpc GetContentsByLocation(GetContentsByLocationRequest) returns (GetContentsByLocationResponse);
+  rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
 }
 
@@ -49,6 +54,18 @@ message HeroMedia {
   string processing_status = 5;
 }
 
+message ContentLocation {
+  double latitude = 1;
+  double longitude = 2;
+  string place_name = 3;
+  string place_id = 4;
+}
+
+message HashtagSummary {
+  string name = 1;
+  int64 use_count = 2;
+}
+
 message JobExtensionSummary {
   string job_id = 1;
   string title = 2;
@@ -73,6 +90,8 @@ message Content {
   int64 updated_at = 9;
   int64 archived_at = 10;
   int64 tombstoned_at = 11;
+  repeated string hashtags = 12;
+  ContentLocation location = 13;
 }
 
 message GetContentRequest {
@@ -87,6 +106,7 @@ message ListCreatorContentRequest {
   string creator_id = 1;
   common.v1.PaginationRequest pagination = 2;
   optional ContentType content_type_filter = 3;
+  optional string requesting_user_id = 4;
 }
 
 message ListCreatorContentResponse {
@@ -110,6 +130,8 @@ message UpsertMediaBackedContentRequest {
   ContentState state = 4;
   ContentVisibility visibility = 5;
   HeroMedia hero_media = 6;
+  repeated string hashtags = 7;
+  ContentLocation location = 8;
 }
 
 message UpsertMediaBackedContentResponse {
@@ -139,6 +161,59 @@ message BatchGetContentsByHeroMediaAssetIdsRequest {
 
 message BatchGetContentsByHeroMediaAssetIdsResponse {
   repeated Content items = 1;
+}
+
+message ListCreatorContentInternalRequest {
+  string creator_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+  optional ContentType content_type_filter = 3;
+  optional string requesting_user_id = 4;
+}
+
+message ListCreatorContentInternalResponse {
+  repeated Content items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message SearchContentsRequest {
+  string query = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message SearchContentsResponse {
+  repeated Content items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetContentsByHashtagRequest {
+  string hashtag = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetContentsByHashtagResponse {
+  repeated Content items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetContentsByLocationRequest {
+  double latitude = 1;
+  double longitude = 2;
+  double radius_km = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message GetContentsByLocationResponse {
+  repeated Content items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message SearchHashtagsRequest {
+  string query = 1;
+  int32 limit = 2;
+}
+
+message SearchHashtagsResponse {
+  repeated HashtagSummary hashtags = 1;
 }
 
 message CanArchiveContentRequest {
