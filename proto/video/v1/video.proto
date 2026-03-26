@@ -22,11 +22,8 @@ service VideoService {
   rpc ConfirmThumbnailUpload(ConfirmThumbnailUploadRequest) returns (ConfirmThumbnailUploadResponse);
   rpc UploadThumbnailDirect(UploadThumbnailDirectRequest) returns (UploadThumbnailDirectResponse);
   
-  // Video CRUD
+  // Media asset retrieval
   rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
-  rpc UpdateVideo(UpdateVideoRequest) returns (UpdateVideoResponse);
-  rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
-  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
 
   // Sounds/Audio
   rpc GetSound(GetSoundRequest) returns (GetSoundResponse);
@@ -56,16 +53,6 @@ service InternalVideoService {
   // BatchAddVideoFiles registers multiple processed video files at once
   // More efficient than multiple AddVideoFile calls
   rpc BatchAddVideoFiles(BatchAddVideoFilesRequest) returns (BatchAddVideoFilesResponse);
-
-  // Video Discovery (service-to-service only; feed/search call these, return FeedVideo or search results)
-  rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse);
-  rpc GetVideosByHashtag(GetVideosByHashtagRequest) returns (GetVideosByHashtagResponse);
-  rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
-  rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
-  rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
-
-  // BatchGetPlaybackURLs returns playback URLs + caption per video_id for feed enrichment (no client round-trips).
-  rpc BatchGetPlaybackURLs(BatchGetPlaybackURLsRequest) returns (BatchGetPlaybackURLsResponse);
 }
 
 // ============================================================================
@@ -77,20 +64,13 @@ message Video {
   string id = 1;
   string content_id = 20;  // Canonical post/content identity (distinct from media asset ID)
   string user_id = 2;
-  string caption = 3;       // Video description/caption (user-facing text)
   VideoStatus status = 4;
-  VideoVisibility visibility = 5;
   int32 duration_ms = 6;
   
   // URLs (populated after processing)
   string thumbnail_url = 7;
-  reserved 8, 9;
-  reserved "video_url", "qualities";
-  
-  // Metadata
-  Location location = 10;
-  repeated string hashtags = 11;
-  repeated string mentions = 12;
+  reserved 3, 5, 8, 9, 10, 11, 12, 17, 19;
+  reserved "caption", "visibility", "video_url", "qualities", "location", "hashtags", "mentions", "creator", "is_job";
   
   // Sound/Audio
   Sound sound = 13;
@@ -100,14 +80,8 @@ message Video {
   int64 updated_at = 15;
   int64 published_at = 16;
 
-  // Creator info (denormalized for feed)
-  UserSummary creator = 17;
-
   // Flexible metadata (JSON string)
   string metadata_json = 18;
-
-  // Gig job: when true, this video is a job posting (vihi-job-service)
-  bool is_job = 19;
 }
 
 // VideoQuality represents a transcoded video quality option
@@ -150,21 +124,6 @@ message Sound {
   int64 created_at = 10;
 }
 
-// Location for geo-tagged videos
-message Location {
-  double latitude = 1;
-  double longitude = 2;
-  string place_name = 3;
-  string place_id = 4;
-}
-
-// UserSummary for denormalized creator info in feeds
-message UserSummary {
-  string id = 1;
-  string username = 2;
-  string avatar_url = 3;
-}
-
 // ============================================================================
 // Upload Flow - Presigned URL (Primary)
 // ============================================================================
@@ -173,17 +132,9 @@ message InitiateVideoUploadRequest {
   string filename = 1;
   int64 file_size = 2;
   string content_type = 3;        // video/mp4, video/webm, video/quicktime
-  
-  // Optional metadata to set during upload
-  optional string caption = 4;  // Video description/caption
-  optional VideoVisibility visibility = 5;
-  optional Location location = 6;
-  repeated string hashtags = 7;
-  repeated string mentions = 8;
-  optional string sound_id = 9;   // If using an existing sound
-  optional int32 sound_start_ms = 10;
-  optional bool is_job = 11;      // Gig economy job posting (vihi-job-service)
-  optional string job_post_reservation_id = 12;
+  string content_id = 4;
+  optional string sound_id = 5;   // If using an existing sound
+  optional int32 sound_start_ms = 6;
 }
 
 message InitiateVideoUploadResponse {
@@ -240,15 +191,9 @@ message UploadVideoDirectRequest {
   bytes video_data = 1;
   string filename = 2;
   string content_type = 3;
-  
-  // Metadata
-  optional string caption = 4;  // Video description/caption
-  optional VideoVisibility visibility = 5;
-  optional Location location = 6;
-  repeated string hashtags = 7;
-  repeated string mentions = 8;
-  optional string sound_id = 9;
-  optional int32 sound_start_ms = 10;
+  string content_id = 4;
+  optional string sound_id = 5;
+  optional int32 sound_start_ms = 6;
 }
 
 message UploadVideoDirectResponse {
@@ -294,7 +239,7 @@ message UploadThumbnailDirectResponse {
 }
 
 // ============================================================================
-// Video CRUD
+// Media asset retrieval
 // ============================================================================
 
 message GetVideoRequest {
@@ -303,89 +248,6 @@ message GetVideoRequest {
 
 message GetVideoResponse {
   Video video = 1;
-}
-
-message UpdateVideoRequest {
-  string id = 1;
-  optional string caption = 2;  // Video description/caption
-  optional VideoVisibility visibility = 3;
-  optional Location location = 4;
-  repeated string hashtags = 5;
-  repeated string mentions = 6;
-  optional bool is_job = 7;      // Gig economy job posting (vihi-job-service)
-}
-
-message UpdateVideoResponse {
-  Video video = 1;
-}
-
-message DeleteVideoRequest {
-  string id = 1;
-}
-
-message DeleteVideoResponse {
-  bool success = 1;
-}
-
-message GetUserVideosRequest {
-  string user_id = 1;
-  common.v1.PaginationRequest pagination = 2;
-  optional VideoVisibility visibility = 3;  // Filter by visibility (only owner can see private)
-  // When set and equal to user_id, returns all visibilities (owner viewing own profile; processing/draft included).
-  optional string requesting_user_id = 4;
-}
-
-message GetUserVideosResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-message ListVideosRequest {
-  common.v1.PaginationRequest pagination = 1;
-  optional VideoStatus status = 2;
-  optional VideoVisibility visibility = 3;
-}
-
-message ListVideosResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-// ============================================================================
-// Video Discovery
-// ============================================================================
-
-message GetVideosByHashtagRequest {
-  string hashtag = 1;
-  common.v1.PaginationRequest pagination = 2;
-}
-
-message GetVideosByHashtagResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
-  int64 total_videos = 3;
-}
-
-message GetVideosByLocationRequest {
-  double latitude = 1;
-  double longitude = 2;
-  double radius_km = 3;           // Search radius in kilometers
-  common.v1.PaginationRequest pagination = 4;
-}
-
-message GetVideosByLocationResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-message SearchVideosRequest {
-  string query = 1;
-  common.v1.PaginationRequest pagination = 2;
-}
-
-message SearchVideosResponse {
-  repeated Video videos = 1;
-  common.v1.PaginationResponse pagination = 2;
 }
 
 // ============================================================================
@@ -429,23 +291,6 @@ message SearchSoundsResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-// SearchHashtags
-message SearchHashtagsRequest {
-  string query = 1;
-  int32 limit = 2;  // Max number of hashtags to return
-}
-
-message SearchHashtagsResponse {
-  repeated Hashtag hashtags = 1;
-}
-
-// Hashtag message for search results
-message Hashtag {
-  string id = 1;
-  string name = 2;
-  int64 use_count = 3;
-}
-
 // ============================================================================
 // Processing Status
 // ============================================================================
@@ -480,24 +325,6 @@ message GetPlaybackURLsResponse {
   reserved "qualities", "preview_url", "vtt_url";
 }
 
-// Batch playback for feed enrichment (InternalVideoService only)
-message BatchGetPlaybackURLsRequest {
-  repeated string video_ids = 1;  // Max ~100 per request
-}
-
-message VideoPlaybackInfo {
-  string video_id = 1;
-  string hls_url = 2;
-  string thumbnail_url = 3;
-  string caption = 5;             // Video description/caption
-  reserved 4, 6;
-  reserved "vtt_url", "preview_url";
-}
-
-message BatchGetPlaybackURLsResponse {
-  repeated VideoPlaybackInfo entries = 1;  // One per video_id that was resolved; client maps by video_id
-}
-
 // ============================================================================
 // Enums
 // ============================================================================
@@ -510,12 +337,6 @@ enum VideoStatus {
   VIDEO_STATUS_READY = 4;         // Ready for playback
   VIDEO_STATUS_FAILED = 5;        // Processing failed
   VIDEO_STATUS_DELETED = 6;       // Soft deleted
-}
-
-enum VideoVisibility {
-  VIDEO_VISIBILITY_UNSPECIFIED = 0;
-  VIDEO_VISIBILITY_PUBLIC = 1;
-  VIDEO_VISIBILITY_PRIVATE = 2;
 }
 
 enum ProcessingStatus {

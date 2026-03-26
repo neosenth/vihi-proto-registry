@@ -7,13 +7,16 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
 import "common/v1/pagination.proto";
 
 service ContentService {
+  rpc CreateContentDraft(CreateContentDraftRequest) returns (CreateContentDraftResponse);
   rpc GetContent(GetContentRequest) returns (GetContentResponse);
+  rpc UpdateContent(UpdateContentRequest) returns (UpdateContentResponse);
+  rpc PublishContent(PublishContentRequest) returns (PublishContentResponse);
   rpc ListCreatorContent(ListCreatorContentRequest) returns (ListCreatorContentResponse);
   rpc ArchiveContent(ArchiveContentRequest) returns (ArchiveContentResponse);
 }
 
 service InternalContentService {
-  rpc UpsertMediaBackedContent(UpsertMediaBackedContentRequest) returns (UpsertMediaBackedContentResponse);
+  rpc UpsertHeroMedia(UpsertHeroMediaRequest) returns (UpsertHeroMediaResponse);
   rpc AttachJobExtension(AttachJobExtensionRequest) returns (AttachJobExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
   rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
@@ -50,8 +53,7 @@ message HeroMedia {
   string media_asset_id = 1;
   string hls_url = 2;
   string thumbnail_url = 3;
-  string caption = 4;
-  string processing_status = 5;
+  string processing_status = 4;
 }
 
 message ContentLocation {
@@ -90,8 +92,23 @@ message Content {
   int64 updated_at = 9;
   int64 archived_at = 10;
   int64 tombstoned_at = 11;
-  repeated string hashtags = 12;
-  ContentLocation location = 13;
+  string caption = 12;
+  repeated string hashtags = 13;
+  ContentLocation location = 14;
+  repeated string mentions = 15;
+}
+
+message CreateContentDraftRequest {
+  ContentType content_type = 1;
+  ContentVisibility visibility = 2;
+  string caption = 3;
+  repeated string hashtags = 4;
+  repeated string mentions = 5;
+  ContentLocation location = 6;
+}
+
+message CreateContentDraftResponse {
+  Content content = 1;
 }
 
 message GetContentRequest {
@@ -99,6 +116,28 @@ message GetContentRequest {
 }
 
 message GetContentResponse {
+  Content content = 1;
+}
+
+message UpdateContentRequest {
+  string content_id = 1;
+  optional ContentVisibility visibility = 2;
+  optional string caption = 3;
+  repeated string hashtags = 4;
+  repeated string mentions = 5;
+  ContentLocation location = 6;
+  bool clear_location = 7;
+}
+
+message UpdateContentResponse {
+  Content content = 1;
+}
+
+message PublishContentRequest {
+  string content_id = 1;
+}
+
+message PublishContentResponse {
   Content content = 1;
 }
 
@@ -123,18 +162,13 @@ message ArchiveContentResponse {
   Content content = 1;
 }
 
-message UpsertMediaBackedContentRequest {
+message UpsertHeroMediaRequest {
   string content_id = 1;
   string creator_id = 2;
-  ContentType content_type = 3;
-  ContentState state = 4;
-  ContentVisibility visibility = 5;
-  HeroMedia hero_media = 6;
-  repeated string hashtags = 7;
-  ContentLocation location = 8;
+  HeroMedia hero_media = 3;
 }
 
-message UpsertMediaBackedContentResponse {
+message UpsertHeroMediaResponse {
   Content content = 1;
 }
 
