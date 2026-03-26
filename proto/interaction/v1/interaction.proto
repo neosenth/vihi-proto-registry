@@ -116,18 +116,30 @@ enum VideoEventType {
   VIDEO_EVENT_TYPE_LOOP = 17;          // Video looped automatically
 }
 
-// ReportReason represents reasons for reporting content
-enum ReportReason {
-  REPORT_REASON_UNSPECIFIED = 0;
-  REPORT_REASON_SPAM = 1;
-  REPORT_REASON_HARASSMENT = 2;
-  REPORT_REASON_HATE_SPEECH = 3;
-  REPORT_REASON_VIOLENCE = 4;
-  REPORT_REASON_NUDITY = 5;
-  REPORT_REASON_MISINFORMATION = 6;
-  REPORT_REASON_COPYRIGHT = 7;
-  REPORT_REASON_SELF_HARM = 8;
-  REPORT_REASON_OTHER = 9;
+// UserReportReason represents reasons for reporting a user profile.
+enum UserReportReason {
+  USER_REPORT_REASON_UNSPECIFIED = 0;
+  USER_REPORT_REASON_FAKE = 1;
+  USER_REPORT_REASON_SCAM = 2;
+  USER_REPORT_REASON_MISLEADING = 3;
+  USER_REPORT_REASON_HARASSMENT = 4;
+  USER_REPORT_REASON_SPAM = 5;
+  USER_REPORT_REASON_ILLEGAL = 6;
+  USER_REPORT_REASON_SUSPICIOUS = 7;
+  USER_REPORT_REASON_OTHER = 8;
+}
+
+// ContentReportReason represents reasons for reporting videos and comments.
+enum ContentReportReason {
+  CONTENT_REPORT_REASON_UNSPECIFIED = 0;
+  CONTENT_REPORT_REASON_FAKE_OR_MISLEADING = 1;
+  CONTENT_REPORT_REASON_SCAM_OR_FRAUD_ATTEMPT = 2;
+  CONTENT_REPORT_REASON_INAPPROPRIATE_OR_OFFENSIVE_CONTENT = 3;
+  CONTENT_REPORT_REASON_DANGEROUS_OR_ILLEGAL_ACTIVITY = 4;
+  CONTENT_REPORT_REASON_HARASSMENT_OR_ABUSIVE_LANGUAGE = 5;
+  CONTENT_REPORT_REASON_NUDITY_OR_SEXUAL_ACTIVITY = 6;
+  CONTENT_REPORT_REASON_PRIVACY_VIOLATION = 7;
+  CONTENT_REPORT_REASON_OTHER = 8;
 }
 
 // SharePlatform represents where content was shared
@@ -369,7 +381,7 @@ message BookmarkedVideo {
 
 message ReportVideoRequest {
   string video_id = 1;
-  ReportReason reason = 2;
+  ContentReportReason reason = 2;
   string details = 3;  // Additional context from user
 }
 
@@ -380,7 +392,7 @@ message ReportVideoResponse {
 
 message ReportCommentRequest {
   string comment_id = 1;
-  ReportReason reason = 2;
+  ContentReportReason reason = 2;
   string details = 3;
 }
 
@@ -391,7 +403,7 @@ message ReportCommentResponse {
 
 message ReportUserRequest {
   string user_id = 1;
-  ReportReason reason = 2;
+  UserReportReason reason = 2;
   string details = 3;
 }
 
@@ -574,4 +586,3 @@ message UserSummary {
   string avatar_url = 4;
   bool is_verified = 5;
 }
-
