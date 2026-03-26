@@ -1,0 +1,8 @@
+**
+!.dockerignore
+!Dockerfile.tools
+!go.mod
+!package-lock.json
+!package.json
+!scripts/
+!scripts/setup-plugins.sh

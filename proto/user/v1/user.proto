@@ -105,6 +105,11 @@ service UserService {
   rpc InitiateAvatarUpload(InitiateAvatarUploadRequest) returns (InitiateAvatarUploadResponse);
 
   rpc ConfirmAvatarUpload(ConfirmAvatarUploadRequest) returns (ConfirmAvatarUploadResponse);
+
+  // Support tickets
+  rpc InitiateSupportAttachmentUpload(InitiateSupportAttachmentUploadRequest) returns (InitiateSupportAttachmentUploadResponse);
+  rpc ConfirmSupportAttachmentUpload(ConfirmSupportAttachmentUploadRequest) returns (ConfirmSupportAttachmentUploadResponse);
+  rpc CreateSupportTicket(CreateSupportTicketRequest) returns (CreateSupportTicketResponse);
 }
 
 // PresenceService owns global app activity status ("online anywhere in app").
@@ -941,6 +946,53 @@ message ConfirmAvatarUploadResponse {
   string avatar_url = 2;    // The new avatar URL
 }
 
+message SupportAttachment {
+  string media_url = 1;
+  SupportAttachmentKind media_kind = 2;
+  string content_type = 3;
+  string filename = 4;
+  int64 file_size = 5;
+}
+
+message InitiateSupportAttachmentUploadRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3;
+  SupportAttachmentKind media_kind = 4;
+}
+
+message InitiateSupportAttachmentUploadResponse {
+  string upload_id = 1;
+  string upload_url = 2;
+  map<string, string> headers = 3;
+  int64 expires_at = 4;
+}
+
+message ConfirmSupportAttachmentUploadRequest {
+  string upload_id = 1;
+  string etag = 2;
+}
+
+message ConfirmSupportAttachmentUploadResponse {
+  SupportAttachment attachment = 1;
+}
+
+message CreateSupportTicketRequest {
+  string title = 1;
+  string description = 2;
+  repeated SupportAttachment attachments = 3;
+  string app_version = 4;
+  string platform = 5;
+  string locale = 6;
+  string entry_point = 7;
+}
+
+message CreateSupportTicketResponse {
+  string ticket_id = 1;
+  bool success = 2;
+  int64 created_at = 3;
+}
+
 // Enums
 enum AuthProvider {
   AUTH_PROVIDER_UNSPECIFIED = 0;
@@ -961,4 +1013,10 @@ enum OTPChannel {
   OTP_CHANNEL_UNSPECIFIED = 0;
   OTP_CHANNEL_EMAIL = 1;
   OTP_CHANNEL_SMS = 2;
+}
+
+enum SupportAttachmentKind {
+  SUPPORT_ATTACHMENT_KIND_UNSPECIFIED = 0;
+  SUPPORT_ATTACHMENT_KIND_IMAGE = 1;
+  SUPPORT_ATTACHMENT_KIND_VIDEO = 2;
 }

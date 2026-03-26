@@ -1,0 +1,44 @@
+FROM golang:1.25.1-bookworm
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    HOME=/opt/vihi-home \
+    PIP_BREAK_SYSTEM_PACKAGES=1 \
+    PUB_CACHE=/opt/vihi-home/.pub-cache \
+    PYTHONUSERBASE=/opt/vihi-home/.local \
+    PATH=/opt/vihi-tools/node_modules/.bin:/opt/vihi-home/.pub-cache/bin:/opt/vihi-home/.local/bin:/usr/local/bin:${PATH}
+
+WORKDIR /opt/vihi-tools
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        gnupg \
+        python3 \
+        python3-pip \
+        unzip \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
+        | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" \
+        > /etc/apt/sources.list.d/nodesource.list \
+    && curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub \
+        | gpg --dearmor -o /etc/apt/keyrings/dart.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/dart.gpg] https://storage.googleapis.com/download.dartlang.org/linux/debian stable main" \
+        > /etc/apt/sources.list.d/dart_stable.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends dart nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/setup-plugins.sh ./scripts/setup-plugins.sh
+COPY package.json package-lock.json go.mod ./
+
+RUN chmod +x scripts/setup-plugins.sh \
+    && mkdir -p "${HOME}" "${PUB_CACHE}" "${PYTHONUSERBASE}" \
+    && chmod -R 0777 "${HOME}" \
+    && GOBIN=/usr/local/bin bash scripts/setup-plugins.sh \
+    && chmod -R a+rX /opt/vihi-tools /usr/local/bin \
+    && chmod -R a+rwx "${HOME}"

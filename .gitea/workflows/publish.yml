@@ -1,5 +1,12 @@
 name: Publish SDKs
 
+env:
+  DOCKER_REGISTRY: docker.io
+  TOOLS_IMAGE: neosenth/vihi-proto-registry-tools
+  BUILDX_CACHE_DIR: /cache/buildx/vihi-proto-registry-tools
+  BUILDX_CACHE_LOCK: /cache/buildx/vihi-proto-registry-tools.lock
+  BUILDX_CACHE_LOCK_TIMEOUT: "180"
+
 on:
   push:
     tags:
@@ -15,51 +22,131 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Compute tooling image inputs
+        id: tools-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps_hash="$(sha256sum Dockerfile.tools scripts/setup-plugins.sh package.json package-lock.json go.mod | sha256sum | cut -d' ' -f1)"
+          echo "deps_hash=${deps_hash}" >> "$GITHUB_OUTPUT"
+          echo "image_ref=${TOOLS_IMAGE}:deps-${deps_hash}" >> "$GITHUB_OUTPUT"
+          echo "latest_ref=${TOOLS_IMAGE}:deps-latest" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.DOCKER_REGISTRY }}
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Check tooling image
+        id: inspect-tools-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "${{ steps.tools-image.outputs.image_ref }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Found cached tooling image ${{ steps.tools-image.outputs.image_ref }}"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Tooling image ${{ steps.tools-image.outputs.image_ref }} not found; it will be built."
+          fi
+
+      - name: Configure buildx local cache
+        if: steps.inspect-tools-image.outputs.exists != 'true'
+        id: buildx-cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="${GITHUB_RUN_ID:-$(date +%s)}"
+          run_attempt="${GITHUB_RUN_ATTEMPT:-1}"
+          cache_new_dir="${BUILDX_CACHE_DIR}-new-${run_id}-${run_attempt}"
+          mkdir -p /cache/buildx "${BUILDX_CACHE_DIR}" "${cache_new_dir}"
+          echo "cache_new_dir=${cache_new_dir}" >> "$GITHUB_OUTPUT"
+          echo "cache_to=type=local,dest=${cache_new_dir},mode=max" >> "$GITHUB_OUTPUT"
+
+          if [ -f "${BUILDX_CACHE_DIR}/index.json" ]; then
+            echo "cache_from=type=local,src=${BUILDX_CACHE_DIR}" >> "$GITHUB_OUTPUT"
+            echo "Using existing local buildx cache."
+          else
+            echo "cache_from=" >> "$GITHUB_OUTPUT"
+            echo "No existing local buildx cache index found; skipping cache import for this run."
+          fi
+
+      - name: Build and push tooling image
+        if: steps.inspect-tools-image.outputs.exists != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.tools
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ steps.tools-image.outputs.image_ref }}
+            ${{ steps.tools-image.outputs.latest_ref }}
+          cache-from: ${{ steps.buildx-cache.outputs.cache_from }}
+          cache-to: ${{ steps.buildx-cache.outputs.cache_to }}
+
+      - name: Rotate build cache
+        if: steps.inspect-tools-image.outputs.exists != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache_new_dir="${{ steps.buildx-cache.outputs.cache_new_dir }}"
+          exec 9>"${BUILDX_CACHE_LOCK}"
+          if flock -w "${BUILDX_CACHE_LOCK_TIMEOUT}" 9; then
+            if [ -f "${cache_new_dir}/index.json" ]; then
+              rm -rf "${BUILDX_CACHE_DIR}"
+              mv "${cache_new_dir}" "${BUILDX_CACHE_DIR}"
+              echo "Rotated local buildx cache."
+            else
+              echo "No valid exported cache found at ${cache_new_dir}/index.json; keeping previous cache."
+              rm -rf "${cache_new_dir}"
+            fi
+          else
+            echo "Timed out acquiring cache lock after ${BUILDX_CACHE_LOCK_TIMEOUT}s; skipping rotate."
+            rm -rf "${cache_new_dir}" || true
+          fi
+
+      - name: Pull tooling image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "${{ steps.tools-image.outputs.image_ref }}"
+
+      - name: Generate SDKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/opt/vihi-home \
+            -e PYTHONUSERBASE=/opt/vihi-home/.local \
+            -e PUB_CACHE=/opt/vihi-home/.pub-cache \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            "${{ steps.tools-image.outputs.image_ref }}" \
+            bash -c '
+              set -euo pipefail
+              command -v buf
+              command -v protoc
+              command -v protoc-gen-go
+              command -v protoc-gen-connect-go
+              command -v protoc-gen-dart
+              command -v protoc-gen-connect-dart
+              command -v protoc-gen-connect-python
+              command -v protoc-gen-es
+              command -v protoc-gen-connect-es
+              make generate
+            '
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.25.1'
-
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install & Setup Tools
-        run: |
-          make setup
-          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
-          echo "$HOME/.pub-cache/bin" >> $GITHUB_PATH
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-          echo "$(pwd)/node_modules/.bin" >> $GITHUB_PATH
-
-      - name: Validate toolchain
-        run: |
-          set -euo pipefail
-          export PATH="$(pwd)/node_modules/.bin:$(go env GOPATH)/bin:$HOME/.pub-cache/bin:$HOME/.local/bin:$PATH"
-          command -v buf
-          command -v protoc
-          command -v protoc-gen-go
-          command -v protoc-gen-connect-go
-          command -v protoc-gen-dart
-          command -v protoc-gen-connect-dart
-          command -v protoc-gen-connect-python
-          command -v protoc-gen-es
-          command -v protoc-gen-connect-es
-
-      - name: Generate SDKs
-        run: |
-          make generate
 
       - name: Publish Go SDK
         run: |
@@ -67,26 +154,26 @@ jobs:
           git config --global user.email "bot@neosenth.com"
           git config --global url."https://${{ secrets.REPO_PAT }}@git.xsenth.com/".insteadOf "https://git.xsenth.com/"
           export GOPRIVATE="git.xsenth.com/*"
-          
+
           git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-go.git /tmp/vihi-gen-go
-          
+
           # Sync files
           rm -rf /tmp/vihi-gen-go/*
           cp -r gen/go/* /tmp/vihi-gen-go/
-          
+
           cd /tmp/vihi-gen-go
           if [ ! -f go.mod ]; then
             go mod init git.xsenth.com/neosenth/vihi-gen-go
           fi
           go mod tidy
-          
+
           # 1. Handle Commits
           git add .
           if ! git diff-index --quiet HEAD --; then
             git commit -m "chore: sync with registry @ ${{ github.sha }}"
             git push origin main
           fi
-          
+
           # 2. Handle Tagging (Always tag on release, even if code is same)
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
@@ -99,14 +186,14 @@ jobs:
         run: |
           git config --global user.name "VIHI Bot"
           git config --global user.email "bot@neosenth.com"
-          
+
           git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-dart.git /tmp/vihi-gen-dart
-          
+
           # Sync files
           rm -rf /tmp/vihi-gen-dart/*
           mkdir -p /tmp/vihi-gen-dart/lib
           cp -r gen/dart/* /tmp/vihi-gen-dart/lib/
-          
+
           cd /tmp/vihi-gen-dart
           # Always regenerate pubspec.yaml to ensure correct dependencies
           # Using ConnectRPC with protobuf 3.x compatible code
@@ -120,10 +207,10 @@ jobs:
             protobuf: ^3.1.0
             connectrpc: ^1.0.0
           PUBSPEC
-          
+
           # Fix indentation (remove leading spaces from heredoc)
           sed -i 's/^          //' pubspec.yaml
-          
+
           # 1. Handle Commits & Version Update
           VERSION_UPDATED=false
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
@@ -133,13 +220,13 @@ jobs:
             git add pubspec.yaml
             VERSION_UPDATED=true
           fi
-          
+
           git add .
           if ! git diff-index --quiet HEAD -- || [ "$VERSION_UPDATED" = true ]; then
             git commit -m "chore: sync with registry @ ${{ github.sha }}"
             git push origin main
           fi
-          
+
           # 2. Handle Tagging
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
@@ -152,13 +239,13 @@ jobs:
         run: |
           git config --global user.name "VIHI Bot"
           git config --global user.email "bot@neosenth.com"
-          
+
           git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-python.git /tmp/vihi-gen-python
-          
+
           # Sync files
           rm -rf /tmp/vihi-gen-python/*
           cp -r gen/python/* /tmp/vihi-gen-python/
-          
+
           cd /tmp/vihi-gen-python
           # Ensure all directories are valid Python packages
           find . -type d -not -path '*/.*' -exec touch {}/__init__.py \;
@@ -183,7 +270,7 @@ jobs:
           packages = [
           __PACKAGES__
           ]
-          
+
           [tool.poetry.dependencies]
           python = "^3.8"
           protobuf = "^5.26.0"
@@ -198,10 +285,10 @@ jobs:
           sed -i "/__PACKAGES__/r packages.tmp" pyproject.toml
           sed -i "/__PACKAGES__/d" pyproject.toml
           rm packages.tmp
-          
+
           # Fix indentation (remove leading spaces from heredoc)
           sed -i 's/^          //' pyproject.toml
-          
+
           # 1. Handle Commits & Version Update
           VERSION_UPDATED=false
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
@@ -211,13 +298,13 @@ jobs:
             git add pyproject.toml
             VERSION_UPDATED=true
           fi
-          
+
           git add .
           if ! git diff-index --quiet HEAD -- || [ "$VERSION_UPDATED" = true ]; then
             git commit -m "chore: sync with registry @ ${{ github.sha }}"
             git push origin main
           fi
-          
+
           # 2. Handle Tagging
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
@@ -226,17 +313,22 @@ jobs:
             git push -f origin $TAG_NAME
           fi
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Publish TypeScript SDK
         run: |
           git config --global user.name "VIHI Bot"
           git config --global user.email "bot@neosenth.com"
-          
+
           git clone https://${{ secrets.REPO_PAT }}@git.xsenth.com/neosenth/vihi-gen-ts.git /tmp/vihi-gen-ts
-          
+
           # Sync files (same pattern as Go SDK; * does not match .git)
           rm -rf /tmp/vihi-gen-ts/*
           cp -r gen/ts/* /tmp/vihi-gen-ts/
-          
+
           cd /tmp/vihi-gen-ts
           VERSION="0.0.1"
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
@@ -258,15 +350,15 @@ jobs:
           PKG
           sed -i "s/\"version\": \"0.0.1\"/\"version\": \"$VERSION\"/" package.json
           sed -i 's/^          //' package.json
-          
+
           npm install
-          
+
           git add .
           if ! git diff-index --quiet HEAD --; then
             git commit -m "chore: sync with registry @ ${{ github.sha }}"
             git push origin main
           fi
-          
+
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG_NAME=${{ github.ref_name }}
             echo "Pushing tag $TAG_NAME to TypeScript SDK..."
