@@ -320,6 +320,7 @@ message UpsertSmartCardRequest {
   int64 smart_version = 5;
   job.v1.WorkflowCard smart_card = 6;
   optional string visible_to_user_id = 7;
+  string event_id = 8;
 }
 
 message UpsertSmartCardResponse {
