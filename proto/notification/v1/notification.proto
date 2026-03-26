@@ -159,6 +159,10 @@ message NotificationPreferences {
   string quiet_hours_start = 9;
   string quiet_hours_end = 10;
   string locale = 11;
+  bool pause_all = 12;
+  bool new_job_postings = 13;
+  bool bid_status_updates = 14;
+  bool newsletter = 15;
 }
 
 message GetPreferencesRequest {}
