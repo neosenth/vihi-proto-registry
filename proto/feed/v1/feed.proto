@@ -6,7 +6,7 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
 
 import "common/v1/pagination.proto";
 
-// FeedService provides personalized video feeds with location-aware recommendations
+// FeedService provides personalized content feeds with location-aware recommendations.
 service FeedService {
   // ==================== MAIN FEEDS ====================
   // Get personalized For You Page feed
@@ -38,7 +38,7 @@ service FeedService {
   rpc GetVideosByLocation(GetVideosByLocationRequest) returns (GetVideosByLocationResponse);
   rpc SearchVideos(SearchVideosRequest) returns (SearchVideosResponse);
   rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
-  // Get one canonical feed video by video_id (auth-aware enrichment).
+  // Get one canonical feed item by content_id (auth-aware enrichment).
   rpc GetFeedVideo(GetFeedVideoRequest) returns (GetFeedVideoResponse);
 
   // ==================== USER PREFERENCES ====================
@@ -70,11 +70,11 @@ service InternalFeedService {
   rpc GetFeedStats(GetFeedStatsRequest) returns (GetFeedStatsResponse);
 
   // ==================== SHARE PREVIEW ====================
-  // GetSharePreview returns aggregated share-preview data for a video (for share-link-service web preview).
+  // GetSharePreview returns aggregated share-preview data for a content item (for share-link-service web preview).
   // Uses BatchGetPlaybackURLs + video_scores + user service; no auth.
   rpc GetSharePreview(GetSharePreviewRequest) returns (GetSharePreviewResponse);
-  // Get one canonical feed video by video_id for internal consumers.
-  rpc GetFeedVideoByVideoId(GetFeedVideoByVideoIdRequest) returns (GetFeedVideoByVideoIdResponse);
+  // Get one canonical feed item by content_id for internal consumers.
+  rpc GetFeedVideoByContentId(GetFeedVideoByContentIdRequest) returns (GetFeedVideoByContentIdResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -90,11 +90,11 @@ message Location {
   string country_code = 7;   // ISO 3166-1 alpha-2
 }
 
-// Video item in feed. When enriched by feed service: creator and playback fields (hls_url, etc.)
+// Content item in feed. When enriched by feed service: creator and playback fields (hls_url, etc.)
 // are set so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
 message FeedVideo {
   // Identity
-  string video_id = 1;
+  string video_id = 1;   // Hero media asset ID used for playback.
   string creator_id = 2;
 
   // Enriched: creator display (feed service calls user batch).
@@ -139,7 +139,7 @@ message FeedVideo {
   optional string visibility = 25;
   optional string video_status = 26;
 
-  // Job video (enriched via InternalJobService.BatchGetJobsByVideoIds)
+  // Job content (enriched via InternalJobService.BatchGetJobsByContentIds)
   optional bool is_job = 27;
   optional JobSummary job = 28;
   string content_id = 29;
@@ -422,8 +422,7 @@ message SearchHashtagsResponse {
 }
 
 message GetFeedVideoRequest {
-  string video_id = 1;
-  string content_id = 2;
+  string content_id = 1;
 }
 
 message GetFeedVideoResponse {
@@ -484,7 +483,7 @@ message GetContentPreferencesResponse {
 // ==================== FEED CONTROLS ====================
 
 message MarkVideoSeenRequest {
-  string video_id = 1;
+  string content_id = 1;
   int32 watch_time_ms = 2;     // How long user watched
   float watch_percentage = 3;  // 0.0 - 1.0
 }
@@ -498,7 +497,7 @@ message BatchMarkVideosSeenRequest {
 }
 
 message SeenVideo {
-  string video_id = 1;
+  string content_id = 1;
   int32 watch_time_ms = 2;
   float watch_percentage = 3;
 }
@@ -508,7 +507,7 @@ message BatchMarkVideosSeenResponse {
 }
 
 message HideVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
   string reason = 2;           // Optional reason
 }
 
@@ -518,7 +517,7 @@ message HideVideoResponse {
 
 message NotInterestedRequest {
   ContentType content_type = 1;
-  string content_id = 2;       // video_id, creator_id, hashtag, sound_id
+  string content_id = 2;       // content_id, creator_id, hashtag, sound_id
   string reason = 3;           // Optional feedback
 }
 
@@ -553,7 +552,7 @@ message GetFeedStatsResponse {
 // ==================== SHARE PREVIEW ====================
 
 message GetSharePreviewRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message GetSharePreviewResponse {
@@ -569,11 +568,11 @@ message GetSharePreviewResponse {
   optional JobSummary job = 10;
 }
 
-message GetFeedVideoByVideoIdRequest {
-  string video_id = 1;
+message GetFeedVideoByContentIdRequest {
+  string content_id = 1;
   optional string requesting_user_id = 2;
 }
 
-message GetFeedVideoByVideoIdResponse {
+message GetFeedVideoByContentIdResponse {
   FeedVideo video = 1;
 }

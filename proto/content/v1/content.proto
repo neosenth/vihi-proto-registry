@@ -16,6 +16,7 @@ service InternalContentService {
   rpc UpsertMediaBackedContent(UpsertMediaBackedContentRequest) returns (UpsertMediaBackedContentResponse);
   rpc AttachJobExtension(AttachJobExtensionRequest) returns (AttachJobExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
+  rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
 }
 
@@ -129,6 +130,14 @@ message BatchGetContentsByIdsRequest {
 }
 
 message BatchGetContentsByIdsResponse {
+  repeated Content items = 1;
+}
+
+message BatchGetContentsByHeroMediaAssetIdsRequest {
+  repeated string media_asset_ids = 1;
+}
+
+message BatchGetContentsByHeroMediaAssetIdsResponse {
   repeated Content items = 1;
 }
 

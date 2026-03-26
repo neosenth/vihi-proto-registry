@@ -161,7 +161,7 @@ enum SharePlatform {
 // ==================== LIKE MESSAGES ====================
 
 message LikeVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message LikeVideoResponse {
@@ -170,7 +170,7 @@ message LikeVideoResponse {
 }
 
 message UnlikeVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message UnlikeVideoResponse {
@@ -179,7 +179,7 @@ message UnlikeVideoResponse {
 }
 
 message IsVideoLikedRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message IsVideoLikedResponse {
@@ -187,7 +187,7 @@ message IsVideoLikedResponse {
 }
 
 message GetVideoLikesRequest {
-  string video_id = 1;
+  string content_id = 1;
   common.v1.PaginationRequest pagination = 2;
 }
 
@@ -208,7 +208,7 @@ message GetUserLikesResponse {
 }
 
 message LikedVideo {
-  string video_id = 1;
+  string content_id = 1;
   int64 liked_at = 2;  // Unix timestamp
 }
 
@@ -216,7 +216,7 @@ message LikedVideo {
 
 message Comment {
   string id = 1;
-  string video_id = 2;
+  string content_id = 2;
   string user_id = 3;
   UserSummary user = 4;
   string content = 5;
@@ -232,7 +232,7 @@ message Comment {
 }
 
 message CreateCommentRequest {
-  string video_id = 1;
+  string content_id = 1;
   string content = 2;
   string parent_id = 3;  // Optional - for replies
 }
@@ -261,7 +261,7 @@ message DeleteCommentResponse {
 }
 
 message GetVideoCommentsRequest {
-  string video_id = 1;
+  string content_id = 1;
   string sort_by = 2;  // "newest", "oldest", "popular" (default: "popular")
   common.v1.PaginationRequest pagination = 3;
 }
@@ -305,7 +305,7 @@ message UnlikeCommentResponse {
 // ==================== SHARE MESSAGES ====================
 
 message ShareVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
   SharePlatform platform = 2;
   string recipient_user_id = 3;  // For internal shares (DMs)
 }
@@ -317,7 +317,7 @@ message ShareVideoResponse {
 }
 
 message GetVideoSharesRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message GetVideoSharesResponse {
@@ -328,7 +328,7 @@ message GetVideoSharesResponse {
 // ==================== BOOKMARK MESSAGES ====================
 
 message BookmarkVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
   string collection_id = 2;  // Optional - for organizing into collections
 }
 
@@ -338,7 +338,7 @@ message BookmarkVideoResponse {
 }
 
 message RemoveBookmarkRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message RemoveBookmarkResponse {
@@ -347,7 +347,7 @@ message RemoveBookmarkResponse {
 }
 
 message IsVideoBookmarkedRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message IsVideoBookmarkedResponse {
@@ -372,7 +372,7 @@ message GetUserBookmarksResponse {
 }
 
 message BookmarkedVideo {
-  string video_id = 1;
+  string content_id = 1;
   string collection_id = 2;
   int64 bookmarked_at = 3;
 }
@@ -380,7 +380,7 @@ message BookmarkedVideo {
 // ==================== REPORT MESSAGES ====================
 
 message ReportVideoRequest {
-  string video_id = 1;
+  string content_id = 1;
   ContentReportReason reason = 2;
   string details = 3;  // Additional context from user
 }
@@ -415,10 +415,10 @@ message ReportUserResponse {
 // ==================== VIEW TRACKING MESSAGES ====================
 
 message TrackVideoViewRequest {
-  string video_id = 1;
+  string content_id = 1;
   string session_id = 2;      // Client-generated session ID
   string source = 3;          // "fyp", "following", "profile", "search", "hashtag", "sound"
-  string referrer_video_id = 4;  // Previous video in feed (for sequence analysis)
+  string referrer_content_id = 4;  // Previous video in feed (for sequence analysis)
 }
 
 message TrackVideoViewResponse {
@@ -466,7 +466,7 @@ message CompleteViewSessionResponse {
 // ==================== BEHAVIORAL EVENT MESSAGES ====================
 
 message VideoEvent {
-  string video_id = 1;
+  string content_id = 1;
   VideoEventType event_type = 2;
   int64 timestamp = 3;            // Client timestamp (Unix ms)
   int32 video_position_ms = 4;    // Position in video when event occurred
@@ -495,7 +495,7 @@ message BatchTrackEventsResponse {
 // ==================== ANALYTICS MESSAGES ====================
 
 message GetVideoInteractionStateRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message GetVideoInteractionStateResponse {
@@ -512,7 +512,7 @@ message GetVideoInteractionStateResponse {
 }
 
 message BatchGetVideoInteractionStatesRequest {
-  repeated string video_ids = 1;
+  repeated string content_ids = 1;
 }
 
 message BatchGetVideoInteractionStatesResponse {
@@ -527,7 +527,7 @@ message VideoInteractionState {
 }
 
 message GetVideoEngagementStatsRequest {
-  string video_id = 1;
+  string content_id = 1;
 }
 
 message GetVideoEngagementStatsResponse {
