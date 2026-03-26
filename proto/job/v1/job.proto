@@ -65,8 +65,6 @@ service JobService {
 
 // InternalJobService is for service-to-service calls (no user auth)
 service InternalJobService {
-  rpc GetJobByVideoId(GetJobByVideoIdRequest) returns (GetJobByVideoIdResponse);
-  rpc BatchGetJobsByVideoIds(BatchGetJobsByVideoIdsRequest) returns (BatchGetJobsByVideoIdsResponse);
   rpc GetJobByContentId(GetJobByContentIdRequest) returns (GetJobByContentIdResponse);
   rpc BatchGetJobsByContentIds(BatchGetJobsByContentIdsRequest) returns (BatchGetJobsByContentIdsResponse);
   // Batch bid-state lookup for a bidder across multiple jobs (service-to-service).
@@ -76,7 +74,7 @@ service InternalJobService {
   rpc ListMyPostedJobs(ListMyPostedJobsInternalRequest) returns (ListMyPostedJobsResponse);
   // For feed-service GetJobDoneFeed. Accepts user_id in request.
   rpc ListMyOrders(ListMyOrdersInternalRequest) returns (ListMyOrdersResponse);
-  // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> video_id).
+  // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> content_id).
   rpc BatchGetJobsByJobIds(BatchGetJobsByJobIdsRequest) returns (BatchGetJobsByJobIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
 }
@@ -199,7 +197,6 @@ message UserSummary {
 
 message Job {
   string id = 1;
-  string video_id = 2;
   string poster_id = 3;
 
   string title = 4;
@@ -318,7 +315,7 @@ message ChatJobRibbonItem {
   string truncated_description = 5;
   string status_label = 6;  // "Job Hiring Pending" | "Job start pending" | "Job in progress" | "Job Completed"
   string media_url = 7;
-  string video_id = 19;  // Job video ID for thumbnail and playback (opens shared video feed)
+  string content_id = 19;  // Canonical content ID for the originating job post
   bool is_urgent = 8;
   string location_name = 9;
   int64 scheduled_time = 10;
@@ -358,7 +355,7 @@ message WorkflowCard {
   int64 price = 14;
   string currency = 15;
   string media_url = 16;
-  string video_id = 17;
+  string content_id = 17;
   bool requires_attention = 18;
   repeated WorkflowAction actions = 19;
   int64 updated_at = 20;
@@ -378,7 +375,7 @@ message WorkflowRibbonItem {
   string truncated_description = 10;
   string state_label = 11;
   string media_url = 12;
-  string video_id = 13;
+  string content_id = 13;
   bool is_urgent = 14;
   string location_name = 15;
   int64 scheduled_time = 16;
@@ -923,22 +920,6 @@ message GetNearbyJobsResponse {
 }
 
 // --- Internal ---
-
-message GetJobByVideoIdRequest {
-  string video_id = 1;
-}
-
-message GetJobByVideoIdResponse {
-  Job job = 1;
-}
-
-message BatchGetJobsByVideoIdsRequest {
-  repeated string video_ids = 1;
-}
-
-message BatchGetJobsByVideoIdsResponse {
-  map<string, Job> jobs = 1;
-}
 
 message GetJobByContentIdRequest {
   string content_id = 1;

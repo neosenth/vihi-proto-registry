@@ -18,7 +18,7 @@ service ChatService {
   // Messages
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
-  rpc ListConversationSharedVideos(ListConversationSharedVideosRequest) returns (ListConversationSharedVideosResponse);
+  rpc ListConversationSharedContents(ListConversationSharedContentsRequest) returns (ListConversationSharedContentsResponse);
   rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
   
   // Read receipts
@@ -49,7 +49,7 @@ enum MessageType {
   MESSAGE_TYPE_TEXT = 1;
   MESSAGE_TYPE_IMAGE = 2;
   MESSAGE_TYPE_VIDEO = 3;
-  MESSAGE_TYPE_VIDEO_SHARE = 4;  // Share video from feed
+  MESSAGE_TYPE_CONTENT_SHARE = 4;  // Share a feed content item
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
   MESSAGE_TYPE_SMART = 7;        // Job smart message (job card, hire confirmation, etc.)
@@ -225,8 +225,8 @@ message Message {
   // Document data
   DocumentData document = 11;
   
-  // Video share
-  string video_share_id = 12;  // Reference to video in vihi-video-service
+  // Shared feed content
+  string content_share_id = 12;  // Canonical shared content_id
   
   // Reply
   string reply_to_id = 13;
@@ -277,8 +277,8 @@ message SendMessageRequest {
   // Document
   DocumentData document = 8;
   
-  // Video share
-  string video_share_id = 9;
+  // Shared feed content
+  string content_share_id = 9;
   
   // Reply
   string reply_to_id = 10;
@@ -323,20 +323,20 @@ message GetMessagesResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-message SharedVideoItem {
-  string video_id = 1;
+message SharedContentItem {
+  string content_id = 1;
   string shared_by_user_id = 2;
   int64 shared_at = 3;
 }
 
-message ListConversationSharedVideosRequest {
+message ListConversationSharedContentsRequest {
   string conversation_id = 1;
   common.v1.PaginationRequest pagination = 2;
-  string pivot_video_id = 3;  // Optional: prioritize this video at top of first page.
+  string pivot_content_id = 3;  // Optional: prioritize this content at top of first page.
 }
 
-message ListConversationSharedVideosResponse {
-  repeated SharedVideoItem items = 1;
+message ListConversationSharedContentsResponse {
+  repeated SharedContentItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
