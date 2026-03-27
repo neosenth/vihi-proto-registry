@@ -93,6 +93,9 @@ message Location {
 // Content item in feed. When enriched by feed service: creator and playback fields (hls_url, etc.)
 // are set so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
 message FeedItem {
+  reserved 27;
+  reserved "is_job";
+
   // Identity
   string hero_media_asset_id = 1;   // Hero media asset ID used for playback.
   string creator_id = 2;
@@ -555,6 +558,9 @@ message GetSharePreviewRequest {
 }
 
 message GetSharePreviewResponse {
+  reserved 9;
+  reserved "is_job";
+
   string thumbnail_url = 1;
   string caption = 2;
   string creator_name = 3;
