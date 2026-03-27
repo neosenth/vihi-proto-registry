@@ -140,7 +140,6 @@ message FeedItem {
   optional string hero_media_status = 26;
 
   // Job content (enriched via InternalJobService.BatchGetJobsByContentIds)
-  optional bool is_job = 27;
   optional JobSummary job = 28;
   string content_id = 29;
   string content_type = 30;
@@ -564,7 +563,6 @@ message GetSharePreviewResponse {
   int64 like_count = 6;
   int64 comment_count = 7;
   int64 share_count = 8;
-  optional bool is_job = 9;
   optional JobSummary job = 10;
 }
 
