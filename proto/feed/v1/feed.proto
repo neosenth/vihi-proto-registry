@@ -54,10 +54,6 @@ service FeedService {
 
 // Internal Feed Service (Admin/System only)
 service InternalFeedService {
-  // ==================== ANALYTICS ====================
-  // Get feed engagement stats (for debugging/admin)
-  rpc GetFeedStats(GetFeedStatsRequest) returns (GetFeedStatsResponse);
-
   // ==================== SHARE PREVIEW ====================
   // GetSharePreview returns aggregated share-preview data for a content item (for share-link-service web preview).
   // Uses BatchGetPlaybackURLs + content scores + user service; no auth.
@@ -285,45 +281,6 @@ message GetTrendingFeedResponse {
   string trending_region = 3;  // Region name for display
 }
 
-// ==================== DISCOVERY FEEDS ====================
-
-message GetCategoryFeedRequest {
-  string category = 1;         // e.g., "comedy", "sports", "music"
-  Location user_location = 2;
-  common.v1.PaginationRequest pagination = 3;
-}
-
-message GetCategoryFeedResponse {
-  repeated FeedItem items = 1;
-  common.v1.PaginationResponse pagination = 2;
-  string category_display_name = 3;
-  int64 total_items = 4;
-}
-
-message GetSoundFeedRequest {
-  string sound_id = 1;
-  common.v1.PaginationRequest pagination = 2;
-}
-
-message GetSoundFeedResponse {
-  SoundInfo sound = 1;
-  repeated FeedItem items = 2;
-  common.v1.PaginationResponse pagination = 3;
-}
-
-message GetHashtagFeedRequest {
-  string hashtag = 1;          // Without # prefix
-  common.v1.PaginationRequest pagination = 2;
-}
-
-message GetHashtagFeedResponse {
-  string hashtag = 1;
-  int64 total_views = 2;
-  int64 total_items = 3;
-  repeated FeedItem items = 4;
-  common.v1.PaginationResponse pagination = 5;
-}
-
 message GetCreatorFeedRequest {
   string creator_id = 1;
   common.v1.PaginationRequest pagination = 2;
@@ -437,40 +394,6 @@ message UpdateLocationResponse {
   Location location = 2;
 }
 
-message ContentPreference {
-  string category = 1;
-  PreferenceLevel level = 2;
-}
-
-enum PreferenceLevel {
-  PREFERENCE_LEVEL_UNSPECIFIED = 0;
-  PREFERENCE_LEVEL_LOVED = 1;      // Strongly prefer
-  PREFERENCE_LEVEL_LIKED = 2;      // Mildly prefer
-  PREFERENCE_LEVEL_NEUTRAL = 3;    // No preference
-  PREFERENCE_LEVEL_DISLIKED = 4;   // Mildly avoid
-  PREFERENCE_LEVEL_HIDDEN = 5;     // Never show
-}
-
-message SetContentPreferencesRequest {
-  repeated ContentPreference preferences = 1;
-}
-
-message SetContentPreferencesResponse {
-  bool success = 1;
-  repeated ContentPreference preferences = 2;
-}
-
-message GetContentPreferencesRequest {
-  // No fields - uses authenticated user
-}
-
-message GetContentPreferencesResponse {
-  repeated ContentPreference preferences = 1;
-  repeated string hidden_creators = 2;
-  repeated string hidden_hashtags = 3;
-  repeated string hidden_sounds = 4;
-}
-
 // ==================== FEED CONTROLS ====================
 
 message MarkContentSeenRequest {
@@ -523,21 +446,6 @@ message RefreshFeedRequest {
 message RefreshFeedResponse {
   bool success = 1;
   string message = 2;
-}
-
-// ==================== ANALYTICS ====================
-
-message GetFeedStatsRequest {
-  FeedType feed_type = 1;
-  int32 days = 2;              // Stats for last N days
-}
-
-message GetFeedStatsResponse {
-  int64 total_impressions = 1;
-  int64 total_engagements = 2;
-  float engagement_rate = 3;
-  float avg_watch_time_seconds = 4;
-  map<string, int64> reason_breakdown = 5;  // Impressions by FeedReasonType
 }
 
 // ==================== SHARE PREVIEW ====================
