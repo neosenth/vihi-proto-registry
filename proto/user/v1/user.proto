@@ -138,6 +138,10 @@ service InternalUserService {
   // GetPresenceEntries bypasses viewer privacy visibility rules for backend-only decisions
   // such as push suppression and other system workflows.
   rpc GetPresenceEntries(GetPresenceEntriesRequest) returns (GetPresenceEntriesResponse);
+  // GetBlockStatus returns whether requester and target are blocked in either direction.
+  rpc GetBlockStatus(GetBlockStatusRequest) returns (GetBlockStatusResponse);
+  // BatchGetBlockStatuses returns block status entries for requester->targets in either direction.
+  rpc BatchGetBlockStatuses(BatchGetBlockStatusesRequest) returns (BatchGetBlockStatusesResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -860,6 +864,29 @@ message GetPresenceEntriesRequest {
 
 message GetPresenceEntriesResponse {
   repeated PresenceEntry entries = 1;
+}
+
+message GetBlockStatusRequest {
+  string requester_id = 1;
+  string target_user_id = 2;
+}
+
+message GetBlockStatusResponse {
+  bool blocked = 1;
+}
+
+message BlockStatusEntry {
+  string target_user_id = 1;
+  bool blocked = 2;
+}
+
+message BatchGetBlockStatusesRequest {
+  string requester_id = 1;
+  repeated string target_user_ids = 2;
+}
+
+message BatchGetBlockStatusesResponse {
+  repeated BlockStatusEntry entries = 1;
 }
 
 // Admin Operations - GetUsersByRole

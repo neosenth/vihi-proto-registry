@@ -77,6 +77,7 @@ service InternalJobService {
   // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> content_id).
   rpc BatchGetJobsByJobIds(BatchGetJobsByJobIdsRequest) returns (BatchGetJobsByJobIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
+  rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
 }
 
 // ===================== ENUMS =====================
@@ -968,6 +969,17 @@ message CanArchiveContentRequest {
 }
 
 message CanArchiveContentResponse {
+  bool allowed = 1;
+  string reason_code = 2;
+  string message = 3;
+}
+
+message CanBlockUsersRequest {
+  string blocker_id = 1;
+  string blocked_id = 2;
+}
+
+message CanBlockUsersResponse {
   bool allowed = 1;
   string reason_code = 2;
   string message = 3;

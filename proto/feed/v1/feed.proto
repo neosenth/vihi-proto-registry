@@ -19,12 +19,6 @@ service FeedService {
   rpc GetTrendingFeed(GetTrendingFeedRequest) returns (GetTrendingFeedResponse);
 
   // ==================== DISCOVERY FEEDS ====================
-  // Get content by category/topic
-  rpc GetCategoryFeed(GetCategoryFeedRequest) returns (GetCategoryFeedResponse);
-  // Get content using a specific sound
-  rpc GetSoundFeed(GetSoundFeedRequest) returns (GetSoundFeedResponse);
-  // Get content with a specific hashtag
-  rpc GetHashtagFeed(GetHashtagFeedRequest) returns (GetHashtagFeedResponse);
   // Get content from a specific creator
   rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
   // Get current user's bookmarked content (auth required).
@@ -44,11 +38,6 @@ service FeedService {
   // ==================== USER PREFERENCES ====================
   // Update user's current location for proximity-based recommendations
   rpc UpdateLocation(UpdateLocationRequest) returns (UpdateLocationResponse);
-  // Set content preferences (categories user likes/dislikes)
-  rpc SetContentPreferences(SetContentPreferencesRequest) returns (SetContentPreferencesResponse);
-  // Get user's content preferences
-  rpc GetContentPreferences(GetContentPreferencesRequest) returns (GetContentPreferencesResponse);
-
   // ==================== FEED CONTROLS ====================
   // Mark content as seen (for deduplication)
   rpc MarkContentSeen(MarkContentSeenRequest) returns (MarkContentSeenResponse);
