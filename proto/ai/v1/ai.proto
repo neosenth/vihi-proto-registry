@@ -6,40 +6,40 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
 
 import "common/v1/pagination.proto";
 
-// AIService provides asynchronous AI analysis. Job-post video analysis extracts
-// task metadata from videos for creating job posts.
+// AIService provides asynchronous AI analysis. Gig-post video analysis extracts
+// task metadata from videos for creating gig posts.
 service AIService {
-  // Job-post video analysis: Step 1 - Initiate upload to object storage.
-  rpc InitiateJobPostVideoAnalysisUpload(InitiateJobPostVideoAnalysisUploadRequest) returns (InitiateJobPostVideoAnalysisUploadResponse);
+  // Gig-post video analysis: Step 1 - Initiate upload to object storage.
+  rpc InitiateGigPostVideoAnalysisUpload(InitiateGigPostVideoAnalysisUploadRequest) returns (InitiateGigPostVideoAnalysisUploadResponse);
 
-  // Job-post video analysis: Step 2 - Submit uploaded object for Gemini analysis.
-  rpc SubmitJobPostVideoAnalysis(SubmitJobPostVideoAnalysisRequest) returns (SubmitJobPostVideoAnalysisResponse);
+  // Gig-post video analysis: Step 2 - Submit uploaded object for Gemini analysis.
+  rpc SubmitGigPostVideoAnalysis(SubmitGigPostVideoAnalysisRequest) returns (SubmitGigPostVideoAnalysisResponse);
 
-  // Job-post video analysis: Poll a single analysis job.
-  rpc GetJobPostVideoAnalysisJob(GetJobPostVideoAnalysisJobRequest) returns (GetJobPostVideoAnalysisJobResponse);
+  // Gig-post video analysis: Poll a single analysis gig.
+  rpc GetGigPostVideoAnalysisGig(GetGigPostVideoAnalysisGigRequest) returns (GetGigPostVideoAnalysisGigResponse);
 
-  // Job-post video analysis: List current user's analysis jobs.
-  rpc ListMyJobPostVideoAnalysisJobs(ListMyJobPostVideoAnalysisJobsRequest) returns (ListMyJobPostVideoAnalysisJobsResponse);
+  // Gig-post video analysis: List current user's analysis gigs.
+  rpc ListMyGigPostVideoAnalysisGigs(ListMyGigPostVideoAnalysisGigsRequest) returns (ListMyGigPostVideoAnalysisGigsResponse);
 }
 
 // ============================================================
 // Enums
 // ============================================================
 
-enum JobPostVideoAnalysisJobStatus {
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED = 0;
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_QUEUED = 1;
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_PROCESSING = 2;
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED = 3;
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_FAILED = 4;
-  JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_CANCELLED = 5;
+enum GigPostVideoAnalysisGigStatus {
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED = 0;
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED = 1;
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING = 2;
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED = 3;
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED = 4;
+  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED = 5;
 }
 
-enum Jobsite {
-  JOBSITE_UNSPECIFIED = 0;
-  JOBSITE_ONSITE = 1;
-  JOBSITE_OFFSITE = 2;
-  JOBSITE_HYBRID = 3;
+enum Gigsite {
+  GIGSITE_UNSPECIFIED = 0;
+  GIGSITE_ONSITE = 1;
+  GIGSITE_OFFSITE = 2;
+  GIGSITE_HYBRID = 3;
 }
 
 enum Urgency {
@@ -50,16 +50,16 @@ enum Urgency {
 }
 
 // ============================================================
-// Job-Post Video Analysis - Upload Flow
+// Gig-Post Video Analysis - Upload Flow
 // ============================================================
 
-message InitiateJobPostVideoAnalysisUploadRequest {
+message InitiateGigPostVideoAnalysisUploadRequest {
   string filename = 1;
   int64 file_size = 2;
   string content_type = 3; // e.g. video/mp4, video/quicktime
 }
 
-message InitiateJobPostVideoAnalysisUploadResponse {
+message InitiateGigPostVideoAnalysisUploadResponse {
   string upload_session_id = 1;
   string upload_url = 2;            // Single-part presigned PUT URL
   string upload_id = 3;             // Multipart upload id
@@ -69,7 +69,7 @@ message InitiateJobPostVideoAnalysisUploadResponse {
   bool is_multipart = 6;
   repeated UploadPart parts = 7;
 
-  // Canonical storage location for submitted object (prefix: ai/job-post/).
+  // Canonical storage location for submitted object (prefix: ai/gig-post/).
   string s3_bucket = 8;
   string s3_key = 9;
 }
@@ -87,10 +87,10 @@ message UploadPartResult {
 }
 
 // ============================================================
-// Job-Post Video Analysis - Flow
+// Gig-Post Video Analysis - Flow
 // ============================================================
 
-message SubmitJobPostVideoAnalysisRequest {
+message SubmitGigPostVideoAnalysisRequest {
   // Object location from initiate response.
   string s3_bucket = 1;
   string s3_key = 2;
@@ -110,26 +110,26 @@ message SubmitJobPostVideoAnalysisRequest {
   bool force_rerun = 10;
 }
 
-message SubmitJobPostVideoAnalysisResponse {
-  JobPostVideoAnalysisJob job = 1;
-  bool deduplicated = 2; // True when an existing job/result is reused.
+message SubmitGigPostVideoAnalysisResponse {
+  GigPostVideoAnalysisGig gig = 1;
+  bool deduplicated = 2; // True when an existing gig/result is reused.
 }
 
-message GetJobPostVideoAnalysisJobRequest {
-  string job_id = 1;
+message GetGigPostVideoAnalysisGigRequest {
+  string gig_id = 1;
 }
 
-message GetJobPostVideoAnalysisJobResponse {
-  JobPostVideoAnalysisJob job = 1;
+message GetGigPostVideoAnalysisGigResponse {
+  GigPostVideoAnalysisGig gig = 1;
 }
 
-message ListMyJobPostVideoAnalysisJobsRequest {
+message ListMyGigPostVideoAnalysisGigsRequest {
   common.v1.PaginationRequest pagination = 1;
-  optional JobPostVideoAnalysisJobStatus status_filter = 2;
+  optional GigPostVideoAnalysisGigStatus status_filter = 2;
 }
 
-message ListMyJobPostVideoAnalysisJobsResponse {
-  repeated JobPostVideoAnalysisJob jobs = 1;
+message ListMyGigPostVideoAnalysisGigsResponse {
+  repeated GigPostVideoAnalysisGig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -137,10 +137,10 @@ message ListMyJobPostVideoAnalysisJobsResponse {
 // Domain Models
 // ============================================================
 
-message JobPostVideoAnalysisJob {
+message GigPostVideoAnalysisGig {
   string id = 1;
   string user_id = 2;
-  JobPostVideoAnalysisJobStatus status = 3;
+  GigPostVideoAnalysisGigStatus status = 3;
 
   string s3_bucket = 4;
   string s3_key = 5;
@@ -169,7 +169,7 @@ message TaskAnalysisResult {
   string currency = 5;
 
   repeated string tags = 6;
-  Jobsite jobsite = 7;
+  Gigsite gigsite = 7;
   string estimated_duration = 8;
   Urgency urgency = 9;
 }

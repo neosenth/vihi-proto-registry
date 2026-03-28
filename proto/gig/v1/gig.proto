@@ -1,108 +1,108 @@
 syntax = "proto3";
 
-package job.v1;
+package gig.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-gen-go/job/v1;jobv1";
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/gig/v1;gigv1";
 
 import "common/v1/pagination.proto";
 
 // ===================== SERVICE =====================
 
-service JobService {
-  // Job CRUD
-  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
-  rpc GetJob(GetJobRequest) returns (GetJobResponse);
-  rpc UpdateJob(UpdateJobRequest) returns (UpdateJobResponse);
-  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
-  rpc ListMyPostedJobs(ListMyPostedJobsRequest) returns (ListMyPostedJobsResponse);
+service GigService {
+  // Gig CRUD
+  rpc CreateGig(CreateGigRequest) returns (CreateGigResponse);
+  rpc GetGig(GetGigRequest) returns (GetGigResponse);
+  rpc UpdateGig(UpdateGigRequest) returns (UpdateGigResponse);
+  rpc CancelGig(CancelGigRequest) returns (CancelGigResponse);
+  rpc ListMyPostedGigs(ListMyPostedGigsRequest) returns (ListMyPostedGigsResponse);
 
-  // Bidding
-  rpc PlaceBid(PlaceBidRequest) returns (PlaceBidResponse);
-  rpc WithdrawBid(WithdrawBidRequest) returns (WithdrawBidResponse);
-  rpc GetJobBids(GetJobBidsRequest) returns (GetJobBidsResponse);
-  rpc GetMyBids(GetMyBidsRequest) returns (GetMyBidsResponse);
-  rpc AcceptBid(AcceptBidRequest) returns (AcceptBidResponse);
-  rpc RejectBid(RejectBidRequest) returns (RejectBidResponse);
+  // Quoting
+  rpc PlaceQuote(PlaceQuoteRequest) returns (PlaceQuoteResponse);
+  rpc WithdrawQuote(WithdrawQuoteRequest) returns (WithdrawQuoteResponse);
+  rpc GetGigQuotes(GetGigQuotesRequest) returns (GetGigQuotesResponse);
+  rpc GetMyQuotes(GetMyQuotesRequest) returns (GetMyQuotesResponse);
+  rpc AcceptQuote(AcceptQuoteRequest) returns (AcceptQuoteResponse);
+  rpc RejectQuote(RejectQuoteRequest) returns (RejectQuoteResponse);
 
-  // Bid Quota
-  rpc GetMyBidQuota(GetMyBidQuotaRequest) returns (GetMyBidQuotaResponse);
-  rpc GetMyJobPostingQuota(GetMyJobPostingQuotaRequest) returns (GetMyJobPostingQuotaResponse);
-  rpc ReserveJobPostSlot(ReserveJobPostSlotRequest) returns (ReserveJobPostSlotResponse);
-  rpc ReleaseJobPostSlot(ReleaseJobPostSlotRequest) returns (ReleaseJobPostSlotResponse);
+  // Quote Quota
+  rpc GetMyQuoteQuota(GetMyQuoteQuotaRequest) returns (GetMyQuoteQuotaResponse);
+  rpc GetMyGigPostingQuota(GetMyGigPostingQuotaRequest) returns (GetMyGigPostingQuotaResponse);
+  rpc ReserveGigPostSlot(ReserveGigPostSlotRequest) returns (ReserveGigPostSlotResponse);
+  rpc ReleaseGigPostSlot(ReleaseGigPostSlotRequest) returns (ReleaseGigPostSlotResponse);
 
   // Hiring
-  rpc HireBidder(HireBidderRequest) returns (HireBidderResponse);
-  rpc StartJob(StartJobRequest) returns (StartJobResponse);
-  rpc RequestJobCompletion(RequestJobCompletionRequest) returns (RequestJobCompletionResponse);
-  rpc RequestJobCancellation(RequestJobCancellationRequest) returns (RequestJobCancellationResponse);
-  rpc ExecuteJobWorkflowAction(ExecuteJobWorkflowActionRequest) returns (ExecuteJobWorkflowActionResponse);
+  rpc HireQuoter(HireQuoterRequest) returns (HireQuoterResponse);
+  rpc StartGig(StartGigRequest) returns (StartGigResponse);
+  rpc RequestGigCompletion(RequestGigCompletionRequest) returns (RequestGigCompletionResponse);
+  rpc RequestGigCancellation(RequestGigCancellationRequest) returns (RequestGigCancellationResponse);
+  rpc ExecuteGigWorkflowAction(ExecuteGigWorkflowActionRequest) returns (ExecuteGigWorkflowActionResponse);
   rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
   rpc IssueHappyCode(IssueHappyCodeRequest) returns (IssueHappyCodeResponse);
   rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
   rpc ResendHappyCode(ResendHappyCodeRequest) returns (ResendHappyCodeResponse);
   rpc RegenerateHappyCode(RegenerateHappyCodeRequest) returns (RegenerateHappyCodeResponse);
-  rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
-  rpc CompleteJobWithHappyCode(CompleteJobWithHappyCodeRequest) returns (CompleteJobWithHappyCodeResponse);
+  rpc CompleteGig(CompleteGigRequest) returns (CompleteGigResponse);
+  rpc CompleteGigWithHappyCode(CompleteGigWithHappyCodeRequest) returns (CompleteGigWithHappyCodeResponse);
   rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
   rpc WorkerCancelAfterHire(WorkerCancelAfterHireRequest) returns (WorkerCancelAfterHireResponse);
-  rpc GetJobOrder(GetJobOrderRequest) returns (GetJobOrderResponse);
+  rpc GetGigOrder(GetGigOrderRequest) returns (GetGigOrderResponse);
   rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
-  rpc ListActiveJobsForConversation(ListActiveJobsForConversationRequest) returns (ListActiveJobsForConversationResponse);
+  rpc ListActiveGigsForConversation(ListActiveGigsForConversationRequest) returns (ListActiveGigsForConversationResponse);
 
   // Ratings
   rpc InitiateReviewMediaUpload(InitiateReviewMediaUploadRequest) returns (InitiateReviewMediaUploadResponse);
   rpc ConfirmReviewMediaUpload(ConfirmReviewMediaUploadRequest) returns (ConfirmReviewMediaUploadResponse);
   rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
-  rpc GetJobRatings(GetJobRatingsRequest) returns (GetJobRatingsResponse);
+  rpc GetGigRatings(GetGigRatingsRequest) returns (GetGigRatingsResponse);
   rpc GetRatingById(GetRatingByIdRequest) returns (GetRatingByIdResponse);
   rpc GetUserRatings(GetUserRatingsRequest) returns (GetUserRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
 
   // Discovery
-  rpc SearchJobs(SearchJobsRequest) returns (SearchJobsResponse);
-  rpc GetNearbyJobs(GetNearbyJobsRequest) returns (GetNearbyJobsResponse);
+  rpc SearchGigs(SearchGigsRequest) returns (SearchGigsResponse);
+  rpc GetNearbyGigs(GetNearbyGigsRequest) returns (GetNearbyGigsResponse);
 }
 
-// InternalJobService is for service-to-service calls (no user auth)
-service InternalJobService {
-  rpc GetJobByContentId(GetJobByContentIdRequest) returns (GetJobByContentIdResponse);
-  rpc BatchGetJobsByContentIds(BatchGetJobsByContentIdsRequest) returns (BatchGetJobsByContentIdsResponse);
-  // Batch bid-state lookup for a bidder across multiple jobs (service-to-service).
-  rpc BatchGetBidStatesByBidder(BatchGetBidStatesByBidderRequest) returns (BatchGetBidStatesByBidderResponse);
-  rpc ValidateJobPostReservation(ValidateJobPostReservationRequest) returns (ValidateJobPostReservationResponse);
-  // For feed-service GetJobPostedFeed. Accepts user_id in request.
-  rpc ListMyPostedJobs(ListMyPostedJobsInternalRequest) returns (ListMyPostedJobsResponse);
-  // For feed-service GetJobDoneFeed. Accepts user_id in request.
+// InternalGigService is for service-to-service calls (no user auth)
+service InternalGigService {
+  rpc GetGigByContentId(GetGigByContentIdRequest) returns (GetGigByContentIdResponse);
+  rpc BatchGetGigsByContentIds(BatchGetGigsByContentIdsRequest) returns (BatchGetGigsByContentIdsResponse);
+  // Batch quote-state lookup for a quoter across multiple gigs (service-to-service).
+  rpc BatchGetQuoteStatesByQuoter(BatchGetQuoteStatesByQuoterRequest) returns (BatchGetQuoteStatesByQuoterResponse);
+  rpc ValidateGigPostReservation(ValidateGigPostReservationRequest) returns (ValidateGigPostReservationResponse);
+  // For feed-service GetGigPostedFeed. Accepts user_id in request.
+  rpc ListMyPostedGigs(ListMyPostedGigsInternalRequest) returns (ListMyPostedGigsResponse);
+  // For feed-service GetGigDoneFeed. Accepts user_id in request.
   rpc ListMyOrders(ListMyOrdersInternalRequest) returns (ListMyOrdersResponse);
-  // Batch get jobs by job IDs (for GetJobDoneFeed: order -> job -> content_id).
-  rpc BatchGetJobsByJobIds(BatchGetJobsByJobIdsRequest) returns (BatchGetJobsByJobIdsResponse);
+  // Batch get gigs by gig IDs (for GetGigDoneFeed: order -> gig -> content_id).
+  rpc BatchGetGigsByGigIds(BatchGetGigsByGigIdsRequest) returns (BatchGetGigsByGigIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
 }
 
 // ===================== ENUMS =====================
 
-enum JobStatus {
-  JOB_STATUS_UNSPECIFIED = 0;
-  JOB_STATUS_OPEN = 1;
-  JOB_STATUS_HIRED = 2;
-  JOB_STATUS_COMPLETED = 3;
-  JOB_STATUS_CANCELLED = 4;
-  JOB_STATUS_EXPIRED = 5;
+enum GigStatus {
+  GIG_STATUS_UNSPECIFIED = 0;
+  GIG_STATUS_OPEN = 1;
+  GIG_STATUS_HIRED = 2;
+  GIG_STATUS_COMPLETED = 3;
+  GIG_STATUS_CANCELLED = 4;
+  GIG_STATUS_EXPIRED = 5;
 }
 
-enum JobType {
-  JOB_TYPE_UNSPECIFIED = 0;
-  JOB_TYPE_ON_SITE = 1;
-  JOB_TYPE_REMOTE = 2;
-  JOB_TYPE_HYBRID = 3;
+enum GigType {
+  GIG_TYPE_UNSPECIFIED = 0;
+  GIG_TYPE_ON_SITE = 1;
+  GIG_TYPE_REMOTE = 2;
+  GIG_TYPE_HYBRID = 3;
 }
 
-enum JobUrgency {
-  JOB_URGENCY_UNSPECIFIED = 0;
-  JOB_URGENCY_NORMAL = 1;
-  JOB_URGENCY_URGENT = 2;
-  JOB_URGENCY_FLEXIBLE = 3;
+enum GigUrgency {
+  GIG_URGENCY_UNSPECIFIED = 0;
+  GIG_URGENCY_NORMAL = 1;
+  GIG_URGENCY_URGENT = 2;
+  GIG_URGENCY_FLEXIBLE = 3;
 }
 
 enum OrderStatus {
@@ -113,46 +113,46 @@ enum OrderStatus {
   ORDER_STATUS_CANCELLED_BY_WORKER = 4;
 }
 
-enum JobWorkflowState {
-  JOB_WORKFLOW_STATE_UNSPECIFIED = 0;
-  JOB_WORKFLOW_STATE_AWAITING_HIRE = 1;
-  JOB_WORKFLOW_STATE_AWAITING_WORKER_START = 2;
-  JOB_WORKFLOW_STATE_IN_PROGRESS = 3;
-  JOB_WORKFLOW_STATE_COMPLETION_REQUESTED = 4;
-  JOB_WORKFLOW_STATE_HAPPY_CODE_ISSUED = 5;
-  JOB_WORKFLOW_STATE_COMPLETED = 6;
-  JOB_WORKFLOW_STATE_CANCELLED_BY_POSTER = 7;
-  JOB_WORKFLOW_STATE_CANCELLED_BY_WORKER = 8;
-  JOB_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_POSTER = 9;
-  JOB_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_WORKER = 10;
-  JOB_WORKFLOW_STATE_SUPERSEDED = 11;
-  JOB_WORKFLOW_STATE_AWAITING_START_APPROVAL = 12;
+enum GigWorkflowState {
+  GIG_WORKFLOW_STATE_UNSPECIFIED = 0;
+  GIG_WORKFLOW_STATE_AWAITING_HIRE = 1;
+  GIG_WORKFLOW_STATE_AWAITING_WORKER_START = 2;
+  GIG_WORKFLOW_STATE_IN_PROGRESS = 3;
+  GIG_WORKFLOW_STATE_COMPLETION_REQUESTED = 4;
+  GIG_WORKFLOW_STATE_HAPPY_CODE_ISSUED = 5;
+  GIG_WORKFLOW_STATE_COMPLETED = 6;
+  GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER = 7;
+  GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER = 8;
+  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_POSTER = 9;
+  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_WORKER = 10;
+  GIG_WORKFLOW_STATE_SUPERSEDED = 11;
+  GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL = 12;
 }
 
-enum JobWorkflowViewerRole {
-  JOB_WORKFLOW_VIEWER_ROLE_UNSPECIFIED = 0;
-  JOB_WORKFLOW_VIEWER_ROLE_POSTER = 1;
-  JOB_WORKFLOW_VIEWER_ROLE_WORKER = 2;
+enum GigWorkflowViewerRole {
+  GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED = 0;
+  GIG_WORKFLOW_VIEWER_ROLE_POSTER = 1;
+  GIG_WORKFLOW_VIEWER_ROLE_WORKER = 2;
 }
 
-enum JobWorkflowActionType {
-  JOB_WORKFLOW_ACTION_TYPE_UNSPECIFIED = 0;
-  JOB_WORKFLOW_ACTION_TYPE_VIEW = 1;
-  JOB_WORKFLOW_ACTION_TYPE_OPEN_JOB = 2;
-  JOB_WORKFLOW_ACTION_TYPE_HIRE = 3;
-  JOB_WORKFLOW_ACTION_TYPE_REJECT = 4;
-  JOB_WORKFLOW_ACTION_TYPE_START_JOB = 5;
-  JOB_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 6;
-  JOB_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE = 7;
-  JOB_WORKFLOW_ACTION_TYPE_VIEW_HAPPY_CODE = 8;
-  JOB_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE = 9;
-  JOB_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE = 10;
-  JOB_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE = 11;
-  JOB_WORKFLOW_ACTION_TYPE_RATE_NOW = 12;
-  JOB_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN = 13;
-  JOB_WORKFLOW_ACTION_TYPE_CANCEL_JOB = 14;
-  JOB_WORKFLOW_ACTION_TYPE_BACK_OUT = 15;
-  JOB_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION = 16;
+enum GigWorkflowActionType {
+  GIG_WORKFLOW_ACTION_TYPE_UNSPECIFIED = 0;
+  GIG_WORKFLOW_ACTION_TYPE_VIEW = 1;
+  GIG_WORKFLOW_ACTION_TYPE_OPEN_GIG = 2;
+  GIG_WORKFLOW_ACTION_TYPE_HIRE = 3;
+  GIG_WORKFLOW_ACTION_TYPE_REJECT = 4;
+  GIG_WORKFLOW_ACTION_TYPE_START_GIG = 5;
+  GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 6;
+  GIG_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE = 7;
+  GIG_WORKFLOW_ACTION_TYPE_VIEW_HAPPY_CODE = 8;
+  GIG_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE = 9;
+  GIG_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE = 10;
+  GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE = 11;
+  GIG_WORKFLOW_ACTION_TYPE_RATE_NOW = 12;
+  GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN = 13;
+  GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG = 14;
+  GIG_WORKFLOW_ACTION_TYPE_BACK_OUT = 15;
+  GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION = 16;
 }
 
 enum WorkflowActionStyle {
@@ -169,13 +169,13 @@ enum WorkflowCardKind {
   WORKFLOW_CARD_KIND_MILESTONE = 3;
 }
 
-enum BidStatus {
-  BID_STATUS_UNSPECIFIED = 0;
-  BID_STATUS_PENDING = 1;
-  BID_STATUS_ACCEPTED = 2;
-  BID_STATUS_REJECTED = 3;
-  BID_STATUS_WITHDRAWN = 4;
-  BID_STATUS_HIRED = 5;
+enum QuoteStatus {
+  QUOTE_STATUS_UNSPECIFIED = 0;
+  QUOTE_STATUS_PENDING = 1;
+  QUOTE_STATUS_ACCEPTED = 2;
+  QUOTE_STATUS_REJECTED = 3;
+  QUOTE_STATUS_WITHDRAWN = 4;
+  QUOTE_STATUS_HIRED = 5;
 }
 
 enum ReviewMediaKind {
@@ -192,26 +192,26 @@ message UserSummary {
   string display_name = 3;
   string avatar_url = 4;
   optional float avg_rating = 5;
-  optional int32 completed_jobs = 6;
+  optional int32 completed_gigs = 6;
   optional int32 cancellation_count = 7;
 }
 
-message Job {
+message Gig {
   string id = 1;
   string poster_id = 3;
 
   string title = 4;
   string description = 5;
   repeated string tags = 6;
-  JobType job_type = 7;
-  JobUrgency urgency = 8;
+  GigType gig_type = 7;
+  GigUrgency urgency = 8;
 
   // Pricing (smallest currency unit, e.g., paisa)
   int64 estimated_price = 9;
   int64 accepted_price = 10;
   string currency = 11;
 
-  // Location (for on-site jobs)
+  // Location (for on-site gigs)
   double location_lat = 12;
   double location_lng = 13;
   string location_name = 14;
@@ -219,15 +219,15 @@ message Job {
 
   // Timeframe
   int64 deadline = 16;
-  int64 job_start_by = 17;
-  int64 job_end_by = 18;
+  int64 gig_start_by = 17;
+  int64 gig_end_by = 18;
   string estimated_duration = 19;
 
   // Status & counts
-  JobStatus status = 20;
-  int32 total_bid_count = 21;
-  int32 accepted_bid_count = 22;
-  string hired_bid_id = 23;
+  GigStatus status = 20;
+  int32 total_quote_count = 21;
+  int32 accepted_quote_count = 22;
+  string hired_quote_id = 23;
   string hired_user_id = 24;
 
   int32 poster_cancellation_count = 25;
@@ -238,10 +238,10 @@ message Job {
   string content_id = 29;
 }
 
-message Bid {
+message Quote {
   string id = 1;
-  string job_id = 2;
-  string bidder_id = 3;
+  string gig_id = 2;
+  string quoter_id = 3;
 
   int64 amount = 4;
   string currency = 5;
@@ -249,22 +249,22 @@ message Bid {
   int64 start_date = 7;
   int64 completion_date = 8;
 
-  BidStatus status = 9;
+  QuoteStatus status = 9;
   string conversation_id = 10;
-  UserSummary bidder = 11;
+  UserSummary quoter = 11;
 
   int64 created_at = 12;
   int64 updated_at = 13;
 }
 
-message BidQuota {
+message QuoteQuota {
   int32 daily_limit = 1;
   int32 used_today = 2;
   int32 remaining = 3;
   int64 resets_at = 4;
 }
 
-message JobPostingQuota {
+message GigPostingQuota {
   int32 daily_limit = 1;
   int32 used_today = 2;
   int32 active_reservations = 3;
@@ -274,7 +274,7 @@ message JobPostingQuota {
 
 message Rating {
   string id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string rater_id = 3;
   string rated_user_id = 4;
   string rater_role = 5;
@@ -291,32 +291,32 @@ message UserRatingSummary {
   string user_id = 1;
   float avg_rating = 2;
   int32 total_ratings = 3;
-  int32 completed_jobs_as_worker = 4;
-  int32 completed_jobs_as_poster = 5;
+  int32 completed_gigs_as_worker = 4;
+  int32 completed_gigs_as_poster = 5;
   int32 cancellation_count = 6;
 }
 
-message JobRibbon {
-  string job_id = 1;
-  string job_title = 2;
-  string job_status = 3;
-  int64 bid_amount = 4;
+message GigRibbon {
+  string gig_id = 1;
+  string gig_title = 2;
+  string gig_status = 3;
+  int64 quote_amount = 4;
   string currency = 5;
   string video_thumbnail_url = 6;
   string poster_name = 7;
   string worker_name = 8;
 }
 
-// ChatJobRibbonItem: one ribbon entry per job for chat screen (job hiring pending or order active).
-message ChatJobRibbonItem {
-  string job_id = 1;
-  string bid_id = 2;
+// ChatGigRibbonItem: one ribbon entry per gig for chat screen (gig hiring pending or order active).
+message ChatGigRibbonItem {
+  string gig_id = 1;
+  string quote_id = 2;
   string title = 3;
   string description = 4;
   string truncated_description = 5;
-  string status_label = 6;  // "Job Hiring Pending" | "Job start pending" | "Job in progress" | "Job Completed"
+  string status_label = 6;  // "Gig Hiring Pending" | "Gig start pending" | "Gig in progress" | "Gig Completed"
   string media_url = 7;
-  string content_id = 19;  // Canonical content ID for the originating job post
+  string content_id = 19;  // Canonical content ID for the originating gig post
   bool is_urgent = 8;
   string location_name = 9;
   int64 scheduled_time = 10;
@@ -331,7 +331,7 @@ message ChatJobRibbonItem {
 }
 
 message WorkflowAction {
-  JobWorkflowActionType action_type = 1;
+  GigWorkflowActionType action_type = 1;
   string label = 2;
   WorkflowActionStyle style = 3;
   bool requires_confirmation = 4;
@@ -341,17 +341,17 @@ message WorkflowAction {
 
 message WorkflowCard {
   string workflow_instance_id = 1;
-  string job_id = 2;
-  string bid_id = 3;
+  string gig_id = 2;
+  string quote_id = 3;
   string conversation_id = 4;
-  JobWorkflowViewerRole viewer_role = 5;
-  JobWorkflowState workflow_state = 6;
+  GigWorkflowViewerRole viewer_role = 5;
+  GigWorkflowState workflow_state = 6;
   int64 version = 7;
   WorkflowCardKind card_kind = 8;
   string projection_key = 9;
   string title = 10;
   string body = 11;
-  string job_title = 12;
+  string gig_title = 12;
   string state_label = 13;
   int64 price = 14;
   string currency = 15;
@@ -365,11 +365,11 @@ message WorkflowCard {
 
 message WorkflowRibbonItem {
   string workflow_instance_id = 1;
-  string job_id = 2;
-  string bid_id = 3;
+  string gig_id = 2;
+  string quote_id = 3;
   string conversation_id = 4;
-  JobWorkflowViewerRole viewer_role = 5;
-  JobWorkflowState workflow_state = 6;
+  GigWorkflowViewerRole viewer_role = 5;
+  GigWorkflowState workflow_state = 6;
   int64 version = 7;
   string title = 8;
   string description = 9;
@@ -396,28 +396,28 @@ message WorkflowSnapshot {
 }
 
 // For feed enrichment
-message JobSummary {
-  string job_id = 1;
+message GigSummary {
+  string gig_id = 1;
   string title = 2;
   repeated string tags = 3;
   int64 estimated_price = 4;
   int64 accepted_price = 5;
   string currency = 6;
-  string job_status = 7;
-  int32 bid_count = 8;
-  string job_type = 9;
+  string gig_status = 7;
+  int32 quote_count = 8;
+  string gig_type = 9;
   string location_name = 10;
   int64 deadline = 11;
   string urgency = 12;
   string content_id = 13;
 }
 
-message JobOrder {
+message GigOrder {
   string id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string poster_id = 3;
   string worker_id = 4;
-  string hired_bid_id = 5;
+  string hired_quote_id = 5;
   int64 estimated_price = 6;
   int64 accepted_price = 7;
   string currency = 8;
@@ -433,15 +433,15 @@ message JobOrder {
 
 // ===================== REQUEST/RESPONSE =====================
 
-// --- Job CRUD ---
+// --- Gig CRUD ---
 
-message CreateJobRequest {
+message CreateGigRequest {
   string content_id = 1;
   string title = 2;
   string description = 3;
   repeated string tags = 4;
-  JobType job_type = 5;
-  JobUrgency urgency = 6;
+  GigType gig_type = 5;
+  GigUrgency urgency = 6;
   int64 estimated_price = 7;
   reserved 8; // accepted_price is server-managed (set on hire)
   string currency = 9;
@@ -450,31 +450,31 @@ message CreateJobRequest {
   string location_name = 12;
   double service_radius_km = 13;
   int64 deadline = 14;
-  int64 job_start_by = 15;
-  int64 job_end_by = 16;
+  int64 gig_start_by = 15;
+  int64 gig_end_by = 16;
   string estimated_duration = 17;
   string reservation_id = 18;
 }
 
-message CreateJobResponse {
-  Job job = 1;
+message CreateGigResponse {
+  Gig gig = 1;
 }
 
-message GetJobRequest {
-  string job_id = 1;
+message GetGigRequest {
+  string gig_id = 1;
 }
 
-message GetJobResponse {
-  Job job = 1;
+message GetGigResponse {
+  Gig gig = 1;
 }
 
-message UpdateJobRequest {
-  string job_id = 1;
+message UpdateGigRequest {
+  string gig_id = 1;
   optional string title = 2;
   optional string description = 3;
   repeated string tags = 4;
-  optional JobType job_type = 5;
-  optional JobUrgency urgency = 6;
+  optional GigType gig_type = 5;
+  optional GigUrgency urgency = 6;
   optional int64 estimated_price = 7;
   reserved 8; // accepted_price is server-managed (set on hire)
   optional string currency = 9;
@@ -483,305 +483,305 @@ message UpdateJobRequest {
   optional string location_name = 12;
   optional double service_radius_km = 13;
   optional int64 deadline = 14;
-  optional int64 job_start_by = 15;
-  optional int64 job_end_by = 16;
+  optional int64 gig_start_by = 15;
+  optional int64 gig_end_by = 16;
   optional string estimated_duration = 17;
 }
 
-message UpdateJobResponse {
-  Job job = 1;
+message UpdateGigResponse {
+  Gig gig = 1;
 }
 
-message CancelJobRequest {
-  string job_id = 1;
+message CancelGigRequest {
+  string gig_id = 1;
   string reason = 2;
 }
 
-message CancelJobResponse {
+message CancelGigResponse {
   bool success = 1;
 }
 
-message ListMyPostedJobsRequest {
-  optional JobStatus status_filter = 1;
+message ListMyPostedGigsRequest {
+  optional GigStatus status_filter = 1;
   common.v1.PaginationRequest pagination = 2;
 }
 
-message ListMyPostedJobsInternalRequest {
+message ListMyPostedGigsInternalRequest {
   string user_id = 1;
-  optional JobStatus status_filter = 2;
+  optional GigStatus status_filter = 2;
   common.v1.PaginationRequest pagination = 3;
 }
 
-message ListMyPostedJobsResponse {
-  repeated Job jobs = 1;
+message ListMyPostedGigsResponse {
+  repeated Gig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-// --- Bidding ---
+// --- Quoting ---
 
-message PlaceBidRequest {
-  string job_id = 1;
+message PlaceQuoteRequest {
+  string gig_id = 1;
   int64 amount = 2;
   string pitch = 3;
   int64 start_date = 4;
   int64 completion_date = 5;
 }
 
-message PlaceBidResponse {
-  Bid bid = 1;
-  BidQuota quota = 2;
+message PlaceQuoteResponse {
+  Quote quote = 1;
+  QuoteQuota quota = 2;
 }
 
-message WithdrawBidRequest {
-  string bid_id = 1;
+message WithdrawQuoteRequest {
+  string quote_id = 1;
 }
 
-message WithdrawBidResponse {
+message WithdrawQuoteResponse {
   bool success = 1;
-  BidQuota quota = 2;
+  QuoteQuota quota = 2;
 }
 
-message GetJobBidsRequest {
-  string job_id = 1;
-  optional BidStatus status_filter = 2;
+message GetGigQuotesRequest {
+  string gig_id = 1;
+  optional QuoteStatus status_filter = 2;
   common.v1.PaginationRequest pagination = 3;
 }
 
-message GetJobBidsResponse {
-  repeated Bid bids = 1;
+message GetGigQuotesResponse {
+  repeated Quote quotes = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-message GetMyBidsRequest {
-  optional BidStatus status_filter = 1;
+message GetMyQuotesRequest {
+  optional QuoteStatus status_filter = 1;
   common.v1.PaginationRequest pagination = 2;
 }
 
-message GetMyBidsResponse {
-  repeated Bid bids = 1;
+message GetMyQuotesResponse {
+  repeated Quote quotes = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-message AcceptBidRequest {
-  string bid_id = 1;
+message AcceptQuoteRequest {
+  string quote_id = 1;
 }
 
-message AcceptBidResponse {
-  Bid bid = 1;
+message AcceptQuoteResponse {
+  Quote quote = 1;
   string conversation_id = 2;
 }
 
-message RejectBidRequest {
-  string bid_id = 1;
+message RejectQuoteRequest {
+  string quote_id = 1;
   string reason = 2;
 }
 
-message RejectBidResponse {
+message RejectQuoteResponse {
   bool success = 1;
 }
 
-// --- Bid Quota ---
+// --- Quote Quota ---
 
-message GetMyBidQuotaRequest {}
+message GetMyQuoteQuotaRequest {}
 
-message GetMyBidQuotaResponse {
-  BidQuota quota = 1;
+message GetMyQuoteQuotaResponse {
+  QuoteQuota quota = 1;
 }
 
-// --- Job Post Quota ---
+// --- Gig Post Quota ---
 
-message GetMyJobPostingQuotaRequest {}
+message GetMyGigPostingQuotaRequest {}
 
-message GetMyJobPostingQuotaResponse {
-  JobPostingQuota quota = 1;
+message GetMyGigPostingQuotaResponse {
+  GigPostingQuota quota = 1;
 }
 
-message ReserveJobPostSlotRequest {}
+message ReserveGigPostSlotRequest {}
 
-message ReserveJobPostSlotResponse {
+message ReserveGigPostSlotResponse {
   bool allowed = 1;
   string reservation_id = 2;
   int64 expires_at = 3;
-  JobPostingQuota quota = 4;
+  GigPostingQuota quota = 4;
 }
 
-message ReleaseJobPostSlotRequest {
+message ReleaseGigPostSlotRequest {
   string reservation_id = 1;
 }
 
-message ReleaseJobPostSlotResponse {
+message ReleaseGigPostSlotResponse {
   bool success = 1;
 }
 
 // --- Hiring ---
 
-message HireBidderRequest {
-  string bid_id = 1;
+message HireQuoterRequest {
+  string quote_id = 1;
 }
 
-message HireBidderResponse {
-  Job job = 1;
-  Bid bid = 2;
+message HireQuoterResponse {
+  Gig gig = 1;
+  Quote quote = 2;
   string conversation_id = 3;
 }
 
-message StartJobRequest {
+message StartGigRequest {
   string workflow_instance_id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string conversation_id = 3;
   int64 expected_version = 4;
 }
 
-message StartJobResponse {
+message StartGigResponse {
   WorkflowSnapshot snapshot = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
-message RequestJobCompletionRequest {
+message RequestGigCompletionRequest {
   string workflow_instance_id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string conversation_id = 3;
   string summary = 4;
   int64 expected_version = 5;
 }
 
-message RequestJobCompletionResponse {
+message RequestGigCompletionResponse {
   WorkflowSnapshot snapshot = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
-message RequestJobCancellationRequest {
+message RequestGigCancellationRequest {
   string workflow_instance_id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string conversation_id = 3;
   string reason = 4;
   int64 expected_version = 5;
 }
 
-message RequestJobCancellationResponse {
+message RequestGigCancellationResponse {
   WorkflowSnapshot snapshot = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
-message ExecuteJobWorkflowActionRequest {
+message ExecuteGigWorkflowActionRequest {
   string workflow_instance_id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string conversation_id = 3;
-  string bid_id = 4;
-  JobWorkflowActionType action_type = 5;
+  string quote_id = 4;
+  GigWorkflowActionType action_type = 5;
   int64 expected_version = 6;
   string happy_code = 7;
   string reason = 8;
-  bool reopen_job = 9;
+  bool reopen_gig = 9;
 }
 
-message ExecuteJobWorkflowActionResponse {
+message ExecuteGigWorkflowActionResponse {
   WorkflowSnapshot snapshot = 1;
-  Job job = 2;
-  Bid bid = 3;
-  JobOrder order = 4;
+  Gig gig = 2;
+  Quote quote = 3;
+  GigOrder order = 4;
   bool reopened = 5;
   string conversation_id = 6;
 }
 
 message AcknowledgeHireRequest {
-  string job_id = 1;
+  string gig_id = 1;
 }
 
 message AcknowledgeHireResponse {
-  Job job = 1;
-  JobOrder order = 2;
+  Gig gig = 1;
+  GigOrder order = 2;
 }
 
 message IssueHappyCodeRequest {
-  string job_id = 1;
+  string gig_id = 1;
 }
 
 message IssueHappyCodeResponse {
   string happy_code = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
 message GetHappyCodeForPosterRequest {
-  string job_id = 1;
+  string gig_id = 1;
 }
 
 message GetHappyCodeForPosterResponse {
   string happy_code = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
 message ResendHappyCodeRequest {
-  string job_id = 1;
+  string gig_id = 1;
 }
 
 message ResendHappyCodeResponse {
   bool success = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
 message RegenerateHappyCodeRequest {
-  string job_id = 1;
+  string gig_id = 1;
 }
 
 message RegenerateHappyCodeResponse {
   string happy_code = 1;
-  Job job = 2;
-  JobOrder order = 3;
+  Gig gig = 2;
+  GigOrder order = 3;
 }
 
-message CompleteJobRequest {
-  string job_id = 1;
+message CompleteGigRequest {
+  string gig_id = 1;
   string summary = 2;
 }
 
-message CompleteJobResponse {
-  Job job = 1;
+message CompleteGigResponse {
+  Gig gig = 1;
 }
 
-message CompleteJobWithHappyCodeRequest {
-  string job_id = 1;
+message CompleteGigWithHappyCodeRequest {
+  string gig_id = 1;
   string happy_code = 2;
   string summary = 3;
 }
 
-message CompleteJobWithHappyCodeResponse {
-  Job job = 1;
+message CompleteGigWithHappyCodeResponse {
+  Gig gig = 1;
 }
 
 message CancelHiringRequest {
-  string job_id = 1;
+  string gig_id = 1;
   string reason = 2;
-  bool reopen_job = 3;
+  bool reopen_gig = 3;
 }
 
 message CancelHiringResponse {
-  Job job = 1;
+  Gig gig = 1;
   bool reopened = 2;
 }
 
-// WorkerCancelAfterHire: hired worker backs out; job reopens, worker gets +1 cancellation, quota refunded
+// WorkerCancelAfterHire: hired worker backs out; gig reopens, worker gets +1 cancellation, quota refunded
 message WorkerCancelAfterHireRequest {
-  string job_id = 1;
+  string gig_id = 1;
   string reason = 2;
 }
 
 message WorkerCancelAfterHireResponse {
-  Job job = 1;
+  Gig gig = 1;
 }
 
-message GetJobOrderRequest {
-  string job_id = 1;
+message GetGigOrderRequest {
+  string gig_id = 1;
 }
 
-message GetJobOrderResponse {
-  JobOrder order = 1;
+message GetGigOrderResponse {
+  GigOrder order = 1;
 }
 
 message ListMyOrdersRequest {
@@ -796,31 +796,31 @@ message ListMyOrdersInternalRequest {
 }
 
 message ListMyOrdersResponse {
-  repeated JobOrder orders = 1;
+  repeated GigOrder orders = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-message ListActiveJobsForConversationRequest {
+message ListActiveGigsForConversationRequest {
   string conversation_id = 1;
 }
 
-message ListActiveJobsForConversationResponse {
-  repeated ChatJobRibbonItem items = 1;
+message ListActiveGigsForConversationResponse {
+  repeated ChatGigRibbonItem items = 1;
   repeated WorkflowRibbonItem workflow_items = 2;
 }
 
-message BatchGetJobsByJobIdsRequest {
-  repeated string job_ids = 1;
+message BatchGetGigsByGigIdsRequest {
+  repeated string gig_ids = 1;
 }
 
-message BatchGetJobsByJobIdsResponse {
-  map<string, Job> jobs = 1;
+message BatchGetGigsByGigIdsResponse {
+  map<string, Gig> gigs = 1;
 }
 
 // --- Ratings ---
 
 message SubmitRatingRequest {
-  string job_id = 1;
+  string gig_id = 1;
   int32 score = 2;
   string review_text = 3;
   repeated string photo_urls = 4;
@@ -831,12 +831,12 @@ message SubmitRatingResponse {
   Rating rating = 1;
 }
 
-message GetJobRatingsRequest {
-  string job_id = 1;
+message GetGigRatingsRequest {
+  string gig_id = 1;
   common.v1.PaginationRequest pagination = 2;
 }
 
-message GetJobRatingsResponse {
+message GetGigRatingsResponse {
   repeated Rating ratings = 1;
   common.v1.PaginationResponse pagination = 2;
 }
@@ -893,71 +893,71 @@ message ConfirmReviewMediaUploadResponse {
 
 // --- Discovery ---
 
-message SearchJobsRequest {
+message SearchGigsRequest {
   string query = 1;
   repeated string tags = 2;
-  optional JobType job_type = 3;
-  optional JobUrgency urgency = 4;
+  optional GigType gig_type = 3;
+  optional GigUrgency urgency = 4;
   optional int64 estimated_price_min = 5;
   optional int64 estimated_price_max = 6;
   common.v1.PaginationRequest pagination = 7;
 }
 
-message SearchJobsResponse {
-  repeated Job jobs = 1;
+message SearchGigsResponse {
+  repeated Gig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-message GetNearbyJobsRequest {
+message GetNearbyGigsRequest {
   double latitude = 1;
   double longitude = 2;
   double radius_km = 3;
   common.v1.PaginationRequest pagination = 4;
 }
 
-message GetNearbyJobsResponse {
-  repeated Job jobs = 1;
+message GetNearbyGigsResponse {
+  repeated Gig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
 // --- Internal ---
 
-message GetJobByContentIdRequest {
+message GetGigByContentIdRequest {
   string content_id = 1;
 }
 
-message GetJobByContentIdResponse {
-  Job job = 1;
+message GetGigByContentIdResponse {
+  Gig gig = 1;
 }
 
-message BatchGetJobsByContentIdsRequest {
+message BatchGetGigsByContentIdsRequest {
   repeated string content_ids = 1;
 }
 
-message BatchGetJobsByContentIdsResponse {
-  map<string, Job> jobs = 1;
+message BatchGetGigsByContentIdsResponse {
+  map<string, Gig> gigs = 1;
 }
 
-message BatchGetBidStatesByBidderRequest {
-  repeated string job_ids = 1;
-  string bidder_id = 2;
+message BatchGetQuoteStatesByQuoterRequest {
+  repeated string gig_ids = 1;
+  string quoter_id = 2;
 }
 
-message BidStateByJob {
-  string job_id = 1;
-  bool has_bid = 2;
-  string bid_id = 3;
+message QuoteStateByGig {
+  string gig_id = 1;
+  bool has_quote = 2;
+  string quote_id = 3;
 }
 
-message BatchGetBidStatesByBidderResponse {
-  map<string, BidStateByJob> bid_states = 1;
+message BatchGetQuoteStatesByQuoterResponse {
+  map<string, QuoteStateByGig> quote_states = 1;
 }
 
-message ValidateJobPostReservationRequest {
+message ValidateGigPostReservationRequest {
   string reservation_id = 1;
 }
 
-message ValidateJobPostReservationResponse {
+message ValidateGigPostReservationResponse {
   bool valid = 1;
   string user_id = 2;
   int64 expires_at = 3;

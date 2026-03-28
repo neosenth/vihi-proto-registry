@@ -5,7 +5,7 @@ package chat.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/chat/v1;chatv1";
 
 import "common/v1/pagination.proto";
-import "job/v1/job.proto";
+import "gig/v1/gig.proto";
 
 // ChatService handles real-time messaging between users
 service ChatService {
@@ -35,7 +35,7 @@ service ChatService {
 }
 
 // InternalChatService is service-to-service only.
-// It allows backend services (e.g. job-service) to execute chat actions without gateway user headers.
+// It allows backend services (e.g. gig-service) to execute chat actions without gateway user headers.
 service InternalChatService {
   rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
@@ -52,7 +52,7 @@ enum MessageType {
   MESSAGE_TYPE_CONTENT_SHARE = 4;  // Share a feed content item
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
-  MESSAGE_TYPE_SMART = 7;        // Job smart message (job card, hire confirmation, etc.)
+  MESSAGE_TYPE_SMART = 7;        // Gig smart message (gig card, hire confirmation, etc.)
 }
 
 // ==================== MESSAGE DATA TYPES ====================
@@ -133,16 +133,16 @@ message Conversation {
   int32 unread_count = 5;
   int64 created_at = 6;
   int64 updated_at = 7;
-  optional string job_id = 8;       // Set for job-related DMs (poster–bidder)
-  optional JobRibbon job_ribbon = 9;
+  optional string gig_id = 8;       // Set for gig-related DMs (poster–quoter)
+  optional GigRibbon gig_ribbon = 9;
 }
 
-// JobRibbon: summary shown in conversation header for job chats
-message JobRibbon {
-  string job_id = 1;
-  string job_title = 2;
-  string job_status = 3;
-  int64 bid_amount = 4;
+// GigRibbon: summary shown in conversation header for gig chats
+message GigRibbon {
+  string gig_id = 1;
+  string gig_title = 2;
+  string gig_status = 3;
+  int64 quote_amount = 4;
   string currency = 5;
   string video_thumbnail_url = 6;
   string poster_name = 7;
@@ -176,9 +176,9 @@ message GetConversationsResponse {
 
 message GetOrCreateConversationRequest {
   string other_user_id = 1;
-  // When creating a new conversation, optionally attach job context (job-service)
-  optional string job_id = 2;
-  optional JobRibbon job_ribbon = 3;
+  // When creating a new conversation, optionally attach gig context (gig-service)
+  optional string gig_id = 2;
+  optional GigRibbon gig_ribbon = 3;
 }
 
 message GetOrCreateConversationResponse {
@@ -244,13 +244,13 @@ message Message {
 
   // Smart message (when message_type = MESSAGE_TYPE_SMART)
   reserved 19, 20;
-  string job_id = 21;
+  string gig_id = 21;
   // When set, only this participant sees the row in history and realtime (plus stream rules).
   optional string visible_to_user_id = 22;
   string workflow_instance_id = 23;
   string smart_projection_key = 24;
   int64 smart_version = 25;
-  job.v1.WorkflowCard smart_card = 26;
+  gig.v1.WorkflowCard smart_card = 26;
 }
 
 message UserSummary {
@@ -285,12 +285,12 @@ message SendMessageRequest {
   
   // Smart message (when message_type = MESSAGE_TYPE_SMART)
   reserved 11, 12;
-  string job_id = 13;
+  string gig_id = 13;
   optional string visible_to_user_id = 14;
   string workflow_instance_id = 15;
   string smart_projection_key = 16;
   int64 smart_version = 17;
-  job.v1.WorkflowCard smart_card = 18;
+  gig.v1.WorkflowCard smart_card = 18;
 }
 
 message SendMessageResponse {
@@ -299,11 +299,11 @@ message SendMessageResponse {
 
 message UpsertSmartCardRequest {
   string conversation_id = 1;
-  string job_id = 2;
+  string gig_id = 2;
   string workflow_instance_id = 3;
   string smart_projection_key = 4;
   int64 smart_version = 5;
-  job.v1.WorkflowCard smart_card = 6;
+  gig.v1.WorkflowCard smart_card = 6;
   optional string visible_to_user_id = 7;
   string event_id = 8;
 }

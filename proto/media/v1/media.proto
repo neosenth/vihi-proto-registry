@@ -4,18 +4,16 @@ package media.v1;
 
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/media/v1;mediav1";
 
-import "common/v1/errors.proto";
-
 // Media service definition
 // Media service definition (Internal only)
 service InternalMediaService {
   // Processing status
   rpc GetProcessingStatus(GetProcessingStatusRequest) returns (GetProcessingStatusResponse);
-  rpc ListProcessingJobs(ListProcessingJobsRequest) returns (ListProcessingJobsResponse);
+  rpc ListProcessingGigs(ListProcessingGigsRequest) returns (ListProcessingGigsResponse);
 }
 
-// Processing job
-message ProcessingJob {
+// Processing gig
+message ProcessingGig {
   string id = 1;
   string video_id = 2;
   string status = 3;
@@ -32,18 +30,18 @@ message GetProcessingStatusRequest {
 }
 
 message GetProcessingStatusResponse {
-  ProcessingJob job = 1;
+  ProcessingGig gig = 1;
 }
 
-// ListProcessingJobs
-message ListProcessingJobsRequest {
+// ListProcessingGigs
+message ListProcessingGigsRequest {
   string user_id = 1;
   string status = 2; // Filter by status
   int32 limit = 3;
   int32 offset = 4;
 }
 
-message ListProcessingJobsResponse {
-  repeated ProcessingJob jobs = 1;
+message ListProcessingGigsResponse {
+  repeated ProcessingGig gigs = 1;
   int32 total = 2;
 }
