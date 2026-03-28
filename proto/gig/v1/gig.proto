@@ -34,20 +34,15 @@ service GigService {
   rpc HireQuoter(HireQuoterRequest) returns (HireQuoterResponse);
   rpc StartGig(StartGigRequest) returns (StartGigResponse);
   rpc RequestGigCompletion(RequestGigCompletionRequest) returns (RequestGigCompletionResponse);
-  rpc RequestGigCancellation(RequestGigCancellationRequest) returns (RequestGigCancellationResponse);
   rpc ExecuteGigWorkflowAction(ExecuteGigWorkflowActionRequest) returns (ExecuteGigWorkflowActionResponse);
   rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
-  rpc IssueHappyCode(IssueHappyCodeRequest) returns (IssueHappyCodeResponse);
   rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
   rpc ResendHappyCode(ResendHappyCodeRequest) returns (ResendHappyCodeResponse);
   rpc RegenerateHappyCode(RegenerateHappyCodeRequest) returns (RegenerateHappyCodeResponse);
   rpc CompleteGig(CompleteGigRequest) returns (CompleteGigResponse);
   rpc CompleteGigWithHappyCode(CompleteGigWithHappyCodeRequest) returns (CompleteGigWithHappyCodeResponse);
-  rpc CancelHiring(CancelHiringRequest) returns (CancelHiringResponse);
-  rpc WorkerCancelAfterHire(WorkerCancelAfterHireRequest) returns (WorkerCancelAfterHireResponse);
   rpc GetGigOrder(GetGigOrderRequest) returns (GetGigOrderResponse);
   rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
-  rpc ListActiveGigsForConversation(ListActiveGigsForConversationRequest) returns (ListActiveGigsForConversationResponse);
 
   // Ratings
   rpc InitiateReviewMediaUpload(InitiateReviewMediaUploadRequest) returns (InitiateReviewMediaUploadResponse);
@@ -78,6 +73,7 @@ service InternalGigService {
   rpc BatchGetGigsByGigIds(BatchGetGigsByGigIdsRequest) returns (BatchGetGigsByGigIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
+  rpc BatchGetWorkflowNotificationViews(BatchGetWorkflowNotificationViewsRequest) returns (BatchGetWorkflowNotificationViewsResponse);
 }
 
 // ===================== ENUMS =====================
@@ -143,16 +139,13 @@ enum GigWorkflowActionType {
   GIG_WORKFLOW_ACTION_TYPE_REJECT = 4;
   GIG_WORKFLOW_ACTION_TYPE_START_GIG = 5;
   GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 6;
-  GIG_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE = 7;
+  reserved 7;
   GIG_WORKFLOW_ACTION_TYPE_VIEW_HAPPY_CODE = 8;
   GIG_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE = 9;
   GIG_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE = 10;
   GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE = 11;
   GIG_WORKFLOW_ACTION_TYPE_RATE_NOW = 12;
-  GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN = 13;
-  GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG = 14;
-  GIG_WORKFLOW_ACTION_TYPE_BACK_OUT = 15;
-  GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION = 16;
+  reserved 13 to 16;
 }
 
 enum WorkflowActionStyle {
@@ -294,17 +287,6 @@ message UserRatingSummary {
   int32 completed_gigs_as_worker = 4;
   int32 completed_gigs_as_poster = 5;
   int32 cancellation_count = 6;
-}
-
-message GigRibbon {
-  string gig_id = 1;
-  string gig_title = 2;
-  string gig_status = 3;
-  int64 quote_amount = 4;
-  string currency = 5;
-  string video_thumbnail_url = 6;
-  string poster_name = 7;
-  string worker_name = 8;
 }
 
 message WorkflowAction {
@@ -629,20 +611,6 @@ message RequestGigCompletionResponse {
   GigOrder order = 3;
 }
 
-message RequestGigCancellationRequest {
-  string workflow_instance_id = 1;
-  string gig_id = 2;
-  string conversation_id = 3;
-  string reason = 4;
-  int64 expected_version = 5;
-}
-
-message RequestGigCancellationResponse {
-  WorkflowSnapshot snapshot = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
 message ExecuteGigWorkflowActionRequest {
   string workflow_instance_id = 1;
   string gig_id = 2;
@@ -671,16 +639,6 @@ message AcknowledgeHireRequest {
 message AcknowledgeHireResponse {
   Gig gig = 1;
   GigOrder order = 2;
-}
-
-message IssueHappyCodeRequest {
-  string gig_id = 1;
-}
-
-message IssueHappyCodeResponse {
-  string happy_code = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
 }
 
 message GetHappyCodeForPosterRequest {
@@ -732,27 +690,6 @@ message CompleteGigWithHappyCodeResponse {
   Gig gig = 1;
 }
 
-message CancelHiringRequest {
-  string gig_id = 1;
-  string reason = 2;
-  bool reopen_gig = 3;
-}
-
-message CancelHiringResponse {
-  Gig gig = 1;
-  bool reopened = 2;
-}
-
-// WorkerCancelAfterHire: hired worker backs out; gig reopens, worker gets +1 cancellation, quota refunded
-message WorkerCancelAfterHireRequest {
-  string gig_id = 1;
-  string reason = 2;
-}
-
-message WorkerCancelAfterHireResponse {
-  Gig gig = 1;
-}
-
 message GetGigOrderRequest {
   string gig_id = 1;
 }
@@ -777,12 +714,42 @@ message ListMyOrdersResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-message ListActiveGigsForConversationRequest {
-  string conversation_id = 1;
+message WorkflowNotificationRef {
+  string workflow_instance_id = 1;
+  string viewer_id = 2;
+  string quote_id = 3;
+  string gig_id = 4;
 }
 
-message ListActiveGigsForConversationResponse {
-  repeated WorkflowRibbonItem workflow_items = 1;
+message WorkflowNotificationAction {
+  string key = 1;
+  string label = 2;
+  string style = 3;
+  string deep_link = 4;
+  bool enabled = 5;
+}
+
+message WorkflowNotificationView {
+  WorkflowNotificationRef ref = 1;
+  string conversation_id = 2;
+  string state = 3;
+  string title = 4;
+  string body = 5;
+  string gig_title = 6;
+  int64 price = 7;
+  string currency = 8;
+  string media_url = 9;
+  repeated WorkflowNotificationAction actions = 10;
+  bool is_terminal = 11;
+  string content_id = 12;
+}
+
+message BatchGetWorkflowNotificationViewsRequest {
+  repeated WorkflowNotificationRef refs = 1;
+}
+
+message BatchGetWorkflowNotificationViewsResponse {
+  repeated WorkflowNotificationView views = 1;
 }
 
 message BatchGetGigsByGigIdsRequest {
