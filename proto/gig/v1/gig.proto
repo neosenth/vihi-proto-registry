@@ -307,29 +307,6 @@ message GigRibbon {
   string worker_name = 8;
 }
 
-// ChatGigRibbonItem: one ribbon entry per gig for chat screen (gig hiring pending or order active).
-message ChatGigRibbonItem {
-  string gig_id = 1;
-  string quote_id = 2;
-  string title = 3;
-  string description = 4;
-  string truncated_description = 5;
-  string status_label = 6;  // "Gig Hiring Pending" | "Gig start pending" | "Gig in progress" | "Gig Completed"
-  string media_url = 7;
-  string content_id = 19;  // Canonical content ID for the originating gig post
-  bool is_urgent = 8;
-  string location_name = 9;
-  int64 scheduled_time = 10;
-  int64 price = 11;
-  string currency = 12;
-  bool can_cancel = 13;
-  bool can_start = 14;
-  bool can_mark_done = 15;
-  bool can_hire = 16;
-  bool can_reject = 17;
-  bool is_poster = 18;
-}
-
 message WorkflowAction {
   GigWorkflowActionType action_type = 1;
   string label = 2;
@@ -805,8 +782,7 @@ message ListActiveGigsForConversationRequest {
 }
 
 message ListActiveGigsForConversationResponse {
-  repeated ChatGigRibbonItem items = 1;
-  repeated WorkflowRibbonItem workflow_items = 2;
+  repeated WorkflowRibbonItem workflow_items = 1;
 }
 
 message BatchGetGigsByGigIdsRequest {

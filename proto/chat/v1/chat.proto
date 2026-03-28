@@ -18,6 +18,7 @@ service ChatService {
   // Messages
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetConversationWorkflowProjections(GetConversationWorkflowProjectionsRequest) returns (GetConversationWorkflowProjectionsResponse);
   rpc ListConversationSharedContents(ListConversationSharedContentsRequest) returns (ListConversationSharedContentsResponse);
   rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
   
@@ -40,6 +41,7 @@ service InternalChatService {
   rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
   rpc UpsertSmartCardInternal(UpsertSmartCardRequest) returns (UpsertSmartCardResponse);
+  rpc UpsertWorkflowProjectionInternal(UpsertWorkflowProjectionRequest) returns (UpsertWorkflowProjectionResponse);
 }
 
 // ==================== MESSAGE TYPES ====================
@@ -84,6 +86,9 @@ message ChatEvent {
     MessageUpdated message_updated = 5;
     Ping ping = 6;
     Pong pong = 7;
+    WorkflowProjectionUpdated workflow_projection_updated = 8;
+    MessageDelivered message_delivered = 9;
+    MessageDeliveredAck message_delivered_ack = 10;
   }
 }
 
@@ -111,6 +116,18 @@ message MessageRead {
   int64 read_at = 4;
 }
 
+message MessageDelivered {
+  string conversation_id = 1;
+  string message_id = 2;
+  string user_id = 3;
+  int64 delivered_at = 4;
+}
+
+message MessageDeliveredAck {
+  string conversation_id = 1;
+  string message_id = 2;
+}
+
 message TypingIndicator {
   string conversation_id = 1;
   string user_id = 2;
@@ -121,6 +138,23 @@ message UserPresence {
   string user_id = 1;
   bool is_online = 2;
   int64 last_seen_at = 3;
+}
+
+message ConversationWorkflowProjection {
+  string conversation_id = 1;
+  string workflow_instance_id = 2;
+  string gig_id = 3;
+  string quote_id = 4;
+  string viewer_id = 5;
+  int64 workflow_version = 6;
+  string source_event_id = 7;
+  gig.v1.WorkflowRibbonItem ribbon_item = 8;
+  gig.v1.WorkflowCard active_card = 9;
+  int64 updated_at = 10;
+}
+
+message WorkflowProjectionUpdated {
+  ConversationWorkflowProjection projection = 1;
 }
 
 // ==================== CONVERSATIONS ====================
@@ -241,6 +275,7 @@ message Message {
   
   // Read status
   repeated string read_by = 18;  // User IDs who have read this
+  repeated string delivered_by = 27;  // User IDs with an acknowledged device delivery
 
   // Smart message (when message_type = MESSAGE_TYPE_SMART)
   reserved 19, 20;
@@ -312,6 +347,26 @@ message UpsertSmartCardResponse {
   Message message = 1;
 }
 
+message WorkflowMilestoneEnvelope {
+  gig.v1.WorkflowCard smart_card = 1;
+  optional string visible_to_user_id = 2;
+}
+
+message UpsertWorkflowProjectionRequest {
+  ConversationWorkflowProjection projection = 1;
+  string event_id = 2;
+  WorkflowMilestoneEnvelope milestone = 3;
+}
+
+message UpsertWorkflowProjectionResponse {
+  ConversationWorkflowProjection projection = 1;
+  Message active_message = 2;
+  Message milestone_message = 3;
+  bool projection_applied = 4;
+  bool active_message_applied = 5;
+  bool milestone_message_applied = 6;
+}
+
 message GetMessagesRequest {
   string conversation_id = 1;
   common.v1.PaginationRequest pagination = 2;
@@ -321,6 +376,14 @@ message GetMessagesRequest {
 message GetMessagesResponse {
   repeated Message messages = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message GetConversationWorkflowProjectionsRequest {
+  string conversation_id = 1;
+}
+
+message GetConversationWorkflowProjectionsResponse {
+  repeated ConversationWorkflowProjection projections = 1;
 }
 
 message SharedContentItem {
