@@ -23,6 +23,7 @@ service GigService {
   rpc GetMyQuotes(GetMyQuotesRequest) returns (GetMyQuotesResponse);
   rpc AcceptQuote(AcceptQuoteRequest) returns (AcceptQuoteResponse);
   rpc RejectQuote(RejectQuoteRequest) returns (RejectQuoteResponse);
+  rpc BatchGetQuoteNotificationViews(BatchGetQuoteNotificationViewsRequest) returns (BatchGetQuoteNotificationViewsResponse);
 
   // Quote Quota
   rpc GetMyQuoteQuota(GetMyQuoteQuotaRequest) returns (GetMyQuoteQuotaResponse);
@@ -73,7 +74,6 @@ service InternalGigService {
   rpc BatchGetGigsByGigIds(BatchGetGigsByGigIdsRequest) returns (BatchGetGigsByGigIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
-  rpc BatchGetWorkflowNotificationViews(BatchGetWorkflowNotificationViewsRequest) returns (BatchGetWorkflowNotificationViewsResponse);
 }
 
 // ===================== ENUMS =====================
@@ -714,42 +714,59 @@ message ListMyOrdersResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-message WorkflowNotificationRef {
-  string workflow_instance_id = 1;
-  string viewer_id = 2;
-  string quote_id = 3;
-  string gig_id = 4;
+enum QuoteNotificationViewState {
+  QUOTE_NOTIFICATION_VIEW_STATE_UNSPECIFIED = 0;
+  QUOTE_NOTIFICATION_VIEW_STATE_PENDING = 1;
+  QUOTE_NOTIFICATION_VIEW_STATE_ACCEPTED = 2;
+  QUOTE_NOTIFICATION_VIEW_STATE_REJECTED = 3;
+  QUOTE_NOTIFICATION_VIEW_STATE_WITHDRAWN = 4;
 }
 
-message WorkflowNotificationAction {
-  string key = 1;
+enum QuoteNotificationActionType {
+  QUOTE_NOTIFICATION_ACTION_TYPE_UNSPECIFIED = 0;
+  QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE = 1;
+  QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE = 2;
+  QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT = 3;
+  QUOTE_NOTIFICATION_ACTION_TYPE_VIEW_GIG = 4;
+}
+
+enum QuoteNotificationActionStyle {
+  QUOTE_NOTIFICATION_ACTION_STYLE_UNSPECIFIED = 0;
+  QUOTE_NOTIFICATION_ACTION_STYLE_PRIMARY = 1;
+  QUOTE_NOTIFICATION_ACTION_STYLE_SECONDARY = 2;
+  QUOTE_NOTIFICATION_ACTION_STYLE_DESTRUCTIVE = 3;
+}
+
+message QuoteNotificationAction {
+  QuoteNotificationActionType action_type = 1;
   string label = 2;
-  string style = 3;
+  QuoteNotificationActionStyle style = 3;
   string deep_link = 4;
   bool enabled = 5;
 }
 
-message WorkflowNotificationView {
-  WorkflowNotificationRef ref = 1;
-  string conversation_id = 2;
-  string state = 3;
-  string title = 4;
-  string body = 5;
-  string gig_title = 6;
-  int64 price = 7;
-  string currency = 8;
-  string media_url = 9;
-  repeated WorkflowNotificationAction actions = 10;
-  bool is_terminal = 11;
-  string content_id = 12;
+message QuoteNotificationView {
+  string quote_id = 1;
+  string gig_id = 2;
+  string viewer_id = 3;
+  string conversation_id = 4;
+  QuoteNotificationViewState state = 5;
+  string title = 6;
+  string body = 7;
+  string gig_title = 8;
+  int64 price = 9;
+  string currency = 10;
+  string media_url = 11;
+  repeated QuoteNotificationAction actions = 12;
+  string content_id = 13;
 }
 
-message BatchGetWorkflowNotificationViewsRequest {
-  repeated WorkflowNotificationRef refs = 1;
+message BatchGetQuoteNotificationViewsRequest {
+  repeated string quote_ids = 1;
 }
 
-message BatchGetWorkflowNotificationViewsResponse {
-  repeated WorkflowNotificationView views = 1;
+message BatchGetQuoteNotificationViewsResponse {
+  repeated QuoteNotificationView views = 1;
 }
 
 message BatchGetGigsByGigIdsRequest {

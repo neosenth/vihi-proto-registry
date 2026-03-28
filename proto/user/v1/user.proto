@@ -77,6 +77,7 @@ service UserService {
   rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   // GetUserSummaries: batch fetch minimal user info by IDs (e.g. for feed creator display). Use instead of denormalized creator on feed items.
   rpc GetUserSummaries(GetUserSummariesRequest) returns (GetUserSummariesResponse);
+  rpc BatchGetNotificationActorViews(BatchGetNotificationActorViewsRequest) returns (BatchGetNotificationActorViewsResponse);
   rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
 
   // Availability Checks
@@ -250,6 +251,21 @@ message GetUserRequest {
 
 message GetUserResponse {
   PublicUser user = 1;
+}
+
+message NotificationActorView {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  bool is_following = 4;
+}
+
+message BatchGetNotificationActorViewsRequest {
+  repeated string user_ids = 1;
+}
+
+message BatchGetNotificationActorViewsResponse {
+  repeated NotificationActorView views = 1;
 }
 
 // GetUsersBatch (internal only)
