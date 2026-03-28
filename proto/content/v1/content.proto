@@ -9,6 +9,7 @@ import "common/v1/pagination.proto";
 service ContentService {
   rpc CreateContentDraft(CreateContentDraftRequest) returns (CreateContentDraftResponse);
   rpc GetContent(GetContentRequest) returns (GetContentResponse);
+  rpc BatchGetNotificationContentViews(BatchGetNotificationContentViewsRequest) returns (BatchGetNotificationContentViewsResponse);
   rpc UpdateContent(UpdateContentRequest) returns (UpdateContentResponse);
   rpc PublishContent(PublishContentRequest) returns (PublishContentResponse);
   rpc ListCreatorContent(ListCreatorContentRequest) returns (ListCreatorContentResponse);
@@ -117,6 +118,19 @@ message GetContentRequest {
 
 message GetContentResponse {
   Content content = 1;
+}
+
+message NotificationContentView {
+  string content_id = 1;
+  string thumbnail_url = 2;
+}
+
+message BatchGetNotificationContentViewsRequest {
+  repeated string content_ids = 1;
+}
+
+message BatchGetNotificationContentViewsResponse {
+  repeated NotificationContentView items = 1;
 }
 
 message UpdateContentRequest {
