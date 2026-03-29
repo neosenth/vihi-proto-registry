@@ -35,12 +35,6 @@ service GigService {
   rpc HireQuoter(HireQuoterRequest) returns (HireQuoterResponse);
   rpc GetWorkflowSnapshot(GetWorkflowSnapshotRequest) returns (GetWorkflowSnapshotResponse);
   rpc ExecuteWorkflowAction(ExecuteWorkflowActionRequest) returns (ExecuteWorkflowActionResponse);
-  rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
-  rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
-  rpc ResendHappyCode(ResendHappyCodeRequest) returns (ResendHappyCodeResponse);
-  rpc RegenerateHappyCode(RegenerateHappyCodeRequest) returns (RegenerateHappyCodeResponse);
-  rpc CompleteGig(CompleteGigRequest) returns (CompleteGigResponse);
-  rpc CompleteGigWithHappyCode(CompleteGigWithHappyCodeRequest) returns (CompleteGigWithHappyCodeResponse);
   rpc GetGigOrder(GetGigOrderRequest) returns (GetGigOrderResponse);
   rpc ListMyOrders(ListMyOrdersRequest) returns (ListMyOrdersResponse);
 
@@ -112,16 +106,15 @@ enum GigWorkflowState {
   GIG_WORKFLOW_STATE_UNSPECIFIED = 0;
   GIG_WORKFLOW_STATE_AWAITING_HIRE = 1;
   GIG_WORKFLOW_STATE_AWAITING_WORKER_START = 2;
-  GIG_WORKFLOW_STATE_IN_PROGRESS = 3;
-  GIG_WORKFLOW_STATE_COMPLETION_REQUESTED = 4;
-  GIG_WORKFLOW_STATE_HAPPY_CODE_ISSUED = 5;
+  GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL = 3;
+  GIG_WORKFLOW_STATE_IN_PROGRESS = 4;
+  GIG_WORKFLOW_STATE_COMPLETION_REQUESTED = 5;
   GIG_WORKFLOW_STATE_COMPLETED = 6;
   GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER = 7;
   GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER = 8;
   GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_POSTER = 9;
   GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_WORKER = 10;
   GIG_WORKFLOW_STATE_SUPERSEDED = 11;
-  GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL = 12;
 }
 
 enum GigWorkflowViewerRole {
@@ -136,15 +129,12 @@ enum GigWorkflowActionType {
   GIG_WORKFLOW_ACTION_TYPE_OPEN_GIG = 2;
   GIG_WORKFLOW_ACTION_TYPE_HIRE = 3;
   GIG_WORKFLOW_ACTION_TYPE_REJECT = 4;
-  GIG_WORKFLOW_ACTION_TYPE_START_GIG = 5;
-  GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 6;
-  reserved 7;
-  GIG_WORKFLOW_ACTION_TYPE_VIEW_HAPPY_CODE = 8;
-  GIG_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE = 9;
-  GIG_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE = 10;
-  GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE = 11;
-  GIG_WORKFLOW_ACTION_TYPE_RATE_NOW = 12;
-  reserved 13 to 16;
+  GIG_WORKFLOW_ACTION_TYPE_REQUEST_START = 5;
+  GIG_WORKFLOW_ACTION_TYPE_APPROVE_START = 6;
+  GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 7;
+  GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION = 8;
+  GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW = 9;
+  reserved 10 to 16;
 }
 
 enum WorkflowActionStyle {
@@ -350,7 +340,6 @@ message WorkflowRibbonItem {
 message WorkflowSnapshot {
   WorkflowRibbonItem ribbon_item = 1;
   repeated WorkflowCard cards = 2;
-  string display_happy_code = 3;
 }
 
 // For feed enrichment
@@ -383,10 +372,6 @@ message GigOrder {
   int64 created_at = 10;
   int64 updated_at = 11;
   int64 closed_at = 12;
-  int64 worker_acknowledged_at = 13;
-  string happy_code = 14;
-  int64 happy_code_issued_at = 15;
-  int64 happy_code_last_sent_at = 16;
 }
 
 // ===================== REQUEST/RESPONSE =====================
@@ -583,33 +568,6 @@ message HireQuoterResponse {
   string conversation_id = 3;
 }
 
-message StartGigRequest {
-  string workflow_instance_id = 1;
-  string gig_id = 2;
-  string conversation_id = 3;
-  int64 expected_version = 4;
-}
-
-message StartGigResponse {
-  WorkflowSnapshot snapshot = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
-message RequestGigCompletionRequest {
-  string workflow_instance_id = 1;
-  string gig_id = 2;
-  string conversation_id = 3;
-  string summary = 4;
-  int64 expected_version = 5;
-}
-
-message RequestGigCompletionResponse {
-  WorkflowSnapshot snapshot = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
 message GetWorkflowSnapshotRequest {
   string workflow_instance_id = 1;
 }
@@ -622,27 +580,6 @@ message GetWorkflowSnapshotResponse {
   string conversation_id = 5;
 }
 
-message ExecuteGigWorkflowActionRequest {
-  string workflow_instance_id = 1;
-  string gig_id = 2;
-  string conversation_id = 3;
-  string quote_id = 4;
-  GigWorkflowActionType action_type = 5;
-  int64 expected_version = 6;
-  string happy_code = 7;
-  string reason = 8;
-  bool reopen_gig = 9;
-}
-
-message ExecuteGigWorkflowActionResponse {
-  WorkflowSnapshot snapshot = 1;
-  Gig gig = 2;
-  Quote quote = 3;
-  GigOrder order = 4;
-  bool reopened = 5;
-  string conversation_id = 6;
-}
-
 message ExecuteWorkflowActionRequest {
   string workflow_instance_id = 1;
   string gig_id = 2;
@@ -650,9 +587,8 @@ message ExecuteWorkflowActionRequest {
   string quote_id = 4;
   GigWorkflowActionType action_type = 5;
   int64 expected_version = 6;
-  string happy_code = 7;
-  string reason = 8;
-  bool reopen_gig = 9;
+  string reason = 7;
+  bool reopen_gig = 8;
 }
 
 message ExecuteWorkflowActionResponse {
@@ -662,64 +598,6 @@ message ExecuteWorkflowActionResponse {
   GigOrder order = 4;
   bool reopened = 5;
   string conversation_id = 6;
-}
-
-message AcknowledgeHireRequest {
-  string gig_id = 1;
-}
-
-message AcknowledgeHireResponse {
-  Gig gig = 1;
-  GigOrder order = 2;
-}
-
-message GetHappyCodeForPosterRequest {
-  string gig_id = 1;
-}
-
-message GetHappyCodeForPosterResponse {
-  string happy_code = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
-message ResendHappyCodeRequest {
-  string gig_id = 1;
-}
-
-message ResendHappyCodeResponse {
-  bool success = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
-message RegenerateHappyCodeRequest {
-  string gig_id = 1;
-}
-
-message RegenerateHappyCodeResponse {
-  string happy_code = 1;
-  Gig gig = 2;
-  GigOrder order = 3;
-}
-
-message CompleteGigRequest {
-  string gig_id = 1;
-  string summary = 2;
-}
-
-message CompleteGigResponse {
-  Gig gig = 1;
-}
-
-message CompleteGigWithHappyCodeRequest {
-  string gig_id = 1;
-  string happy_code = 2;
-  string summary = 3;
-}
-
-message CompleteGigWithHappyCodeResponse {
-  Gig gig = 1;
 }
 
 message GetGigOrderRequest {

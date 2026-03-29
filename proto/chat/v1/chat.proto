@@ -53,8 +53,7 @@ enum MessageType {
   MESSAGE_TYPE_CONTENT_SHARE = 4;  // Share a feed content item
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
-  MESSAGE_TYPE_WORKFLOW_LIVE_ANCHOR = 7;  // One mutable workflow view rendered at a stable timeline slot.
-  MESSAGE_TYPE_WORKFLOW_EVENT = 8;        // Immutable workflow milestone/history snapshot.
+  MESSAGE_TYPE_WORKFLOW_EVENT = 7;        // Immutable workflow milestone/history snapshot.
 }
 
 // ==================== MESSAGE DATA TYPES ====================
@@ -258,6 +257,7 @@ message Message {
   // Timestamps
   int64 created_at = 16;
   int64 updated_at = 17;
+  int64 conversation_seq = 29;
   
   // Read status
   repeated string read_by = 18;  // User IDs who have read this
@@ -273,8 +273,6 @@ message Message {
   int64 workflow_version = 25;
   gig.v1.WorkflowCard workflow_card_snapshot = 26;
   string workflow_event_type = 28;
-  string workflow_anchor_key = 29;
-  string workflow_anchor_kind = 30;
 }
 
 message UserSummary {
@@ -327,13 +325,10 @@ message ApplyWorkflowEventRequest {
 
 message ApplyWorkflowEventResponse {
   repeated ConversationWorkflowView views = 1;
-  repeated Message live_anchor_messages = 2;
-  Message milestone_message = 3;
-  bool poster_view_applied = 4;
-  bool worker_view_applied = 5;
-  bool poster_anchor_applied = 6;
-  bool worker_anchor_applied = 7;
-  bool milestone_message_applied = 8;
+  Message milestone_message = 2;
+  bool poster_view_applied = 3;
+  bool worker_view_applied = 4;
+  bool milestone_message_applied = 5;
 }
 
 message GetMessagesRequest {
