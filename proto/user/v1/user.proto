@@ -862,6 +862,11 @@ message PresenceSnapshot {
   repeated PresenceEntry entries = 1;
 }
 
+message PresenceDelta {
+  repeated PresenceEntry upserts = 1;
+  repeated string removed_user_ids = 2;
+}
+
 message Keepalive {
   int64 server_time_ms = 1;
 }
@@ -871,6 +876,7 @@ message PresenceEvent {
     Ready ready = 1;
     PresenceSnapshot snapshot = 2;
     Keepalive keepalive = 3;
+    PresenceDelta delta = 4;
   }
 }
 
