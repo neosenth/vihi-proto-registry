@@ -18,7 +18,7 @@ service ChatService {
   // Messages
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
-  rpc GetConversationWorkflowProjections(GetConversationWorkflowProjectionsRequest) returns (GetConversationWorkflowProjectionsResponse);
+  rpc GetConversationWorkflowViews(GetConversationWorkflowViewsRequest) returns (GetConversationWorkflowViewsResponse);
   rpc ListConversationSharedContents(ListConversationSharedContentsRequest) returns (ListConversationSharedContentsResponse);
   rpc DeleteMessage(DeleteMessageRequest) returns (DeleteMessageResponse);
   
@@ -40,8 +40,7 @@ service ChatService {
 service InternalChatService {
   rpc GetOrCreateConversationInternal(GetOrCreateConversationRequest) returns (GetOrCreateConversationResponse);
   rpc SendMessageInternal(SendMessageRequest) returns (SendMessageResponse);
-  rpc UpsertSmartCardInternal(UpsertSmartCardRequest) returns (UpsertSmartCardResponse);
-  rpc UpsertWorkflowProjectionInternal(UpsertWorkflowProjectionRequest) returns (UpsertWorkflowProjectionResponse);
+  rpc ApplyWorkflowEventInternal(ApplyWorkflowEventRequest) returns (ApplyWorkflowEventResponse);
 }
 
 // ==================== MESSAGE TYPES ====================
@@ -54,7 +53,8 @@ enum MessageType {
   MESSAGE_TYPE_CONTENT_SHARE = 4;  // Share a feed content item
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
-  MESSAGE_TYPE_SMART = 7;        // Gig smart message (gig card, hire confirmation, etc.)
+  MESSAGE_TYPE_WORKFLOW_LIVE_ANCHOR = 7;  // One mutable workflow view rendered at a stable timeline slot.
+  MESSAGE_TYPE_WORKFLOW_EVENT = 8;        // Immutable workflow milestone/history snapshot.
 }
 
 // ==================== MESSAGE DATA TYPES ====================
@@ -86,7 +86,7 @@ message ChatEvent {
     MessageUpdated message_updated = 5;
     Ping ping = 6;
     Pong pong = 7;
-    WorkflowProjectionUpdated workflow_projection_updated = 8;
+    WorkflowViewUpdated workflow_view_updated = 8;
     MessageDelivered message_delivered = 9;
     MessageDeliveredAck message_delivered_ack = 10;
   }
@@ -140,7 +140,7 @@ message UserPresence {
   int64 last_seen_at = 3;
 }
 
-message ConversationWorkflowProjection {
+message ConversationWorkflowView {
   string conversation_id = 1;
   string workflow_instance_id = 2;
   string gig_id = 3;
@@ -149,12 +149,12 @@ message ConversationWorkflowProjection {
   int64 workflow_version = 6;
   string source_event_id = 7;
   gig.v1.WorkflowRibbonItem ribbon_item = 8;
-  gig.v1.WorkflowCard active_card = 9;
+  gig.v1.WorkflowCard detail_card = 9;
   int64 updated_at = 10;
 }
 
-message WorkflowProjectionUpdated {
-  ConversationWorkflowProjection projection = 1;
+message WorkflowViewUpdated {
+  ConversationWorkflowView view = 1;
 }
 
 // ==================== CONVERSATIONS ====================
@@ -263,15 +263,18 @@ message Message {
   repeated string read_by = 18;  // User IDs who have read this
   repeated string delivered_by = 27;  // User IDs with an acknowledged device delivery
 
-  // Smart message (when message_type = MESSAGE_TYPE_SMART)
+  // Workflow message metadata
   reserved 19, 20;
   string gig_id = 21;
   // When set, only this participant sees the row in history and realtime (plus stream rules).
   optional string visible_to_user_id = 22;
   string workflow_instance_id = 23;
-  string smart_projection_key = 24;
-  int64 smart_version = 25;
-  gig.v1.WorkflowCard smart_card = 26;
+  string workflow_event_id = 24;
+  int64 workflow_version = 25;
+  gig.v1.WorkflowCard workflow_card_snapshot = 26;
+  string workflow_event_type = 28;
+  string workflow_anchor_key = 29;
+  string workflow_anchor_kind = 30;
 }
 
 message UserSummary {
@@ -303,54 +306,34 @@ message SendMessageRequest {
   
   // Reply
   string reply_to_id = 10;
-  
-  // Smart message (when message_type = MESSAGE_TYPE_SMART)
-  reserved 11, 12;
-  string gig_id = 13;
-  optional string visible_to_user_id = 14;
-  string workflow_instance_id = 15;
-  string smart_projection_key = 16;
-  int64 smart_version = 17;
-  gig.v1.WorkflowCard smart_card = 18;
 }
 
 message SendMessageResponse {
   Message message = 1;
 }
 
-message UpsertSmartCardRequest {
-  string conversation_id = 1;
-  string gig_id = 2;
-  string workflow_instance_id = 3;
-  string smart_projection_key = 4;
-  int64 smart_version = 5;
-  gig.v1.WorkflowCard smart_card = 6;
-  optional string visible_to_user_id = 7;
-  string event_id = 8;
-}
-
-message UpsertSmartCardResponse {
-  Message message = 1;
-}
-
-message WorkflowMilestoneEnvelope {
-  gig.v1.WorkflowCard smart_card = 1;
+message WorkflowTimelineMessageEnvelope {
+  gig.v1.WorkflowCard workflow_card_snapshot = 1;
   optional string visible_to_user_id = 2;
+  string workflow_event_type = 3;
 }
 
-message UpsertWorkflowProjectionRequest {
-  ConversationWorkflowProjection projection = 1;
-  string event_id = 2;
-  WorkflowMilestoneEnvelope milestone = 3;
+message ApplyWorkflowEventRequest {
+  string event_id = 1;
+  ConversationWorkflowView poster_view = 2;
+  ConversationWorkflowView worker_view = 3;
+  WorkflowTimelineMessageEnvelope milestone = 4;
 }
 
-message UpsertWorkflowProjectionResponse {
-  ConversationWorkflowProjection projection = 1;
-  Message active_message = 2;
+message ApplyWorkflowEventResponse {
+  repeated ConversationWorkflowView views = 1;
+  repeated Message live_anchor_messages = 2;
   Message milestone_message = 3;
-  bool projection_applied = 4;
-  bool active_message_applied = 5;
-  bool milestone_message_applied = 6;
+  bool poster_view_applied = 4;
+  bool worker_view_applied = 5;
+  bool poster_anchor_applied = 6;
+  bool worker_anchor_applied = 7;
+  bool milestone_message_applied = 8;
 }
 
 message GetMessagesRequest {
@@ -364,12 +347,12 @@ message GetMessagesResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-message GetConversationWorkflowProjectionsRequest {
+message GetConversationWorkflowViewsRequest {
   string conversation_id = 1;
 }
 
-message GetConversationWorkflowProjectionsResponse {
-  repeated ConversationWorkflowProjection projections = 1;
+message GetConversationWorkflowViewsResponse {
+  repeated ConversationWorkflowView views = 1;
 }
 
 message SharedContentItem {

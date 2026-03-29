@@ -33,9 +33,8 @@ service GigService {
 
   // Hiring
   rpc HireQuoter(HireQuoterRequest) returns (HireQuoterResponse);
-  rpc StartGig(StartGigRequest) returns (StartGigResponse);
-  rpc RequestGigCompletion(RequestGigCompletionRequest) returns (RequestGigCompletionResponse);
-  rpc ExecuteGigWorkflowAction(ExecuteGigWorkflowActionRequest) returns (ExecuteGigWorkflowActionResponse);
+  rpc GetWorkflowSnapshot(GetWorkflowSnapshotRequest) returns (GetWorkflowSnapshotResponse);
+  rpc ExecuteWorkflowAction(ExecuteWorkflowActionRequest) returns (ExecuteWorkflowActionResponse);
   rpc AcknowledgeHire(AcknowledgeHireRequest) returns (AcknowledgeHireResponse);
   rpc GetHappyCodeForPoster(GetHappyCodeForPosterRequest) returns (GetHappyCodeForPosterResponse);
   rpc ResendHappyCode(ResendHappyCodeRequest) returns (ResendHappyCodeResponse);
@@ -611,6 +610,18 @@ message RequestGigCompletionResponse {
   GigOrder order = 3;
 }
 
+message GetWorkflowSnapshotRequest {
+  string workflow_instance_id = 1;
+}
+
+message GetWorkflowSnapshotResponse {
+  WorkflowSnapshot snapshot = 1;
+  Gig gig = 2;
+  Quote quote = 3;
+  GigOrder order = 4;
+  string conversation_id = 5;
+}
+
 message ExecuteGigWorkflowActionRequest {
   string workflow_instance_id = 1;
   string gig_id = 2;
@@ -624,6 +635,27 @@ message ExecuteGigWorkflowActionRequest {
 }
 
 message ExecuteGigWorkflowActionResponse {
+  WorkflowSnapshot snapshot = 1;
+  Gig gig = 2;
+  Quote quote = 3;
+  GigOrder order = 4;
+  bool reopened = 5;
+  string conversation_id = 6;
+}
+
+message ExecuteWorkflowActionRequest {
+  string workflow_instance_id = 1;
+  string gig_id = 2;
+  string conversation_id = 3;
+  string quote_id = 4;
+  GigWorkflowActionType action_type = 5;
+  int64 expected_version = 6;
+  string happy_code = 7;
+  string reason = 8;
+  bool reopen_gig = 9;
+}
+
+message ExecuteWorkflowActionResponse {
   WorkflowSnapshot snapshot = 1;
   Gig gig = 2;
   Quote quote = 3;
