@@ -17,7 +17,7 @@ service NotificationService {
 
   // Typed in-app notification feed
   rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
-  rpc StreamNotifications(stream NotificationStreamCommand) returns (stream StreamNotificationsResponse);
+  rpc NotificationStream(stream NotificationStreamCommand) returns (stream StreamNotificationsResponse);
   rpc MarkNotificationRead(MarkNotificationReadRequest) returns (MarkNotificationReadResponse);
   rpc MarkAllNotificationsRead(MarkAllNotificationsReadRequest) returns (MarkAllNotificationsReadResponse);
   rpc GetUnreadNotificationCount(GetUnreadNotificationCountRequest) returns (GetUnreadNotificationCountResponse);
