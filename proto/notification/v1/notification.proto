@@ -17,7 +17,7 @@ service NotificationService {
 
   // Typed in-app notification feed
   rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
-  rpc StreamNotifications(StreamNotificationsRequest) returns (stream StreamNotificationsResponse);
+  rpc StreamNotifications(stream NotificationStreamCommand) returns (stream StreamNotificationsResponse);
   rpc MarkNotificationRead(MarkNotificationReadRequest) returns (MarkNotificationReadResponse);
   rpc MarkAllNotificationsRead(MarkAllNotificationsReadRequest) returns (MarkAllNotificationsReadResponse);
   rpc GetUnreadNotificationCount(GetUnreadNotificationCountRequest) returns (GetUnreadNotificationCountResponse);
@@ -260,7 +260,15 @@ message GetUnreadNotificationCountResponse {
   int32 count = 1;
 }
 
-message StreamNotificationsRequest {}
+message Ping {
+  int64 client_time_ms = 1;
+}
+
+message NotificationStreamCommand {
+  oneof command {
+    Ping ping = 1;
+  }
+}
 
 message DeleteNotificationThreadEvent {
   string notification_id = 1;
@@ -268,8 +276,9 @@ message DeleteNotificationThreadEvent {
 
 message MarkAllNotificationsReadEvent {}
 
-message NotificationKeepaliveEvent {
+message Pong {
   int64 server_time_ms = 1;
+  optional int64 client_time_ms = 2;
 }
 
 message NotificationStreamEvent {
@@ -279,7 +288,7 @@ message NotificationStreamEvent {
     NotificationThread thread = 2;
     DeleteNotificationThreadEvent delete_thread = 3;
     MarkAllNotificationsReadEvent mark_all_read = 4;
-    NotificationKeepaliveEvent keepalive = 5;
+    Pong pong = 5;
   }
 }
 
