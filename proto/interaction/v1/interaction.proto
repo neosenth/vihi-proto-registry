@@ -88,6 +88,8 @@ service InternalInteractionService {
   rpc GetUserEngagementProfile(GetUserEngagementProfileRequest) returns (GetUserEngagementProfileResponse);
   // BatchGetContentInteractionStates for feed optimization
   rpc BatchGetContentInteractionStates(BatchGetContentInteractionStatesRequest) returns (BatchGetContentInteractionStatesResponse);
+  // BatchGetContentEngagementStats for feed/profile counter fallback when projections are missing.
+  rpc BatchGetContentEngagementStats(BatchGetContentEngagementStatsRequest) returns (BatchGetContentEngagementStatsResponse);
   // GetUserBookmarks for feed-service (GetBookmarkFeed). Accepts user_id in request.
   rpc GetUserBookmarks(GetUserBookmarksInternalRequest) returns (GetUserBookmarksResponse);
 }
@@ -543,6 +545,22 @@ message GetContentEngagementStatsResponse {
   int64 share_count = 10;
   int64 bookmark_count = 11;
   float engagement_rate = 12;      // (likes + comments + shares) / views
+}
+
+message BatchGetContentEngagementStatsRequest {
+  repeated string content_ids = 1;
+}
+
+message ContentEngagementCounts {
+  int64 view_count = 1;
+  int64 like_count = 2;
+  int64 comment_count = 3;
+  int64 share_count = 4;
+  int64 bookmark_count = 5;
+}
+
+message BatchGetContentEngagementStatsResponse {
+  map<string, ContentEngagementCounts> stats = 1;
 }
 
 message GetUserEngagementProfileRequest {
