@@ -204,6 +204,16 @@ message NotificationAction {
   bool enabled = 5;
 }
 
+message NotificationPresentation {
+  string headline = 1;
+  string message_key = 2;
+  repeated NotificationActor actor_previews = 3;
+  int32 additional_actor_count = 4;
+  optional string snippet = 5;
+  int32 grouped_count = 6;
+  int64 last_activity_at = 7;
+}
+
 message NotificationThread {
   string id = 1;
   string source_event_id = 2;
@@ -223,6 +233,7 @@ message NotificationThread {
   bool is_read = 16;
   int64 created_at = 17;
   int64 updated_at = 18;
+  NotificationPresentation presentation = 19;
 }
 
 message ListNotificationsRequest {
