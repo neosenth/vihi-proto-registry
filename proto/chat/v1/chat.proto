@@ -54,6 +54,7 @@ enum MessageType {
   MESSAGE_TYPE_DOCUMENT = 5;     // PDF, Word, etc.
   MESSAGE_TYPE_LOCATION = 6;     // Location sharing
   MESSAGE_TYPE_WORKFLOW_EVENT = 7;        // Immutable workflow milestone/history snapshot.
+  MESSAGE_TYPE_PROFILE_SHARE = 8;  // Share a user profile card
 }
 
 // ==================== MESSAGE DATA TYPES ====================
@@ -246,7 +247,8 @@ message Message {
   
   // Shared feed content
   string content_share_id = 12;  // Canonical shared content_id
-  
+  string profile_share_user_id = 30;  // Canonical shared user_id
+
   // Reply
   string reply_to_id = 13;
   Message reply_to = 14;
@@ -301,6 +303,7 @@ message SendMessageRequest {
   
   // Shared feed content
   string content_share_id = 9;
+  string profile_share_user_id = 11;
   
   // Reply
   string reply_to_id = 10;
