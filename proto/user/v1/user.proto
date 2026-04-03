@@ -90,6 +90,8 @@ service UserService {
   // Block/Unblock Users
   rpc BlockUser(BlockUserRequest) returns (BlockUserResponse);
   rpc UnblockUser(UnblockUserRequest) returns (UnblockUserResponse);
+  // GetBlockStatus returns whether requester and target are blocked, plus directionality.
+  rpc GetBlockStatus(GetBlockStatusRequest) returns (GetBlockStatusResponse);
   rpc GetBlockedUsers(GetBlockedUsersRequest) returns (GetBlockedUsersResponse);
 
   // Admin Operations
@@ -918,6 +920,8 @@ message GetBlockStatusRequest {
 
 message GetBlockStatusResponse {
   bool blocked = 1;
+  bool requester_blocked_target = 2;
+  bool target_blocked_requester = 3;
 }
 
 message BlockStatusEntry {
