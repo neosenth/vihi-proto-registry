@@ -167,7 +167,7 @@ message Conversation {
   int32 unread_count = 5;
   int64 created_at = 6;
   int64 updated_at = 7;
-  optional string gig_id = 8;       // Set for gig-related DMs (poster–quoter)
+  optional string gig_id = 8;       // Set for gig-related DMs (client–quoter)
 }
 
 enum ConversationType {
@@ -321,16 +321,16 @@ message WorkflowTimelineMessageEnvelope {
 
 message ApplyWorkflowEventRequest {
   string event_id = 1;
-  ConversationWorkflowView poster_view = 2;
-  ConversationWorkflowView worker_view = 3;
+  ConversationWorkflowView client_view = 2;
+  ConversationWorkflowView pro_view = 3;
   WorkflowTimelineMessageEnvelope milestone = 4;
 }
 
 message ApplyWorkflowEventResponse {
   repeated ConversationWorkflowView views = 1;
   Message milestone_message = 2;
-  bool poster_view_applied = 3;
-  bool worker_view_applied = 4;
+  bool client_view_applied = 3;
+  bool pro_view_applied = 4;
   bool milestone_message_applied = 5;
 }
 

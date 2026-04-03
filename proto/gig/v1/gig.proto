@@ -99,29 +99,29 @@ enum OrderStatus {
   ORDER_STATUS_UNSPECIFIED = 0;
   ORDER_STATUS_ACTIVE = 1;
   ORDER_STATUS_COMPLETED = 2;
-  ORDER_STATUS_CANCELLED_BY_POSTER = 3;
-  ORDER_STATUS_CANCELLED_BY_WORKER = 4;
+  ORDER_STATUS_CANCELLED_BY_CLIENT = 3;
+  ORDER_STATUS_CANCELLED_BY_PRO = 4;
 }
 
 enum GigWorkflowState {
   GIG_WORKFLOW_STATE_UNSPECIFIED = 0;
   GIG_WORKFLOW_STATE_AWAITING_HIRE = 1;
-  GIG_WORKFLOW_STATE_AWAITING_WORKER_START = 2;
+  GIG_WORKFLOW_STATE_AWAITING_PRO_START = 2;
   GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL = 3;
   GIG_WORKFLOW_STATE_IN_PROGRESS = 4;
   GIG_WORKFLOW_STATE_COMPLETION_REQUESTED = 5;
   GIG_WORKFLOW_STATE_COMPLETED = 6;
-  GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER = 7;
-  GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER = 8;
-  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_POSTER = 9;
-  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_WORKER = 10;
+  GIG_WORKFLOW_STATE_CANCELLED_BY_CLIENT = 7;
+  GIG_WORKFLOW_STATE_CANCELLED_BY_PRO = 8;
+  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_CLIENT = 9;
+  GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_PRO = 10;
   GIG_WORKFLOW_STATE_SUPERSEDED = 11;
 }
 
 enum GigWorkflowViewerRole {
   GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED = 0;
-  GIG_WORKFLOW_VIEWER_ROLE_POSTER = 1;
-  GIG_WORKFLOW_VIEWER_ROLE_WORKER = 2;
+  GIG_WORKFLOW_VIEWER_ROLE_CLIENT = 1;
+  GIG_WORKFLOW_VIEWER_ROLE_PRO = 2;
 }
 
 enum GigWorkflowActionType {
@@ -195,7 +195,7 @@ message UserSummary {
 
 message Gig {
   string id = 1;
-  string poster_id = 3;
+  string client_id = 3;
 
   string title = 4;
   string description = 5;
@@ -227,9 +227,9 @@ message Gig {
   string hired_quote_id = 23;
   string hired_user_id = 24;
 
-  int32 poster_cancellation_count = 25;
+  int32 client_cancellation_count = 25;
 
-  UserSummary poster = 26;
+  UserSummary client = 26;
   int64 created_at = 27;
   int64 updated_at = 28;
   string content_id = 29;
@@ -288,8 +288,8 @@ message UserRatingSummary {
   string user_id = 1;
   float avg_rating = 2;
   int32 total_ratings = 3;
-  int32 completed_gigs_as_worker = 4;
-  int32 completed_gigs_as_poster = 5;
+  int32 completed_gigs_as_pro = 4;
+  int32 completed_gigs_as_client = 5;
   int32 cancellation_count = 6;
 }
 
@@ -377,8 +377,8 @@ message GigSummary {
 message GigOrder {
   string id = 1;
   string gig_id = 2;
-  string poster_id = 3;
-  string worker_id = 4;
+  string client_id = 3;
+  string pro_id = 4;
   string hired_quote_id = 5;
   int64 estimated_price = 6;
   int64 accepted_price = 7;
