@@ -4,6 +4,8 @@ package notification.v1;
 
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/notification/v1;notificationv1";
 
+import "gig/v1/gig.proto";
+
 // NotificationService owns push infrastructure and the typed in-app notification feed.
 service NotificationService {
   // Device registration
@@ -62,32 +64,6 @@ enum NotificationState {
   NOTIFICATION_STATE_DISMISSED = 11;
 }
 
-enum NotificationActionType {
-  NOTIFICATION_ACTION_TYPE_UNSPECIFIED = 0;
-  NOTIFICATION_ACTION_TYPE_OPEN_PROFILE = 1;
-  NOTIFICATION_ACTION_TYPE_OPEN_GIG = 2;
-  NOTIFICATION_ACTION_TYPE_OPEN_VIDEO = 3;
-  NOTIFICATION_ACTION_TYPE_OPEN_CHAT = 4;
-  NOTIFICATION_ACTION_TYPE_FOLLOW_BACK = 5;
-  NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE = 6;
-  NOTIFICATION_ACTION_TYPE_REJECT_QUOTE = 7;
-  NOTIFICATION_ACTION_TYPE_OPEN_RATING = 8;
-  NOTIFICATION_ACTION_TYPE_OPEN_ORDER = 10;
-  NOTIFICATION_ACTION_TYPE_OPEN_QUOTES = 11;
-  NOTIFICATION_ACTION_TYPE_DISMISS = 12;
-
-  reserved 9;
-  reserved "NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE";
-}
-
-enum NotificationActionStyle {
-  NOTIFICATION_ACTION_STYLE_UNSPECIFIED = 0;
-  NOTIFICATION_ACTION_STYLE_PRIMARY = 1;
-  NOTIFICATION_ACTION_STYLE_SECONDARY = 2;
-  NOTIFICATION_ACTION_STYLE_DESTRUCTIVE = 3;
-  NOTIFICATION_ACTION_STYLE_SUBTLE = 4;
-}
-
 enum NotificationTargetType {
   NOTIFICATION_TARGET_TYPE_UNSPECIFIED = 0;
   NOTIFICATION_TARGET_TYPE_USER = 1;
@@ -107,6 +83,14 @@ enum NotificationStreamEventType {
   NOTIFICATION_STREAM_EVENT_TYPE_DELETE_THREAD = 2;
   NOTIFICATION_STREAM_EVENT_TYPE_MARK_ALL_READ = 3;
   NOTIFICATION_STREAM_EVENT_TYPE_KEEPALIVE = 4;
+}
+
+enum AlertRouteTargetType {
+  ALERT_ROUTE_TARGET_TYPE_UNSPECIFIED = 0;
+  ALERT_ROUTE_TARGET_TYPE_PROFILE = 1;
+  ALERT_ROUTE_TARGET_TYPE_VIDEO = 2;
+  ALERT_ROUTE_TARGET_TYPE_CHAT = 3;
+  ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL = 4;
 }
 
 message RegisterDeviceRequest {
@@ -190,20 +174,6 @@ message NotificationActor {
   string avatar_url = 4;
 }
 
-message NotificationTarget {
-  NotificationTargetType type = 1;
-  string id = 2;
-  string parent_id = 3;
-}
-
-message NotificationAction {
-  NotificationActionType action_type = 1;
-  string label = 2;
-  NotificationActionStyle style = 3;
-  string deep_link = 4;
-  bool enabled = 5;
-}
-
 message NotificationPresentation {
   string headline = 1;
   string message_key = 2;
@@ -214,26 +184,40 @@ message NotificationPresentation {
   int64 last_activity_at = 7;
 }
 
+message AlertMedia {
+  string thumbnail_url = 1;
+}
+
+message AlertNavigationTarget {
+  AlertRouteTargetType route_type = 1;
+  string user_id = 2;
+  string content_id = 3;
+  string conversation_id = 4;
+  string gig_id = 5;
+  string quote_id = 6;
+  string parent_id = 7;
+}
+
+message AlertQuoteCard {
+  string quote_id = 1;
+  string gig_id = 2;
+  int64 price = 3;
+  string currency = 4;
+  repeated gig.v1.QuoteBadge badges = 5;
+  bool can_open_quote_detail = 6;
+}
+
 message NotificationThread {
   string id = 1;
-  string source_event_id = 2;
-  NotificationKind kind = 3;
-  NotificationState state = 4;
-  string title = 5;
-  string body = 6;
-  map<string, string> metadata = 7;
-  NotificationActor actor = 8;
-  NotificationTarget target = 9;
-  NotificationAction primary_action = 10;
-  NotificationAction secondary_action = 11;
-  optional string conversation_id = 12;
-  optional string gig_id = 13;
-  optional string quote_id = 14;
-  optional string content_id = 15;
-  bool is_read = 16;
-  int64 created_at = 17;
-  int64 updated_at = 18;
-  NotificationPresentation presentation = 19;
+  NotificationKind kind = 2;
+  NotificationState state = 3;
+  bool is_read = 4;
+  int64 created_at = 5;
+  int64 updated_at = 6;
+  NotificationPresentation presentation = 7;
+  AlertMedia media = 8;
+  AlertNavigationTarget navigation_target = 9;
+  AlertQuoteCard quote_card = 10;
 }
 
 message ListNotificationsRequest {

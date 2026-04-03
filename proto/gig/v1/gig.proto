@@ -24,6 +24,7 @@ service GigService {
   rpc AcceptQuote(AcceptQuoteRequest) returns (AcceptQuoteResponse);
   rpc RejectQuote(RejectQuoteRequest) returns (RejectQuoteResponse);
   rpc BatchGetQuoteNotificationViews(BatchGetQuoteNotificationViewsRequest) returns (BatchGetQuoteNotificationViewsResponse);
+  rpc GetQuoteDetailView(GetQuoteDetailViewRequest) returns (GetQuoteDetailViewResponse);
 
   // Quote Quota
   rpc GetMyQuoteQuota(GetMyQuoteQuotaRequest) returns (GetMyQuoteQuotaResponse);
@@ -158,6 +159,20 @@ enum QuoteStatus {
   QUOTE_STATUS_REJECTED = 3;
   QUOTE_STATUS_WITHDRAWN = 4;
   QUOTE_STATUS_HIRED = 5;
+}
+
+enum QuoteBadge {
+  QUOTE_BADGE_UNSPECIFIED = 0;
+  QUOTE_BADGE_BEST_MATCH = 1;
+  QUOTE_BADGE_HIGHLY_RATED = 2;
+}
+
+enum QuoteDetailActionState {
+  QUOTE_DETAIL_ACTION_STATE_UNSPECIFIED = 0;
+  QUOTE_DETAIL_ACTION_STATE_PENDING = 1;
+  QUOTE_DETAIL_ACTION_STATE_MESSAGE = 2;
+  QUOTE_DETAIL_ACTION_STATE_REJECTED = 3;
+  QUOTE_DETAIL_ACTION_STATE_WITHDRAWN = 4;
 }
 
 enum ReviewMediaKind {
@@ -647,28 +662,21 @@ enum QuoteNotificationActionStyle {
   QUOTE_NOTIFICATION_ACTION_STYLE_DESTRUCTIVE = 3;
 }
 
-message QuoteNotificationAction {
-  QuoteNotificationActionType action_type = 1;
-  string label = 2;
-  QuoteNotificationActionStyle style = 3;
-  string deep_link = 4;
-  bool enabled = 5;
-}
-
 message QuoteNotificationView {
   string quote_id = 1;
   string gig_id = 2;
   string viewer_id = 3;
   string conversation_id = 4;
   QuoteNotificationViewState state = 5;
-  string title = 6;
-  string body = 7;
-  string gig_title = 8;
-  int64 price = 9;
-  string currency = 10;
-  string media_url = 11;
-  repeated QuoteNotificationAction actions = 12;
-  string content_id = 13;
+  string gig_title = 6;
+  int64 price = 7;
+  string currency = 8;
+  string media_url = 9;
+  string content_id = 10;
+  UserSummary quoter = 11;
+  UserRatingSummary quoter_rating_summary = 12;
+  repeated QuoteBadge badges = 13;
+  bool can_open_quote_detail = 14;
 }
 
 message BatchGetQuoteNotificationViewsRequest {
@@ -677,6 +685,33 @@ message BatchGetQuoteNotificationViewsRequest {
 
 message BatchGetQuoteNotificationViewsResponse {
   repeated QuoteNotificationView views = 1;
+}
+
+message QuoteDetailView {
+  string quote_id = 1;
+  string gig_id = 2;
+  string content_id = 3;
+  string gig_title = 4;
+  GigUrgency urgency = 5;
+  string gig_description = 6;
+  string gig_media_url = 7;
+  string location_label = 8;
+  int64 created_at = 9;
+  QuoteStatus quote_status = 10;
+  QuoteDetailActionState action_state = 11;
+  Quote quote = 12;
+  UserSummary quoter = 13;
+  UserRatingSummary quoter_rating_summary = 14;
+  repeated QuoteBadge badges = 15;
+  string conversation_id = 16;
+}
+
+message GetQuoteDetailViewRequest {
+  string quote_id = 1;
+}
+
+message GetQuoteDetailViewResponse {
+  QuoteDetailView view = 1;
 }
 
 message BatchGetGigsByGigIdsRequest {
