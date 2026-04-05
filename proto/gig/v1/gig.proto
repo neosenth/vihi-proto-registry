@@ -181,6 +181,12 @@ enum ReviewMediaKind {
   REVIEW_MEDIA_KIND_VIDEO = 2;
 }
 
+enum RatingSortOrder {
+  RATING_SORT_ORDER_UNSPECIFIED = 0;
+  RATING_SORT_ORDER_NEWEST = 1;
+  RATING_SORT_ORDER_OLDEST = 2;
+}
+
 // ===================== MESSAGES =====================
 
 message UserSummary {
@@ -282,6 +288,15 @@ message Rating {
   repeated string video_urls = 9;
 
   int64 created_at = 10;
+  UserSummary rater = 11;
+}
+
+message RatingDistribution {
+  int32 five_star = 1;
+  int32 four_star = 2;
+  int32 three_star = 3;
+  int32 two_star = 4;
+  int32 one_star = 5;
 }
 
 message UserRatingSummary {
@@ -291,6 +306,8 @@ message UserRatingSummary {
   int32 completed_gigs_as_pro = 4;
   int32 completed_gigs_as_client = 5;
   int32 cancellation_count = 6;
+  int32 total_reviews = 7;
+  RatingDistribution distribution = 8;
 }
 
 message WorkflowAction {
@@ -757,6 +774,8 @@ message GetRatingByIdResponse {
 message GetUserRatingsRequest {
   string user_id = 1;
   common.v1.PaginationRequest pagination = 2;
+  bool reviews_only = 3;
+  RatingSortOrder sort_order = 4;
 }
 
 message GetUserRatingsResponse {
