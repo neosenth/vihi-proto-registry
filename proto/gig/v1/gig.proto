@@ -43,10 +43,14 @@ service GigService {
   rpc InitiateReviewMediaUpload(InitiateReviewMediaUploadRequest) returns (InitiateReviewMediaUploadResponse);
   rpc ConfirmReviewMediaUpload(ConfirmReviewMediaUploadRequest) returns (ConfirmReviewMediaUploadResponse);
   rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
+  rpc UpdateRating(UpdateRatingRequest) returns (UpdateRatingResponse);
+  rpc DeleteRating(DeleteRatingRequest) returns (DeleteRatingResponse);
+  rpc SetRatingFeedback(SetRatingFeedbackRequest) returns (SetRatingFeedbackResponse);
   rpc GetGigRatings(GetGigRatingsRequest) returns (GetGigRatingsResponse);
   rpc GetRatingById(GetRatingByIdRequest) returns (GetRatingByIdResponse);
   rpc GetUserRatings(GetUserRatingsRequest) returns (GetUserRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
+  rpc GetMyReviewForGig(GetMyReviewForGigRequest) returns (GetMyReviewForGigResponse);
 
   // Discovery
   rpc SearchGigs(SearchGigsRequest) returns (SearchGigsResponse);
@@ -187,6 +191,12 @@ enum RatingSortOrder {
   RATING_SORT_ORDER_OLDEST = 2;
 }
 
+enum RatingFeedbackVote {
+  RATING_FEEDBACK_VOTE_UNSPECIFIED = 0;
+  RATING_FEEDBACK_VOTE_HELPFUL = 1;
+  RATING_FEEDBACK_VOTE_NOT_HELPFUL = 2;
+}
+
 // ===================== MESSAGES =====================
 
 message UserSummary {
@@ -275,20 +285,59 @@ message GigPostingQuota {
   int64 resets_at = 5;
 }
 
+message ReviewUploadAssetSpec {
+  string filename = 1;
+  int64 file_size = 2;
+  string content_type = 3;
+}
+
+message ReviewUploadTarget {
+  string upload_id = 1;
+  string upload_url = 2;
+  map<string, string> headers = 3;
+  int64 expires_at = 4;
+}
+
+message ReviewMedia {
+  string id = 1;
+  ReviewMediaKind kind = 2;
+  string source_url = 3;
+  string thumbnail_url = 4;
+  string mime_type = 5;
+  int32 width = 6;
+  int32 height = 7;
+  int64 duration_ms = 8;
+  int32 sort_order = 9;
+}
+
+message RatingFeedbackSummary {
+  int32 helpful_count = 1;
+  int32 not_helpful_count = 2;
+  RatingFeedbackVote viewer_vote = 3;
+}
+
+message RatingViewerPermissions {
+  bool can_edit = 1;
+  bool can_delete = 2;
+  bool can_vote = 3;
+  bool can_report = 4;
+}
+
 message Rating {
   string id = 1;
   string gig_id = 2;
   string rater_id = 3;
   string rated_user_id = 4;
   string rater_role = 5;
-
   int32 score = 6;
   string review_text = 7;
-  repeated string photo_urls = 8;
-  repeated string video_urls = 9;
-
-  int64 created_at = 10;
-  UserSummary rater = 11;
+  repeated ReviewMedia media = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+  bool is_edited = 11;
+  UserSummary rater = 12;
+  RatingFeedbackSummary feedback = 13;
+  RatingViewerPermissions viewer_permissions = 14;
 }
 
 message RatingDistribution {
@@ -745,12 +794,39 @@ message SubmitRatingRequest {
   string gig_id = 1;
   int32 score = 2;
   string review_text = 3;
-  repeated string photo_urls = 4;
-  repeated string video_urls = 5;
+  repeated string confirmed_upload_ids = 4;
 }
 
 message SubmitRatingResponse {
   Rating rating = 1;
+}
+
+message UpdateRatingRequest {
+  string rating_id = 1;
+  int32 score = 2;
+  string review_text = 3;
+  repeated string confirmed_upload_ids = 4;
+}
+
+message UpdateRatingResponse {
+  Rating rating = 1;
+}
+
+message DeleteRatingRequest {
+  string rating_id = 1;
+}
+
+message DeleteRatingResponse {
+  bool success = 1;
+}
+
+message SetRatingFeedbackRequest {
+  string rating_id = 1;
+  RatingFeedbackVote vote = 2;
+}
+
+message SetRatingFeedbackResponse {
+  RatingFeedbackSummary feedback = 1;
 }
 
 message GetGigRatingsRequest {
@@ -792,27 +868,36 @@ message GetUserRatingSummaryResponse {
 }
 
 message InitiateReviewMediaUploadRequest {
-  string filename = 1;
-  int64 file_size = 2;
-  string content_type = 3;
-  ReviewMediaKind media_kind = 4;
+  ReviewMediaKind media_kind = 1;
+  ReviewUploadAssetSpec source_spec = 2;
+  ReviewUploadAssetSpec thumbnail_spec = 3;
 }
 
 message InitiateReviewMediaUploadResponse {
-  string upload_id = 1;
-  string upload_url = 2;
-  map<string, string> headers = 3;
-  int64 expires_at = 4;
+  ReviewUploadTarget source_upload = 1;
+  ReviewUploadTarget thumbnail_upload = 2;
 }
 
 message ConfirmReviewMediaUploadRequest {
-  string upload_id = 1;
-  string etag = 2;
+  ReviewMediaKind media_kind = 1;
+  string source_upload_id = 2;
+  string source_etag = 3;
+  string thumbnail_upload_id = 4;
+  string thumbnail_etag = 5;
 }
 
 message ConfirmReviewMediaUploadResponse {
-  string media_url = 1;
-  string thumbnail_url = 2;
+  string confirmed_upload_id = 1;
+  ReviewMedia media = 2;
+}
+
+message GetMyReviewForGigRequest {
+  string gig_id = 1;
+}
+
+message GetMyReviewForGigResponse {
+  bool found = 1;
+  Rating rating = 2;
 }
 
 // --- Discovery ---

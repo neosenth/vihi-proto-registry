@@ -58,6 +58,8 @@ service InteractionService {
   rpc ReportContent(ReportContentRequest) returns (ReportContentResponse);
   // Report a comment
   rpc ReportComment(ReportCommentRequest) returns (ReportCommentResponse);
+  // Report a rating/review
+  rpc ReportRating(ReportRatingRequest) returns (ReportRatingResponse);
   // Report a User
   rpc ReportUser(ReportUserRequest) returns (ReportUserResponse);
 
@@ -399,6 +401,17 @@ message ReportCommentRequest {
 }
 
 message ReportCommentResponse {
+  bool success = 1;
+  string report_id = 2;
+}
+
+message ReportRatingRequest {
+  string rating_id = 1;
+  ContentReportReason reason = 2;
+  string details = 3;
+}
+
+message ReportRatingResponse {
   bool success = 1;
   string report_id = 2;
 }
