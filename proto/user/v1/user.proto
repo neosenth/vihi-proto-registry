@@ -4,7 +4,6 @@ package user.v1;
 
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/user/v1;userv1";
 
-import "common/v1/errors.proto";
 import "common/v1/pagination.proto";
 
 // User service definition
@@ -119,6 +118,9 @@ service UserService {
   // Presence owns global app activity status ("online anywhere in app").
   rpc GetActivityStatusSettings(GetActivityStatusSettingsRequest) returns (GetActivityStatusSettingsResponse);
   rpc UpdateActivityStatusSettings(UpdateActivityStatusSettingsRequest) returns (UpdateActivityStatusSettingsResponse);
+  // Feed discovery settings own nearby gig filtering preferences.
+  rpc GetFeedDiscoverySettings(GetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
+  rpc UpdateFeedDiscoverySettings(UpdateFeedDiscoverySettingsRequest) returns (UpdateFeedDiscoverySettingsResponse);
   rpc PresenceStream(stream PresenceCommand) returns (stream PresenceEvent);
 }
 
@@ -837,6 +839,27 @@ message UpdateActivityStatusSettingsRequest {
 
 message UpdateActivityStatusSettingsResponse {
   ActivityStatusSettings settings = 1;
+}
+
+// ==================== FEED DISCOVERY SETTINGS ====================
+
+message FeedDiscoverySettings {
+  bool show_only_nearby_gigs = 1;
+  int32 gig_radius_km = 2;
+}
+
+message GetFeedDiscoverySettingsRequest {}
+
+message GetFeedDiscoverySettingsResponse {
+  FeedDiscoverySettings settings = 1;
+}
+
+message UpdateFeedDiscoverySettingsRequest {
+  FeedDiscoverySettings settings = 1;
+}
+
+message UpdateFeedDiscoverySettingsResponse {
+  FeedDiscoverySettings settings = 1;
 }
 
 enum PresenceState {
