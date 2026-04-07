@@ -144,6 +144,8 @@ service InternalUserService {
   rpc GetFollowers(GetFollowersRequest) returns (GetFollowersResponse);
   // GetFollowing returns users whom the given user_id is following (service-to-service only; e.g. feed service for following feed).
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
+  // GetFeedDiscoverySettings returns the persisted nearby-gig preference for a user (service-to-service only).
+  rpc GetFeedDiscoverySettings(InternalGetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
   // GetPresenceEntries bypasses viewer privacy visibility rules for backend-only decisions
   // such as push suppression and other system workflows.
   rpc GetPresenceEntries(GetPresenceEntriesRequest) returns (GetPresenceEntriesResponse);
@@ -849,6 +851,10 @@ message FeedDiscoverySettings {
 }
 
 message GetFeedDiscoverySettingsRequest {}
+
+message InternalGetFeedDiscoverySettingsRequest {
+  string user_id = 1;
+}
 
 message GetFeedDiscoverySettingsResponse {
   FeedDiscoverySettings settings = 1;

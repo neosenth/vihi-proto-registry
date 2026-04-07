@@ -244,6 +244,7 @@ message GetForYouFeedResponse {
 message GetFollowingFeedRequest {
   common.v1.PaginationRequest pagination = 1;
   bool include_seen = 2;
+  Location user_location = 3;
 }
 
 message GetFollowingFeedResponse {
