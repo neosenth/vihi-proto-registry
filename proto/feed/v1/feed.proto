@@ -21,6 +21,10 @@ service FeedService {
   // ==================== DISCOVERY FEEDS ====================
   // Get content from a specific creator
   rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
+  // Get zero-query curated discover home.
+  rpc GetDiscoverHome(GetDiscoverHomeRequest) returns (GetDiscoverHomeResponse);
+  // Get one discover section with pagination for "See all" flows.
+  rpc GetDiscoverSection(GetDiscoverSectionRequest) returns (GetDiscoverSectionResponse);
   // Get current user's bookmarked content (auth required).
   rpc GetBookmarkFeed(GetBookmarkFeedRequest) returns (GetBookmarkFeedResponse);
   // Get gigs posted by creator_id (own or viewed user). Auth required.
@@ -225,6 +229,38 @@ enum ContentType {
   CONTENT_TYPE_CATEGORY = 5;
 }
 
+enum DiscoverSectionType {
+  DISCOVER_SECTION_TYPE_UNSPECIFIED = 0;
+  DISCOVER_SECTION_TYPE_URGENT_GIGS = 1;
+  DISCOVER_SECTION_TYPE_NEARBY_GIGS = 2;
+  DISCOVER_SECTION_TYPE_REMOTE_AND_HYBRID_GIGS = 3;
+  DISCOVER_SECTION_TYPE_VIDEOS = 4;
+  DISCOVER_SECTION_TYPE_PEOPLE = 5;
+  DISCOVER_SECTION_TYPE_TOPICS = 6;
+}
+
+enum DiscoverHomeNoticeType {
+  DISCOVER_HOME_NOTICE_TYPE_UNSPECIFIED = 0;
+  DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION = 1;
+  DISCOVER_HOME_NOTICE_TYPE_LOCATION_STALE = 2;
+  DISCOVER_HOME_NOTICE_TYPE_NO_NEARBY_GIGS = 3;
+}
+
+message DiscoverHomeNotice {
+  DiscoverHomeNoticeType type = 1;
+  string title = 2;
+  string message = 3;
+}
+
+message DiscoverSection {
+  DiscoverSectionType type = 1;
+  string title = 2;
+  bool has_more = 3;
+  repeated FeedItem feed_items = 4;
+  repeated CreatorSummary creators = 5;
+  repeated HashtagSummary hashtags = 6;
+}
+
 // ==================== FOR YOU FEED ====================
 
 message GetForYouFeedRequest {
@@ -290,6 +326,28 @@ message GetCreatorFeedRequest {
 message GetCreatorFeedResponse {
   repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message GetDiscoverHomeRequest {
+  Location user_location = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message GetDiscoverHomeResponse {
+  repeated DiscoverSection sections = 1;
+  DiscoverHomeNotice notice = 2;
+}
+
+message GetDiscoverSectionRequest {
+  DiscoverSectionType section_type = 1;
+  Location user_location = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+
+message GetDiscoverSectionResponse {
+  DiscoverSection section = 1;
+  common.v1.PaginationResponse pagination = 2;
+  DiscoverHomeNotice notice = 3;
 }
 
 message GetBookmarkFeedRequest {
