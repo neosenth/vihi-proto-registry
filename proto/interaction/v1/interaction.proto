@@ -486,6 +486,7 @@ message ContentEvent {
   int64 timestamp = 3;            // Client timestamp (Unix ms)
   int32 playback_position_ms = 4; // Position in playback when event occurred
   map<string, string> metadata = 5;  // Event-specific data (e.g., seek_to, hashtag_name)
+  optional string view_id = 6;    // Active tracked view_id when available
 }
 
 message TrackContentEventRequest {
