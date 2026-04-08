@@ -20,14 +20,36 @@ message GetRecommendationsRequest {
   int32 limit = 2;
   repeated string exclude_content_ids = 3;
   FeedType feed_type = 4;
+  Location viewer_location = 5;
+  RankingSurface surface = 6;
+  DiscoveryPolicyContext discovery_policy = 7;
+  repeated string candidate_content_ids = 8;
+  bool include_score_breakdown = 9;
+  string request_id = 10;
 }
 
 message GetRecommendationsResponse {
   repeated ScoredContent contents = 1;
+  string model_version = 2;
+  bool used_fallback_features = 3;
 }
 
 message ScoredContent {
   string content_id = 1;
   double score = 2;
   map<string, double> score_breakdown = 3; // Debug info (e.g., {"affinity": 0.8, "recency": 0.5})
+}
+
+enum RankingSurface {
+  RANKING_SURFACE_UNSPECIFIED = 0;
+  RANKING_SURFACE_FOR_YOU_MIXED = 1;
+  RANKING_SURFACE_FOLLOWING = 2;
+  RANKING_SURFACE_DISCOVER_HOME_GIGS = 3;
+  RANKING_SURFACE_DISCOVER_HOME_VIDEOS = 4;
+  RANKING_SURFACE_SEARCH_CONTENT = 5;
+}
+
+message DiscoveryPolicyContext {
+  bool show_only_nearby_gigs = 1;
+  int32 gig_radius_km = 2;
 }
