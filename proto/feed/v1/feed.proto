@@ -143,7 +143,7 @@ message FeedItem {
 message GigSummary {
   string gig_id = 1;
   string title = 2;
-  repeated string tags = 3;
+  reserved 3; // tags removed; use content hashtags instead.
   // Poster's expected price in smallest unit (e.g., paisa).
   int64 estimated_price = 4;
   // Final agreed price once quoter is hired; 0 when no active hire.
@@ -151,9 +151,9 @@ message GigSummary {
   string currency = 6;
   string gig_status = 7;
   int32 quote_count = 8;
-  string gig_type = 9;
+  gig.v1.GigType gig_type = 9;
   string location_name = 10;
-  int64 deadline = 11;
+  reserved 11; // deadline removed.
   gig.v1.GigUrgency urgency = 12;
   // User-specific quote state for the current authenticated viewer.
   bool has_quote = 13;

@@ -5,6 +5,7 @@ package ai.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
 
 import "common/v1/pagination.proto";
+import "gig/v1/gig.proto";
 
 // AIService provides asynchronous AI analysis. Gig-post video analysis extracts
 // task metadata from videos for creating gig posts.
@@ -33,20 +34,6 @@ enum GigPostVideoAnalysisGigStatus {
   GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED = 3;
   GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED = 4;
   GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED = 5;
-}
-
-enum Gigsite {
-  GIGSITE_UNSPECIFIED = 0;
-  GIGSITE_ONSITE = 1;
-  GIGSITE_OFFSITE = 2;
-  GIGSITE_HYBRID = 3;
-}
-
-enum Urgency {
-  URGENCY_UNSPECIFIED = 0;
-  URGENCY_URGENT = 1;
-  URGENCY_HIGH_PRIORITY = 2;
-  URGENCY_REGULAR = 3;
 }
 
 // ============================================================
@@ -168,11 +155,11 @@ message TaskAnalysisResult {
   // ISO currency code (normalized uppercase, e.g. INR, USD, AED).
   string currency = 5;
 
-  // Canonical JSON array of inferred keyword strings.
-  repeated string tags = 6;
-  // Canonical values: onsite | offsite | hybrid.
-  Gigsite gigsite = 7;
+  // Canonical JSON array of inferred hashtag strings without '#'.
+  repeated string hashtags = 6;
+  // Canonical values: onsite | remote | hybrid.
+  gig.v1.GigType gig_type = 7;
   string estimated_duration = 8;
   // Canonical values: urgent | high_priority | regular.
-  Urgency urgency = 9;
+  gig.v1.GigUrgency urgency = 9;
 }
