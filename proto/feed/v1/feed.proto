@@ -30,7 +30,7 @@ service FeedService {
   rpc GetBookmarkFeed(GetBookmarkFeedRequest) returns (GetBookmarkFeedResponse);
   // Get gigs posted by creator_id (own or viewed user). Auth required.
   rpc GetGigPostedFeed(GetGigPostedFeedRequest) returns (GetGigPostedFeedResponse);
-  // Get gigs completed by user_id as worker (own or viewed user). Auth required.
+  // Get gigs completed by user_id as the hired pro on someone else's gig (own or viewed user). Auth required.
   rpc GetGigDoneFeed(GetGigDoneFeedRequest) returns (GetGigDoneFeedResponse);
   // Discovery (calls InternalVideoService, returns FeedItem with interaction + user data)
   rpc GetContentByHashtag(GetContentByHashtagRequest) returns (GetContentByHashtagResponse);
@@ -373,9 +373,9 @@ message GetGigPostedFeedResponse {
 }
 
 message GetGigDoneFeedRequest {
-  string user_id = 1;  // Required - whose completed gigs to show (own or viewed user)
+  string user_id = 1;  // Required - whose completed gigs as the hired pro to show (own or viewed user)
   common.v1.PaginationRequest pagination = 2;
-  optional string status_filter = 3;  // ORDER_STATUS_ACTIVE, COMPLETED, etc.
+  optional string status_filter = 3;  // Optional legacy request field; GetGigDoneFeed always returns completed gigs as the hired pro.
 }
 
 message GetGigDoneFeedResponse {

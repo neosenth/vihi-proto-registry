@@ -720,7 +720,7 @@ message GetProfileSharePreviewResponse {
   int64 follower_count = 6;
   float avg_rating = 7;
   int32 total_ratings = 8;
-  int32 gigs_done = 9;
+  int32 gigs_count = 9;  // Combined profile gigs counter: posted gigs + gigs completed as the hired pro.
 }
 
 // SearchUsers

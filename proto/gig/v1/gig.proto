@@ -50,6 +50,7 @@ service GigService {
   rpc GetRatingById(GetRatingByIdRequest) returns (GetRatingByIdResponse);
   rpc GetUserRatings(GetUserRatingsRequest) returns (GetUserRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
+  rpc GetUserGigSummary(GetUserGigSummaryRequest) returns (GetUserGigSummaryResponse);
   rpc GetMyReviewForGig(GetMyReviewForGigRequest) returns (GetMyReviewForGigResponse);
 
   // Discovery
@@ -67,9 +68,11 @@ service InternalGigService {
   rpc ValidateGigPostReservation(ValidateGigPostReservationRequest) returns (ValidateGigPostReservationResponse);
   // For feed-service GetGigPostedFeed. Accepts user_id in request.
   rpc ListMyPostedGigs(ListMyPostedGigsInternalRequest) returns (ListMyPostedGigsResponse);
-  // For feed-service GetGigDoneFeed. Accepts user_id in request.
+  // For feed-service GetGigDoneFeed. Accepts user_id in request and returns only gigs completed by the user as the hired pro.
+  rpc ListCompletedGigsAsPro(ListCompletedGigsAsProRequest) returns (ListCompletedGigsAsProResponse);
+  // Generic order listing for service-to-service consumers. Accepts user_id in request.
   rpc ListMyOrders(ListMyOrdersInternalRequest) returns (ListMyOrdersResponse);
-  // Batch get gigs by gig IDs (for GetGigDoneFeed: order -> gig -> content_id).
+  // Batch get gigs by gig IDs.
   rpc BatchGetGigsByGigIds(BatchGetGigsByGigIdsRequest) returns (BatchGetGigsByGigIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
@@ -360,6 +363,13 @@ message UserRatingSummary {
   RatingDistribution distribution = 8;
 }
 
+message UserGigSummary {
+  string user_id = 1;
+  int32 posted_gigs_count = 2;
+  int32 completed_gigs_as_pro_count = 3;
+  int32 gigs_count = 4;
+}
+
 message WorkflowAction {
   GigWorkflowActionType action_type = 1;
   string label = 2;
@@ -538,6 +548,16 @@ message ListMyPostedGigsInternalRequest {
 }
 
 message ListMyPostedGigsResponse {
+  repeated Gig gigs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message ListCompletedGigsAsProRequest {
+  string user_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message ListCompletedGigsAsProResponse {
   repeated Gig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
@@ -866,6 +886,14 @@ message GetUserRatingSummaryRequest {
 
 message GetUserRatingSummaryResponse {
   UserRatingSummary summary = 1;
+}
+
+message GetUserGigSummaryRequest {
+  string user_id = 1;
+}
+
+message GetUserGigSummaryResponse {
+  UserGigSummary summary = 1;
 }
 
 message InitiateReviewMediaUploadRequest {
