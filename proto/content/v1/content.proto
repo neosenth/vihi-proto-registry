@@ -5,6 +5,7 @@ package content.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
 
 import "common/v1/pagination.proto";
+import "gig/v1/gig.proto";
 
 service ContentService {
   rpc CreateContentDraft(CreateContentDraftRequest) returns (CreateContentDraftResponse);
@@ -77,7 +78,7 @@ message GigExtensionSummary {
   int64 accepted_price = 5;
   string gig_status = 6;
   int32 quote_count = 7;
-  string urgency = 8;
+  gig.v1.GigUrgency urgency = 8;
   string location_name = 9;
 }
 

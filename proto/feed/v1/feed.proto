@@ -5,6 +5,7 @@ package feed.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
 
 import "common/v1/pagination.proto";
+import "gig/v1/gig.proto";
 
 // FeedService provides personalized content feeds with location-aware recommendations.
 service FeedService {
@@ -153,7 +154,7 @@ message GigSummary {
   string gig_type = 9;
   string location_name = 10;
   int64 deadline = 11;
-  string urgency = 12;
+  gig.v1.GigUrgency urgency = 12;
   // User-specific quote state for the current authenticated viewer.
   bool has_quote = 13;
   string my_quote_id = 14;

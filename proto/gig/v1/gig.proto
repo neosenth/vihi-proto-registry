@@ -61,6 +61,7 @@ service GigService {
 service InternalGigService {
   rpc GetGigByContentId(GetGigByContentIdRequest) returns (GetGigByContentIdResponse);
   rpc BatchGetGigsByContentIds(BatchGetGigsByContentIdsRequest) returns (BatchGetGigsByContentIdsResponse);
+  rpc ListPriorityGigCandidates(ListPriorityGigCandidatesRequest) returns (ListPriorityGigCandidatesResponse);
   // Batch quote-state lookup for a quoter across multiple gigs (service-to-service).
   rpc BatchGetQuoteStatesByQuoter(BatchGetQuoteStatesByQuoterRequest) returns (BatchGetQuoteStatesByQuoterResponse);
   rpc ValidateGigPostReservation(ValidateGigPostReservationRequest) returns (ValidateGigPostReservationResponse);
@@ -94,9 +95,9 @@ enum GigType {
 
 enum GigUrgency {
   GIG_URGENCY_UNSPECIFIED = 0;
-  GIG_URGENCY_NORMAL = 1;
-  GIG_URGENCY_URGENT = 2;
-  GIG_URGENCY_FLEXIBLE = 3;
+  GIG_URGENCY_REGULAR = 1;
+  GIG_URGENCY_HIGH_PRIORITY = 2;
+  GIG_URGENCY_URGENT = 3;
 }
 
 enum OrderStatus {
@@ -406,7 +407,7 @@ message WorkflowRibbonItem {
   string state_label = 11;
   string media_url = 12;
   string content_id = 13;
-  bool is_urgent = 14;
+  GigUrgency urgency = 14;
   string location_name = 15;
   int64 scheduled_time = 16;
   int64 price = 17;
@@ -436,7 +437,7 @@ message GigSummary {
   string gig_type = 9;
   string location_name = 10;
   int64 deadline = 11;
-  string urgency = 12;
+  GigUrgency urgency = 12;
   string content_id = 13;
 }
 
@@ -945,6 +946,17 @@ message BatchGetGigsByContentIdsRequest {
 
 message BatchGetGigsByContentIdsResponse {
   map<string, Gig> gigs = 1;
+}
+
+message ListPriorityGigCandidatesRequest {
+  double viewer_lat = 1;
+  double viewer_lng = 2;
+  double radius_km = 3;
+  int32 limit = 4;
+}
+
+message ListPriorityGigCandidatesResponse {
+  repeated Gig gigs = 1;
 }
 
 message BatchGetQuoteStatesByQuoterRequest {
