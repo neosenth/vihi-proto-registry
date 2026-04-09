@@ -163,13 +163,16 @@ message TaskAnalysisResult {
   string title = 2;
   string description = 3;
 
-  // Estimated amount in smallest currency unit.
+  // Estimated amount in whole user-facing currency units (e.g. 1200 INR).
   int64 estimated_price = 4;
   // ISO currency code (normalized uppercase, e.g. INR, USD, AED).
   string currency = 5;
 
+  // Canonical JSON array of inferred keyword strings.
   repeated string tags = 6;
+  // Canonical values: onsite | offsite | hybrid.
   Gigsite gigsite = 7;
   string estimated_duration = 8;
+  // Canonical values: urgent | high_priority | regular.
   Urgency urgency = 9;
 }
