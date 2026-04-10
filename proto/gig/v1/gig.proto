@@ -21,6 +21,7 @@ service GigService {
   rpc WithdrawQuote(WithdrawQuoteRequest) returns (WithdrawQuoteResponse);
   rpc GetGigQuotes(GetGigQuotesRequest) returns (GetGigQuotesResponse);
   rpc GetMyQuotes(GetMyQuotesRequest) returns (GetMyQuotesResponse);
+  rpc ListMyReceivedQuoteGigs(ListMyReceivedQuoteGigsRequest) returns (ListMyReceivedQuoteGigsResponse);
   rpc AcceptQuote(AcceptQuoteRequest) returns (AcceptQuoteResponse);
   rpc RejectQuote(RejectQuoteRequest) returns (RejectQuoteResponse);
   rpc BatchGetQuoteNotificationViews(BatchGetQuoteNotificationViewsRequest) returns (BatchGetQuoteNotificationViewsResponse);
@@ -173,6 +174,12 @@ enum QuoteBadge {
   QUOTE_BADGE_UNSPECIFIED = 0;
   QUOTE_BADGE_BEST_MATCH = 1;
   QUOTE_BADGE_HIGHLY_RATED = 2;
+}
+
+enum ReceivedQuoteGigState {
+  RECEIVED_QUOTE_GIG_STATE_UNSPECIFIED = 0;
+  RECEIVED_QUOTE_GIG_STATE_PENDING = 1;
+  RECEIVED_QUOTE_GIG_STATE_ACCEPTED = 2;
 }
 
 enum QuoteDetailActionState {
@@ -594,6 +601,29 @@ message GetMyQuotesRequest {
 message GetMyQuotesResponse {
   repeated Quote quotes = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message ListMyReceivedQuoteGigsRequest {
+  optional ReceivedQuoteGigState state_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+
+message ReceivedQuoteGigSummary {
+  string gig_id = 1;
+  string content_id = 2;
+  string gig_title = 3;
+  string gig_media_url = 4;
+  ReceivedQuoteGigState state = 5;
+  int32 active_quote_count = 6;
+  int64 best_quote_amount = 7;
+  string currency = 8;
+  int64 latest_quote_at = 9;
+}
+
+message ListMyReceivedQuoteGigsResponse {
+  repeated ReceivedQuoteGigSummary gigs = 1;
+  common.v1.PaginationResponse pagination = 2;
+  int32 pending_gig_count = 3;
 }
 
 message AcceptQuoteRequest {
