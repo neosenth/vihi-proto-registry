@@ -20,6 +20,7 @@ message SearchRequest {
   string query = 1;                    // Search term
   repeated SearchType types = 2;       // Filter by entity type (empty = all types)
   common.v1.PaginationRequest pagination = 3;
+  bool include_all_type_summary = 4;
 }
 
 // SearchType specifies which entity types to search

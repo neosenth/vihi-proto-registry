@@ -624,6 +624,7 @@ message ListMyReceivedQuoteGigsResponse {
   repeated ReceivedQuoteGigSummary gigs = 1;
   common.v1.PaginationResponse pagination = 2;
   int32 pending_gig_count = 3;
+  int64 total_gig_count = 4;
 }
 
 message AcceptQuoteRequest {

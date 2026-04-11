@@ -427,6 +427,7 @@ message SearchHashtagsRequest {
 
 message SearchHashtagsResponse {
   repeated HashtagSummary hashtags = 1;
+  int64 total_count = 2;
 }
 
 message GetFeedItemRequest {
