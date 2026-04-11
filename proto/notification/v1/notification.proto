@@ -44,6 +44,7 @@ enum NotificationKind {
   NOTIFICATION_KIND_SMART_GIG = 16;
   NOTIFICATION_KIND_VIDEO_WORKFLOW = 17;
   NOTIFICATION_KIND_SYSTEM = 18;
+  NOTIFICATION_KIND_NEW_POST = 19;
 
   reserved 15;
   reserved "NOTIFICATION_KIND_GIG_HAPPY_CODE";
@@ -151,6 +152,7 @@ message NotificationPreferences {
   bool new_gig_postings = 13;
   bool quote_status_updates = 14;
   bool newsletter = 15;
+  bool new_post_notifications = 16;
 }
 
 message GetPreferencesRequest {}

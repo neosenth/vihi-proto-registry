@@ -65,6 +65,8 @@ service InternalFeedService {
   rpc GetSharePreview(GetSharePreviewRequest) returns (GetSharePreviewResponse);
   // Get one canonical feed item by content_id for internal consumers.
   rpc GetFeedItemByContentId(GetFeedItemByContentIdRequest) returns (GetFeedItemByContentIdResponse);
+  // Get ranked, policy-filtered notification recipients for one published content item.
+  rpc GetNotificationRecipientsForContent(GetNotificationRecipientsForContentRequest) returns (GetNotificationRecipientsForContentResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -537,4 +539,29 @@ message GetFeedItemByContentIdRequest {
 
 message GetFeedItemByContentIdResponse {
   FeedItem item = 1;
+}
+
+enum NotificationRecipientLane {
+  NOTIFICATION_RECIPIENT_LANE_UNSPECIFIED = 0;
+  NOTIFICATION_RECIPIENT_LANE_FOLLOWING = 1;
+  NOTIFICATION_RECIPIENT_LANE_INTEREST = 2;
+}
+
+message GetNotificationRecipientsForContentRequest {
+  string content_id = 1;
+  optional int32 following_limit = 2;
+  optional int32 interest_limit = 3;
+  optional int32 total_limit = 4;
+}
+
+message NotificationRecipient {
+  string user_id = 1;
+  double score = 2;
+  NotificationRecipientLane lane = 3;
+}
+
+message GetNotificationRecipientsForContentResponse {
+  repeated NotificationRecipient recipients = 1;
+  string model_version = 2;
+  bool used_fallback_features = 3;
 }

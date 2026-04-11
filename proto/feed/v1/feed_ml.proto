@@ -11,6 +11,8 @@ service FeedMLService {
   // Get personalized recommendations
   // Note: Data ingestion (indexing, user profiles) happens via NATS consumers
   rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
+  // Rank likely recipients for a newly published content item.
+  rpc RankNotificationRecipients(RankNotificationRecipientsRequest) returns (RankNotificationRecipientsResponse);
 }
 
 // ==================== RECOMMENDATION MESSAGES ====================
@@ -49,7 +51,33 @@ enum RankingSurface {
   RANKING_SURFACE_SEARCH_CONTENT = 5;
 }
 
+enum NotificationRankingSurface {
+  NOTIFICATION_RANKING_SURFACE_UNSPECIFIED = 0;
+  NOTIFICATION_RANKING_SURFACE_NEW_POST_FOLLOWING = 1;
+  NOTIFICATION_RANKING_SURFACE_NEW_POST_INTEREST = 2;
+}
+
 message DiscoveryPolicyContext {
   bool show_only_nearby_gigs = 1;
   int32 gig_radius_km = 2;
+}
+
+message RankNotificationRecipientsRequest {
+  string content_id = 1;
+  string creator_id = 2;
+  NotificationRankingSurface surface = 3;
+  int32 limit = 4;
+  repeated string exclude_user_ids = 5;
+}
+
+message ScoredNotificationRecipient {
+  string user_id = 1;
+  double score = 2;
+  NotificationRecipientLane lane = 3;
+}
+
+message RankNotificationRecipientsResponse {
+  repeated ScoredNotificationRecipient recipients = 1;
+  string model_version = 2;
+  bool used_fallback_features = 3;
 }
