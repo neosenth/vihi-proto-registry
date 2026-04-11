@@ -159,6 +159,15 @@ message WorkflowViewUpdated {
 
 // ==================== CONVERSATIONS ====================
 
+message ConversationWorkflowSummary {
+  int32 live_workflow_count = 1;
+  int32 ongoing_workflow_count = 2;
+  int32 attention_workflow_count = 3;
+  gig.v1.GigWorkflowState top_workflow_state = 4;
+  bool top_requires_attention = 5;
+  int64 top_updated_at = 6;
+}
+
 message Conversation {
   string id = 1;
   ConversationType type = 2;
@@ -168,12 +177,19 @@ message Conversation {
   int64 created_at = 6;
   int64 updated_at = 7;
   optional string gig_id = 8;       // Set for gig-related DMs (client–quoter)
+  ConversationWorkflowSummary workflow_summary = 9;
 }
 
 enum ConversationType {
   CONVERSATION_TYPE_UNSPECIFIED = 0;
   CONVERSATION_TYPE_DIRECT = 1;
   CONVERSATION_TYPE_GROUP = 2;  // Future
+}
+
+enum ConversationListScope {
+  CONVERSATION_LIST_SCOPE_UNSPECIFIED = 0;
+  CONVERSATION_LIST_SCOPE_ALL = 1;
+  CONVERSATION_LIST_SCOPE_GIGS = 2;
 }
 
 message Participant {
@@ -188,6 +204,8 @@ message Participant {
 
 message GetConversationsRequest {
   common.v1.PaginationRequest pagination = 1;
+  bool unread_only = 2;
+  ConversationListScope scope = 3;
 }
 
 message GetConversationsResponse {
