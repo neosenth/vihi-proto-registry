@@ -13,6 +13,9 @@ service SearchService {
   
   // Autocomplete search suggestions (future enhancement)
   rpc SearchAutocomplete(SearchAutocompleteRequest) returns (SearchAutocompleteResponse);
+
+  // Popular full search queries derived from recorded search analytics.
+  rpc GetPopularSearches(GetPopularSearchesRequest) returns (GetPopularSearchesResponse);
 }
 
 // SearchRequest contains the search query and filters
@@ -106,4 +109,17 @@ message SearchAutocompleteRequest {
 // SearchAutocompleteResponse contains autocomplete suggestions
 message SearchAutocompleteResponse {
   repeated string suggestions = 1;     // List of suggestions
+}
+
+message GetPopularSearchesRequest {
+  int32 limit = 1;                      // Max number of popular queries
+}
+
+message PopularSearchSummary {
+  string query = 1;
+  int64 use_count = 2;
+}
+
+message GetPopularSearchesResponse {
+  repeated PopularSearchSummary searches = 1;
 }
