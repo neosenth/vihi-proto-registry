@@ -144,6 +144,8 @@ service InternalUserService {
   rpc GetFollowers(GetFollowersRequest) returns (GetFollowersResponse);
   // GetFollowing returns users whom the given user_id is following (service-to-service only; e.g. feed service for following feed).
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
+  // BatchGetFollowRelationships returns follow state in both directions between the viewer and targets.
+  rpc BatchGetFollowRelationships(BatchGetFollowRelationshipsRequest) returns (BatchGetFollowRelationshipsResponse);
   // GetFeedDiscoverySettings returns the persisted nearby-gig preference for a user (service-to-service only).
   rpc GetFeedDiscoverySettings(InternalGetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
   // GetPresenceEntries bypasses viewer privacy visibility rules for backend-only decisions
@@ -309,6 +311,21 @@ message BatchGetNotificationActorViewsRequest {
 
 message BatchGetNotificationActorViewsResponse {
   repeated NotificationActorView views = 1;
+}
+
+message FollowRelationship {
+  string user_id = 1;
+  bool is_following = 2;
+  bool follows_viewer = 3;
+}
+
+message BatchGetFollowRelationshipsRequest {
+  string viewer_id = 1;
+  repeated string target_user_ids = 2;
+}
+
+message BatchGetFollowRelationshipsResponse {
+  repeated FollowRelationship relationships = 1;
 }
 
 // GetUsersBatch (internal only)

@@ -172,6 +172,7 @@ message CreatorSummary {
   reserved 5;
   reserved "is_verified";
   bool is_following = 6;
+  bool follows_viewer = 7;
 }
 
 // Sound/music info
