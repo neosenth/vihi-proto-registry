@@ -24,6 +24,7 @@ message SearchRequest {
   repeated SearchType types = 2;       // Filter by entity type (empty = all types)
   common.v1.PaginationRequest pagination = 3;
   bool include_all_type_summary = 4;
+  bool skip_analytics = 5;             // True for suggestion/typeahead flows that should not affect popular searches
 }
 
 // SearchType specifies which entity types to search
@@ -122,4 +123,5 @@ message PopularSearchSummary {
 
 message GetPopularSearchesResponse {
   repeated PopularSearchSummary searches = 1;
+  int64 total = 2;
 }
