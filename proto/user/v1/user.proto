@@ -198,7 +198,40 @@ message User {
   int64 deletion_scheduled_at = 24; // When account will be deleted (only set if deletion_pending)
   int64 follower_count = 25;        // Number of followers (maintained by database triggers)
   int64 following_count = 26;       // Number of users being followed (maintained by database triggers)
-  bool verified = 27;               // True if user has verified their account (admin-only field)
+  reserved 27;
+  reserved "verified";
+}
+
+// Internal/admin user message. Mirrors the full user model and keeps internal
+// verification state available only for backend/admin use.
+message InternalUser {
+  string id = 1;
+  string username = 2;
+  string email = 3;
+  string phone = 4;
+  string avatar_url = 5;
+  string bio = 6;
+  int64 created_at = 7;
+  int64 updated_at = 8;
+  AuthProvider auth_provider = 9;
+  bool can_change_username = 10;
+  int64 next_username_change_at = 11;
+  string first_name = 12;
+  string last_name = 13;
+  Gender gender = 14;
+  string date_of_birth = 15;
+  string country = 16;
+  bool has_password = 17;
+  UserRole role = 18;
+  bool is_banned = 19;
+  int64 banned_until = 20;
+  string ban_reason = 21;
+  bool has_google_linked = 22;
+  bool deletion_pending = 23;
+  int64 deletion_scheduled_at = 24;
+  int64 follower_count = 25;
+  int64 following_count = 26;
+  bool verified = 27;
 }
 
 // User roles for RBAC
@@ -289,11 +322,11 @@ message GetUsersBatchResponse {
 
 // Internal responses (service-to-service only — returns full User with phone, email, etc.)
 message InternalGetUserResponse {
-  User user = 1;
+  InternalUser user = 1;
 }
 
 message InternalGetUsersBatchResponse {
-  repeated User users = 1;
+  repeated InternalUser users = 1;
 }
 
 // GetUserSummaries (client-facing: feed/profile creator display)
@@ -306,7 +339,8 @@ message UserSummary {
   string username = 2;
   string display_name = 3;
   string avatar_url = 4;
-  bool is_verified = 5;
+  reserved 5;
+  reserved "is_verified";
 }
 
 message GetUserSummariesResponse {
@@ -799,7 +833,7 @@ message UpdateUserRoleRequest {
 
 message UpdateUserRoleResponse {
   bool success = 1;
-  User user = 2;
+  InternalUser user = 2;
 }
 
 // Admin Operations - Ban/Unban
@@ -811,7 +845,7 @@ message BanUserRequest {
 
 message BanUserResponse {
   bool success = 1;
-  User user = 2;
+  InternalUser user = 2;
 }
 
 message UnbanUserRequest {
@@ -820,7 +854,7 @@ message UnbanUserRequest {
 
 message UnbanUserResponse {
   bool success = 1;
-  User user = 2;
+  InternalUser user = 2;
 }
 
 // ==================== GLOBAL ACTIVITY STATUS ====================
@@ -974,7 +1008,7 @@ message GetUsersByRoleRequest {
 }
 
 message GetUsersByRoleResponse {
-  repeated User users = 1;
+  repeated InternalUser users = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 

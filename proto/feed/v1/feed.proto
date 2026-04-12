@@ -169,7 +169,8 @@ message CreatorSummary {
   string username = 2;
   string display_name = 3;
   string avatar_url = 4;
-  bool is_verified = 5;
+  reserved 5;
+  reserved "is_verified";
 }
 
 // Sound/music info
