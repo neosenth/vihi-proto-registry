@@ -54,6 +54,9 @@ service InternalVideoService {
   // BatchAddVideoFiles registers multiple processed video files at once
   // More efficient than multiple AddVideoFile calls
   rpc BatchAddVideoFiles(BatchAddVideoFilesRequest) returns (BatchAddVideoFilesResponse);
+
+  // RegisterCaptionTrack registers one generated subtitle/caption artifact.
+  rpc RegisterCaptionTrack(RegisterCaptionTrackRequest) returns (RegisterCaptionTrackResponse);
 }
 
 // ============================================================================
@@ -414,4 +417,19 @@ message VideoFileEntry {
 message BatchAddVideoFilesResponse {
   bool success = 1;
   int32 files_added = 2;
+}
+
+message RegisterCaptionTrackRequest {
+  string video_id = 1;
+  string locale = 2;
+  bool is_source = 3;
+  string file_format = 4;
+  string s3_bucket = 5;
+  string s3_key = 6;
+  string status = 7;
+}
+
+message RegisterCaptionTrackResponse {
+  bool success = 1;
+  string caption_track_id = 2;
 }
