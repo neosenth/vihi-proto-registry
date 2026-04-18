@@ -6,6 +6,7 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/video/v1;videov1";
 
 import "common/v1/errors.proto";
 import "common/v1/pagination.proto";
+import "common/v1/localization.proto";
 
 // Video service definition
 service VideoService {
@@ -315,14 +316,25 @@ message GetProcessingStatusResponse {
 
 message GetPlaybackURLsRequest {
   string video_id = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message GetPlaybackURLsResponse {
   string video_id = 1;
   string hls_url = 3;             // HLS master playlist URL for adaptive streaming
   string thumbnail_url = 4;
+  repeated CaptionTrack caption_tracks = 7;
+  string source_caption_locale = 8;
   reserved 2, 5, 6;
   reserved "qualities", "preview_url", "vtt_url";
+}
+
+message CaptionTrack {
+  string locale = 1;
+  bool is_source = 2;
+  string url = 3;
+  string format = 4;
+  string status = 5;
 }
 
 // ============================================================================

@@ -5,6 +5,7 @@ package content.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
 
 import "common/v1/pagination.proto";
+import "common/v1/localization.proto";
 import "gig/v1/gig.proto";
 
 service ContentService {
@@ -72,7 +73,7 @@ message HashtagSummary {
 
 message GigExtensionSummary {
   string gig_id = 1;
-  string title = 2;
+  common.v1.LocalizedText title = 2;
   string currency = 3;
   int64 estimated_price = 4;
   int64 accepted_price = 5;
@@ -94,19 +95,23 @@ message Content {
   int64 updated_at = 9;
   int64 archived_at = 10;
   int64 tombstoned_at = 11;
-  string caption = 12;
+  reserved 12;
+  reserved "caption";
   repeated string hashtags = 13;
   ContentLocation location = 14;
   repeated string mentions = 15;
+  common.v1.LocalizedText body = 16;
+  optional common.v1.LocalizedText title = 17;
 }
 
 message CreateContentDraftRequest {
   ContentType content_type = 1;
   ContentVisibility visibility = 2;
-  string caption = 3;
+  string body_text = 3;
   repeated string hashtags = 4;
   repeated string mentions = 5;
   ContentLocation location = 6;
+  string source_locale = 7;
 }
 
 message CreateContentDraftResponse {
@@ -115,6 +120,7 @@ message CreateContentDraftResponse {
 
 message GetContentRequest {
   string content_id = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message GetContentResponse {
@@ -137,11 +143,12 @@ message BatchGetNotificationContentViewsResponse {
 message UpdateContentRequest {
   string content_id = 1;
   optional ContentVisibility visibility = 2;
-  optional string caption = 3;
+  optional string body_text = 3;
   repeated string hashtags = 4;
   repeated string mentions = 5;
   ContentLocation location = 6;
   bool clear_location = 7;
+  optional string source_locale = 8;
 }
 
 message UpdateContentResponse {
@@ -161,6 +168,7 @@ message ListCreatorContentRequest {
   common.v1.PaginationRequest pagination = 2;
   optional ContentType content_type_filter = 3;
   optional string requesting_user_id = 4;
+  common.v1.LocaleContext locale_context = 5;
 }
 
 message ListCreatorContentResponse {
@@ -198,6 +206,7 @@ message AttachGigExtensionResponse {
 
 message BatchGetContentsByIdsRequest {
   repeated string content_ids = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message BatchGetContentsByIdsResponse {
@@ -206,6 +215,7 @@ message BatchGetContentsByIdsResponse {
 
 message BatchGetContentsByHeroMediaAssetIdsRequest {
   repeated string media_asset_ids = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message BatchGetContentsByHeroMediaAssetIdsResponse {
@@ -217,6 +227,7 @@ message ListCreatorContentInternalRequest {
   common.v1.PaginationRequest pagination = 2;
   optional ContentType content_type_filter = 3;
   optional string requesting_user_id = 4;
+  common.v1.LocaleContext locale_context = 5;
 }
 
 message ListCreatorContentInternalResponse {
@@ -227,6 +238,7 @@ message ListCreatorContentInternalResponse {
 message SearchContentsRequest {
   string query = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message SearchContentsResponse {
@@ -237,6 +249,7 @@ message SearchContentsResponse {
 message GetContentsByHashtagRequest {
   string hashtag = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetContentsByHashtagResponse {
@@ -249,6 +262,7 @@ message GetContentsByLocationRequest {
   double longitude = 2;
   double radius_km = 3;
   common.v1.PaginationRequest pagination = 4;
+  common.v1.LocaleContext locale_context = 5;
 }
 
 message GetContentsByLocationResponse {

@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/common/v1;commonv1";
+
+// LocaleContext carries the viewer's current app locale for read APIs.
+message LocaleContext {
+  string locale = 1;
+}
+
+enum TranslationAvailability {
+  TRANSLATION_AVAILABILITY_UNSPECIFIED = 0;
+  TRANSLATION_AVAILABILITY_SOURCE = 1;
+  TRANSLATION_AVAILABILITY_TRANSLATED = 2;
+  TRANSLATION_AVAILABILITY_PENDING = 3;
+  TRANSLATION_AVAILABILITY_FAILED = 4;
+}
+
+// LocalizedText gives clients both display and source text so "See Original"
+// can be handled locally without another network request.
+message LocalizedText {
+  string source_locale = 1;
+  string display_locale = 2;
+  string source_text = 3;
+  string display_text = 4;
+  bool is_translated = 5;
+  TranslationAvailability availability = 6;
+}

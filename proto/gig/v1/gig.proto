@@ -5,6 +5,7 @@ package gig.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/gig/v1;gigv1";
 
 import "common/v1/pagination.proto";
+import "common/v1/localization.proto";
 
 // ===================== SERVICE =====================
 
@@ -224,8 +225,8 @@ message Gig {
   string id = 1;
   string client_id = 3;
 
-  string title = 4;
-  string description = 5;
+  common.v1.LocalizedText title = 4;
+  common.v1.LocalizedText description = 5;
   reserved 6; // tags removed; use content hashtags instead.
   GigType gig_type = 7;
   GigUrgency urgency = 8;
@@ -439,7 +440,7 @@ message WorkflowSnapshot {
 // For feed enrichment
 message GigSummary {
   string gig_id = 1;
-  string title = 2;
+  common.v1.LocalizedText title = 2;
   reserved 3; // tags removed; use content hashtags instead.
   int64 estimated_price = 4;
   int64 accepted_price = 5;
@@ -488,6 +489,7 @@ message CreateGigRequest {
   reserved 13 to 16; // removed scheduling/radius fields.
   string estimated_duration = 17;
   string reservation_id = 18;
+  string source_locale = 19;
 }
 
 message CreateGigResponse {
@@ -496,6 +498,7 @@ message CreateGigResponse {
 
 message GetGigRequest {
   string gig_id = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message GetGigResponse {
@@ -517,6 +520,7 @@ message UpdateGigRequest {
   optional string location_name = 12;
   reserved 13 to 16; // removed scheduling/radius fields.
   optional string estimated_duration = 17;
+  optional string source_locale = 18;
 }
 
 message UpdateGigResponse {
@@ -535,12 +539,14 @@ message CancelGigResponse {
 message ListMyPostedGigsRequest {
   optional GigStatus status_filter = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message ListMyPostedGigsInternalRequest {
   string user_id = 1;
   optional GigStatus status_filter = 2;
   common.v1.PaginationRequest pagination = 3;
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message ListMyPostedGigsResponse {
@@ -551,6 +557,7 @@ message ListMyPostedGigsResponse {
 message ListCompletedGigsAsProRequest {
   string user_id = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message ListCompletedGigsAsProResponse {

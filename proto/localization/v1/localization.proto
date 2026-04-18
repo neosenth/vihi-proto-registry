@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package localization.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/localization/v1;localizationv1";
+
+import "common/v1/localization.proto";
+
+service LocalizationService {
+  rpc UpsertTextResource(UpsertTextResourceRequest) returns (UpsertTextResourceResponse);
+  rpc DeleteTextResource(DeleteTextResourceRequest) returns (DeleteTextResourceResponse);
+  rpc ResolveText(ResolveTextRequest) returns (ResolveTextResponse);
+  rpc BatchResolveText(BatchResolveTextRequest) returns (BatchResolveTextResponse);
+  rpc RequestSubtitleJob(RequestSubtitleJobRequest) returns (RequestSubtitleJobResponse);
+  rpc GetSubtitleJob(GetSubtitleJobRequest) returns (GetSubtitleJobResponse);
+}
+
+message TextResourceKey {
+  string resource_type = 1;
+  string resource_id = 2;
+  string field_name = 3;
+}
+
+message UpsertTextResourceRequest {
+  TextResourceKey key = 1;
+  string owner_service = 2;
+  string source_locale = 3;
+  string source_text = 4;
+}
+
+message UpsertTextResourceResponse {
+  TextResourceKey key = 1;
+  string source_locale = 2;
+  string source_text_hash = 3;
+  string status = 4;
+}
+
+message DeleteTextResourceRequest {
+  TextResourceKey key = 1;
+}
+
+message DeleteTextResourceResponse {
+  bool success = 1;
+}
+
+message ResolveTextRequest {
+  TextResourceKey key = 1;
+  common.v1.LocaleContext locale_context = 2;
+}
+
+message ResolveTextResponse {
+  TextResourceKey key = 1;
+  common.v1.LocalizedText text = 2;
+}
+
+message BatchResolveTextItem {
+  TextResourceKey key = 1;
+}
+
+message BatchResolveTextRequest {
+  repeated BatchResolveTextItem items = 1;
+  common.v1.LocaleContext locale_context = 2;
+}
+
+message BatchResolvedText {
+  TextResourceKey key = 1;
+  common.v1.LocalizedText text = 2;
+}
+
+message BatchResolveTextResponse {
+  repeated BatchResolvedText items = 1;
+}
+
+message RequestSubtitleJobRequest {
+  string video_id = 1;
+  string user_id = 2;
+  string source_bucket = 3;
+  string source_key = 4;
+  repeated string requested_locales = 5;
+}
+
+message RequestSubtitleJobResponse {
+  string job_id = 1;
+  string status = 2;
+}
+
+message GetSubtitleJobRequest {
+  string job_id = 1;
+}
+
+message SubtitleTrackStatus {
+  string locale = 1;
+  bool is_source = 2;
+  string status = 3;
+  string url = 4;
+}
+
+message GetSubtitleJobResponse {
+  string job_id = 1;
+  string video_id = 2;
+  string source_locale = 3;
+  string status = 4;
+  string failure_reason = 5;
+  repeated SubtitleTrackStatus tracks = 6;
+}

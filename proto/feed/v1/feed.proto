@@ -5,6 +5,7 @@ package feed.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
 
 import "common/v1/pagination.proto";
+import "common/v1/localization.proto";
 import "gig/v1/gig.proto";
 
 // FeedService provides personalized content feeds with location-aware recommendations.
@@ -98,7 +99,7 @@ message FeedItem {
   // Enriched: playback URLs + caption (feed service calls BatchGetPlaybackURLs).
   optional string hls_url = 4;
   optional string thumbnail_url = 5;
-  optional string caption = 7;      // Content description/caption
+  optional common.v1.LocalizedText body = 7; // Content description/body.
   reserved 6, 8;
   reserved "vtt_url", "preview_url";
 
@@ -144,7 +145,7 @@ message FeedItem {
 // Gig summary for feed (when video is a gig)
 message GigSummary {
   string gig_id = 1;
-  string title = 2;
+  common.v1.LocalizedText title = 2;
   reserved 3; // tags removed; use content hashtags instead.
   // Poster's expected price in smallest unit (e.g., paisa).
   int64 estimated_price = 4;
@@ -275,6 +276,7 @@ message GetForYouFeedRequest {
   Location user_location = 1;  // Current location for proximity ranking
   common.v1.PaginationRequest pagination = 2;
   bool include_seen = 3;       // Include previously seen content (default: false)
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetForYouFeedResponse {
@@ -289,6 +291,7 @@ message GetFollowingFeedRequest {
   common.v1.PaginationRequest pagination = 1;
   bool include_seen = 2;
   Location user_location = 3;
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetFollowingFeedResponse {
@@ -303,6 +306,7 @@ message GetNearbyFeedRequest {
   Location user_location = 1;
   double radius_km = 2;        // Search radius (default: 50km)
   common.v1.PaginationRequest pagination = 3;
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetNearbyFeedResponse {
@@ -318,6 +322,7 @@ message GetTrendingFeedRequest {
   Location user_location = 2;  // Optional: for regional trending
   string country_code = 3;     // Optional: filter by country
   common.v1.PaginationRequest pagination = 4;
+  common.v1.LocaleContext locale_context = 5;
 }
 
 message GetTrendingFeedResponse {
@@ -329,6 +334,7 @@ message GetTrendingFeedResponse {
 message GetCreatorFeedRequest {
   string creator_id = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetCreatorFeedResponse {
@@ -339,6 +345,7 @@ message GetCreatorFeedResponse {
 message GetDiscoverHomeRequest {
   Location user_location = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetDiscoverHomeResponse {
@@ -350,6 +357,7 @@ message GetDiscoverSectionRequest {
   DiscoverSectionType section_type = 1;
   Location user_location = 2;
   common.v1.PaginationRequest pagination = 3;
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetDiscoverSectionResponse {
@@ -361,6 +369,7 @@ message GetDiscoverSectionResponse {
 message GetBookmarkFeedRequest {
   common.v1.PaginationRequest pagination = 1;
   string collection_id = 2;  // Optional - for future bookmark collections
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetBookmarkFeedResponse {
@@ -372,6 +381,7 @@ message GetGigPostedFeedRequest {
   string creator_id = 1;  // Required - whose gigs to show (own or viewed user)
   common.v1.PaginationRequest pagination = 2;
   optional string status_filter = 3;  // GIG_STATUS_OPEN, HIRED, COMPLETED, etc.
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetGigPostedFeedResponse {
@@ -383,6 +393,7 @@ message GetGigDoneFeedRequest {
   string user_id = 1;  // Required - whose completed gigs as the hired pro to show (own or viewed user)
   common.v1.PaginationRequest pagination = 2;
   optional string status_filter = 3;  // Optional legacy request field; GetGigDoneFeed always returns completed gigs as the hired pro.
+  common.v1.LocaleContext locale_context = 4;
 }
 
 message GetGigDoneFeedResponse {
@@ -395,6 +406,7 @@ message GetGigDoneFeedResponse {
 message GetContentByHashtagRequest {
   string hashtag = 1;  // With or without # prefix
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetContentByHashtagResponse {
@@ -408,6 +420,7 @@ message GetContentByLocationRequest {
   double longitude = 2;
   double radius_km = 3;
   common.v1.PaginationRequest pagination = 4;
+  common.v1.LocaleContext locale_context = 5;
 }
 
 message GetContentByLocationResponse {
@@ -419,6 +432,7 @@ message GetContentByLocationResponse {
 message SearchContentRequest {
   string query = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message SearchContentResponse {
@@ -439,6 +453,7 @@ message SearchHashtagsResponse {
 
 message GetFeedItemRequest {
   string content_id = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message GetFeedItemResponse {
@@ -532,7 +547,7 @@ message GetSharePreviewResponse {
   reserved "is_gig";
 
   string thumbnail_url = 1;
-  string caption = 2;
+  common.v1.LocalizedText body = 2;
   string creator_name = 3;
   string creator_avatar_url = 4;
   string app_deep_link = 5;
@@ -545,6 +560,7 @@ message GetSharePreviewResponse {
 message GetFeedItemByContentIdRequest {
   string content_id = 1;
   optional string requesting_user_id = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message GetFeedItemByContentIdResponse {

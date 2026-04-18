@@ -5,6 +5,7 @@ package search.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/search/v1;searchv1";
 
 import "common/v1/pagination.proto";
+import "common/v1/localization.proto";
 
 // Search service definition
 service SearchService {
@@ -25,6 +26,7 @@ message SearchRequest {
   common.v1.PaginationRequest pagination = 3;
   bool include_all_type_summary = 4;
   bool skip_analytics = 5;             // True for suggestion/typeahead flows that should not affect popular searches
+  common.v1.LocaleContext locale_context = 6;
 }
 
 // SearchType specifies which entity types to search
@@ -68,7 +70,7 @@ message UserResult {
 message ContentResult {
   string hero_media_asset_id = 1;
   string user_id = 2;
-  string caption = 3;       // Content caption (user-facing text; aligned with content/feed schema)
+  common.v1.LocalizedText body = 3;
   string thumbnail_url = 4;
   int64 view_count = 5;
   int64 like_count = 6;
