@@ -102,6 +102,9 @@ message Content {
   repeated string mentions = 15;
   common.v1.LocalizedText body = 16;
   optional common.v1.LocalizedText title = 17;
+  string ai_analysis_job_id = 18;
+  string audio_locale_hint = 19;
+  float audio_locale_confidence = 20;
 }
 
 message CreateContentDraftRequest {
@@ -112,6 +115,9 @@ message CreateContentDraftRequest {
   repeated string mentions = 5;
   ContentLocation location = 6;
   string source_locale = 7;
+  string ai_analysis_job_id = 8;
+  string audio_locale_hint = 9;
+  float audio_locale_confidence = 10;
 }
 
 message CreateContentDraftResponse {
@@ -149,6 +155,9 @@ message UpdateContentRequest {
   ContentLocation location = 6;
   bool clear_location = 7;
   optional string source_locale = 8;
+  optional string ai_analysis_job_id = 9;
+  optional string audio_locale_hint = 10;
+  optional float audio_locale_confidence = 11;
 }
 
 message UpdateContentResponse {

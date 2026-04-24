@@ -7,46 +7,52 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
 import "common/v1/pagination.proto";
 import "gig/v1/gig.proto";
 
-// AIService provides asynchronous AI analysis. Gig-post video analysis extracts
-// task metadata from videos for creating gig posts.
+// AIService provides asynchronous media pre-analysis for all post creation flows.
 service AIService {
-  // Gig-post video analysis: Step 1 - Initiate upload to object storage.
-  rpc InitiateGigPostVideoAnalysisUpload(InitiateGigPostVideoAnalysisUploadRequest) returns (InitiateGigPostVideoAnalysisUploadResponse);
+  // Step 1: initiate upload of the compressed, audio-preserving analysis video.
+  rpc InitiatePostMediaAnalysisUpload(InitiatePostMediaAnalysisUploadRequest) returns (InitiatePostMediaAnalysisUploadResponse);
 
-  // Gig-post video analysis: Step 2 - Submit uploaded object for Gemini analysis.
-  rpc SubmitGigPostVideoAnalysis(SubmitGigPostVideoAnalysisRequest) returns (SubmitGigPostVideoAnalysisResponse);
+  // Step 2: submit the uploaded object for Gemini analysis.
+  rpc SubmitPostMediaAnalysis(SubmitPostMediaAnalysisRequest) returns (SubmitPostMediaAnalysisResponse);
 
-  // Gig-post video analysis: Poll a single analysis gig.
-  rpc GetGigPostVideoAnalysisGig(GetGigPostVideoAnalysisGigRequest) returns (GetGigPostVideoAnalysisGigResponse);
+  // Poll a single post media analysis job.
+  rpc GetPostMediaAnalysisJob(GetPostMediaAnalysisJobRequest) returns (GetPostMediaAnalysisJobResponse);
 
-  // Gig-post video analysis: List current user's analysis gigs.
-  rpc ListMyGigPostVideoAnalysisGigs(ListMyGigPostVideoAnalysisGigsRequest) returns (ListMyGigPostVideoAnalysisGigsResponse);
+  // List current user's post media analysis jobs.
+  rpc ListMyPostMediaAnalysisJobs(ListMyPostMediaAnalysisJobsRequest) returns (ListMyPostMediaAnalysisJobsResponse);
 }
 
 // ============================================================
 // Enums
 // ============================================================
 
-enum GigPostVideoAnalysisGigStatus {
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED = 0;
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED = 1;
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING = 2;
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED = 3;
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED = 4;
-  GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED = 5;
+enum PostMediaAnalysisJobType {
+  POST_MEDIA_ANALYSIS_JOB_TYPE_UNSPECIFIED = 0;
+  POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST = 1;
+  POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST = 2;
+}
+
+enum PostMediaAnalysisJobStatus {
+  POST_MEDIA_ANALYSIS_JOB_STATUS_UNSPECIFIED = 0;
+  POST_MEDIA_ANALYSIS_JOB_STATUS_QUEUED = 1;
+  POST_MEDIA_ANALYSIS_JOB_STATUS_PROCESSING = 2;
+  POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED = 3;
+  POST_MEDIA_ANALYSIS_JOB_STATUS_FAILED = 4;
+  POST_MEDIA_ANALYSIS_JOB_STATUS_CANCELLED = 5;
 }
 
 // ============================================================
-// Gig-Post Video Analysis - Upload Flow
+// Upload Flow
 // ============================================================
 
-message InitiateGigPostVideoAnalysisUploadRequest {
-  string filename = 1;
-  int64 file_size = 2;
-  string content_type = 3; // e.g. video/mp4, video/quicktime
+message InitiatePostMediaAnalysisUploadRequest {
+  PostMediaAnalysisJobType job_type = 1;
+  string filename = 2;
+  int64 file_size = 3;
+  string content_type = 4; // e.g. video/mp4, video/quicktime
 }
 
-message InitiateGigPostVideoAnalysisUploadResponse {
+message InitiatePostMediaAnalysisUploadResponse {
   string upload_session_id = 1;
   string upload_url = 2;            // Single-part presigned PUT URL
   string upload_id = 3;             // Multipart upload id
@@ -56,7 +62,7 @@ message InitiateGigPostVideoAnalysisUploadResponse {
   bool is_multipart = 6;
   repeated UploadPart parts = 7;
 
-  // Canonical storage location for submitted object (prefix: ai/gig-post/).
+  // Canonical storage location for submitted object.
   string s3_bucket = 8;
   string s3_key = 9;
 }
@@ -74,49 +80,52 @@ message UploadPartResult {
 }
 
 // ============================================================
-// Gig-Post Video Analysis - Flow
+// Analysis Flow
 // ============================================================
 
-message SubmitGigPostVideoAnalysisRequest {
+message SubmitPostMediaAnalysisRequest {
+  PostMediaAnalysisJobType job_type = 1;
+
   // Object location from initiate response.
-  string s3_bucket = 1;
-  string s3_key = 2;
+  string s3_bucket = 2;
+  string s3_key = 3;
 
   // Upload completion data.
-  string upload_session_id = 3;
-  string upload_id = 4;
-  string etag = 5; // Single-part upload etag
-  repeated UploadPartResult parts = 6; // Multipart completion parts
+  string upload_session_id = 4;
+  string upload_id = 5;
+  string etag = 6; // Single-part upload etag
+  repeated UploadPartResult parts = 7; // Multipart completion parts
 
-  // User context used for pricing estimation and auditability.
-  double location_latitude = 7;
-  double location_longitude = 8;
+  // User context used for local reasoning and auditability.
+  double location_latitude = 8;
+  double location_longitude = 9;
 
   // Client idempotency and execution control.
-  string client_request_id = 9;
-  bool force_rerun = 10;
+  string client_request_id = 10;
+  bool force_rerun = 11;
 }
 
-message SubmitGigPostVideoAnalysisResponse {
-  GigPostVideoAnalysisGig gig = 1;
-  bool deduplicated = 2; // True when an existing gig/result is reused.
+message SubmitPostMediaAnalysisResponse {
+  PostMediaAnalysisJob job = 1;
+  bool deduplicated = 2; // True when an existing job/result is reused.
 }
 
-message GetGigPostVideoAnalysisGigRequest {
-  string gig_id = 1;
+message GetPostMediaAnalysisJobRequest {
+  string job_id = 1;
 }
 
-message GetGigPostVideoAnalysisGigResponse {
-  GigPostVideoAnalysisGig gig = 1;
+message GetPostMediaAnalysisJobResponse {
+  PostMediaAnalysisJob job = 1;
 }
 
-message ListMyGigPostVideoAnalysisGigsRequest {
+message ListMyPostMediaAnalysisJobsRequest {
   common.v1.PaginationRequest pagination = 1;
-  optional GigPostVideoAnalysisGigStatus status_filter = 2;
+  optional PostMediaAnalysisJobType job_type_filter = 2;
+  optional PostMediaAnalysisJobStatus status_filter = 3;
 }
 
-message ListMyGigPostVideoAnalysisGigsResponse {
-  repeated GigPostVideoAnalysisGig gigs = 1;
+message ListMyPostMediaAnalysisJobsResponse {
+  repeated PostMediaAnalysisJob jobs = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
@@ -124,28 +133,52 @@ message ListMyGigPostVideoAnalysisGigsResponse {
 // Domain Models
 // ============================================================
 
-message GigPostVideoAnalysisGig {
+message PostMediaAnalysisJob {
   string id = 1;
   string user_id = 2;
-  GigPostVideoAnalysisGigStatus status = 3;
+  PostMediaAnalysisJobType job_type = 3;
+  PostMediaAnalysisJobStatus status = 4;
 
-  string s3_bucket = 4;
-  string s3_key = 5;
+  string s3_bucket = 5;
+  string s3_key = 6;
 
-  string client_request_id = 6;
-  bool deduplicated = 7;
+  string upload_session_id = 7;
+  string client_request_id = 8;
+  bool deduplicated = 9;
 
-  string error_message = 8;
+  string error_message = 10;
 
-  int64 created_at = 9;
-  int64 updated_at = 10;
-  int64 started_at = 11;
-  int64 completed_at = 12;
+  int64 created_at = 11;
+  int64 updated_at = 12;
+  int64 started_at = 13;
+  int64 completed_at = 14;
 
-  TaskAnalysisResult result = 13;
+  PostMediaAnalysisResult result = 15;
 }
 
-message TaskAnalysisResult {
+message PostMediaAnalysisResult {
+  AudioLanguageAnalysis audio_language = 1;
+  NormalPostAnalysisResult normal_post = 2;
+  GigPostAnalysisResult gig_post = 3;
+}
+
+message AudioLanguageAnalysis {
+  // Canonical app locale, e.g. en-IN, hi-IN, ta-IN.
+  string primary_locale = 1;
+  float confidence = 2;
+  repeated string alternatives = 3;
+  bool speech_present = 4;
+  bool is_mixed_language = 5;
+}
+
+message NormalPostAnalysisResult {
+  string suggested_description = 1;
+  repeated string hashtags = 2;
+  repeated string topics = 3;
+  string category = 4;
+}
+
+message GigPostAnalysisResult {
   string category = 1;
   string title = 2;
   string description = 3;
@@ -155,7 +188,6 @@ message TaskAnalysisResult {
   // ISO currency code (normalized uppercase, e.g. INR, USD, AED).
   string currency = 5;
 
-  // Canonical JSON array of inferred hashtag strings without '#'.
   repeated string hashtags = 6;
   // Canonical values: onsite | remote | hybrid.
   gig.v1.GigType gig_type = 7;
