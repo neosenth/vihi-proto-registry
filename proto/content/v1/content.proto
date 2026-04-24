@@ -105,6 +105,9 @@ message Content {
   string ai_analysis_job_id = 18;
   string audio_locale_hint = 19;
   float audio_locale_confidence = 20;
+  bool audio_speech_present = 21;
+  bool audio_is_mixed_language = 22;
+  repeated string audio_locale_alternatives = 23;
 }
 
 message CreateContentDraftRequest {
@@ -118,6 +121,9 @@ message CreateContentDraftRequest {
   string ai_analysis_job_id = 8;
   string audio_locale_hint = 9;
   float audio_locale_confidence = 10;
+  bool audio_speech_present = 11;
+  bool audio_is_mixed_language = 12;
+  repeated string audio_locale_alternatives = 13;
 }
 
 message CreateContentDraftResponse {
@@ -158,6 +164,9 @@ message UpdateContentRequest {
   optional string ai_analysis_job_id = 9;
   optional string audio_locale_hint = 10;
   optional float audio_locale_confidence = 11;
+  optional bool audio_speech_present = 12;
+  optional bool audio_is_mixed_language = 13;
+  repeated string audio_locale_alternatives = 14;
 }
 
 message UpdateContentResponse {
