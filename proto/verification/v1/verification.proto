@@ -1,0 +1,400 @@
+syntax = "proto3";
+
+package verification.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/verification/v1;verificationv1";
+
+import "common/v1/pagination.proto";
+
+// VerificationService is exposed to authenticated app clients.
+service VerificationService {
+  rpc GetMyVerificationSummary(GetMyVerificationSummaryRequest) returns (GetMyVerificationSummaryResponse);
+  rpc GetUserPublicVerification(GetUserPublicVerificationRequest) returns (GetUserPublicVerificationResponse);
+  rpc BatchGetUserPublicVerifications(BatchGetUserPublicVerificationsRequest) returns (BatchGetUserPublicVerificationsResponse);
+  rpc EvaluateMyQuoteEligibility(EvaluateMyQuoteEligibilityRequest) returns (EvaluateMyQuoteEligibilityResponse);
+  rpc InitiateSelfieVerification(InitiateSelfieVerificationRequest) returns (InitiateSelfieVerificationResponse);
+  rpc SubmitSelfieVerification(SubmitSelfieVerificationRequest) returns (SubmitSelfieVerificationResponse);
+  rpc InitiateGovernmentIdVerification(InitiateGovernmentIdVerificationRequest) returns (InitiateGovernmentIdVerificationResponse);
+  rpc RefreshVerificationAttempt(RefreshVerificationAttemptRequest) returns (RefreshVerificationAttemptResponse);
+  rpc GetVerificationAttempt(GetVerificationAttemptRequest) returns (GetVerificationAttemptResponse);
+}
+
+// InternalVerificationService is for service-to-service policy enforcement.
+service InternalVerificationService {
+  rpc EvaluateQuoteEligibility(EvaluateQuoteEligibilityRequest) returns (EvaluateQuoteEligibilityResponse);
+  rpc GetUserVerificationSummary(GetUserVerificationSummaryRequest) returns (GetUserVerificationSummaryResponse);
+  rpc BatchGetUserPublicVerifications(InternalVerificationServiceBatchGetUserPublicVerificationsRequest) returns (InternalVerificationServiceBatchGetUserPublicVerificationsResponse);
+  rpc SetTestVerificationState(SetTestVerificationStateRequest) returns (SetTestVerificationStateResponse);
+}
+
+// AdminVerificationService is exposed only to super-admin tooling.
+service AdminVerificationService {
+  rpc ListVerificationAttempts(ListVerificationAttemptsRequest) returns (ListVerificationAttemptsResponse);
+  rpc GetVerificationAttemptForAdmin(GetVerificationAttemptForAdminRequest) returns (GetVerificationAttemptForAdminResponse);
+  rpc ApproveManualReview(ApproveManualReviewRequest) returns (ApproveManualReviewResponse);
+  rpc RejectManualReview(RejectManualReviewRequest) returns (RejectManualReviewResponse);
+  rpc RevokeVerification(RevokeVerificationRequest) returns (RevokeVerificationResponse);
+  rpc OverrideDuplicateGovernmentIdBlock(OverrideDuplicateGovernmentIdBlockRequest) returns (OverrideDuplicateGovernmentIdBlockResponse);
+}
+
+enum VerificationType {
+  VERIFICATION_TYPE_UNSPECIFIED = 0;
+  VERIFICATION_TYPE_SELFIE_LIVENESS = 1;
+  VERIFICATION_TYPE_GOVERNMENT_ID = 2;
+}
+
+enum GovernmentIdType {
+  GOVERNMENT_ID_TYPE_UNSPECIFIED = 0;
+  GOVERNMENT_ID_TYPE_AADHAAR = 1;
+}
+
+enum VerificationProvider {
+  VERIFICATION_PROVIDER_UNSPECIFIED = 0;
+  VERIFICATION_PROVIDER_DIGIO = 1;
+  VERIFICATION_PROVIDER_INTERNAL_LIVENESS = 2;
+  VERIFICATION_PROVIDER_MANUAL_REVIEW = 3;
+}
+
+enum VerificationMethod {
+  VERIFICATION_METHOD_UNSPECIFIED = 0;
+  VERIFICATION_METHOD_SELFIE_IMAGE_LIVENESS = 1;
+  VERIFICATION_METHOD_SELFIE_VIDEO_PHOTO = 2;
+  VERIFICATION_METHOD_DIGILOCKER = 3;
+}
+
+enum VerificationStatus {
+  VERIFICATION_STATUS_UNSPECIFIED = 0;
+  VERIFICATION_STATUS_NOT_STARTED = 1;
+  VERIFICATION_STATUS_PENDING = 2;
+  VERIFICATION_STATUS_PROCESSING = 3;
+  VERIFICATION_STATUS_VERIFIED = 4;
+  VERIFICATION_STATUS_FAILED = 5;
+  VERIFICATION_STATUS_EXPIRED = 6;
+  VERIFICATION_STATUS_REVOKED = 7;
+  VERIFICATION_STATUS_MANUAL_REVIEW = 8;
+}
+
+enum VerificationBadgeState {
+  VERIFICATION_BADGE_STATE_UNSPECIFIED = 0;
+  VERIFICATION_BADGE_STATE_NONE = 1;
+  VERIFICATION_BADGE_STATE_SELFIE_VERIFIED = 2;
+  VERIFICATION_BADGE_STATE_GOVERNMENT_ID_VERIFIED = 3;
+}
+
+enum VerificationArtifactType {
+  VERIFICATION_ARTIFACT_TYPE_UNSPECIFIED = 0;
+  VERIFICATION_ARTIFACT_TYPE_SELFIE_IMAGE = 1;
+  VERIFICATION_ARTIFACT_TYPE_SELFIE_VIDEO = 2;
+  VERIFICATION_ARTIFACT_TYPE_PROVIDER_REQUEST = 3;
+  VERIFICATION_ARTIFACT_TYPE_PROVIDER_RESPONSE = 4;
+  VERIFICATION_ARTIFACT_TYPE_DIGILOCKER_DOCUMENT = 5;
+}
+
+enum QuoteEligibilityAction {
+  QUOTE_ELIGIBILITY_ACTION_UNSPECIFIED = 0;
+  QUOTE_ELIGIBILITY_ACTION_PLACE_QUOTE = 1;
+  QUOTE_ELIGIBILITY_ACTION_ACCEPT_QUOTE = 2;
+  QUOTE_ELIGIBILITY_ACTION_HIRE_QUOTER = 3;
+}
+
+message GeoEvidence {
+  double latitude = 1;
+  double longitude = 2;
+  double accuracy_meters = 3;
+  int64 captured_at = 4;
+}
+
+message ConsentEvidence {
+  string consent_version = 1;
+  string consent_text_hash = 2;
+  int64 consented_at = 3;
+  bool explicit_consent = 4;
+}
+
+message VerificationArtifactUpload {
+  VerificationArtifactType artifact_type = 1;
+  string upload_url = 2;
+  string object_key = 3;
+  string content_type = 4;
+  int64 max_bytes = 5;
+  int64 expires_at = 6;
+  map<string, string> required_headers = 7;
+}
+
+message UploadedVerificationArtifact {
+  VerificationArtifactType artifact_type = 1;
+  string object_key = 2;
+  string content_type = 3;
+  int64 byte_size = 4;
+  string sha256_hex = 5;
+  GeoEvidence geo_evidence = 6;
+}
+
+message SelfieCaptureConstraints {
+  int64 max_image_bytes = 1;
+  int64 max_video_bytes = 2;
+  int32 min_video_duration_ms = 3;
+  int32 max_video_duration_ms = 4;
+  bool location_required = 5;
+  bool image_geotag_required = 6;
+}
+
+message VerificationAttempt {
+  string id = 1;
+  string user_id = 2;
+  VerificationType verification_type = 3;
+  GovernmentIdType government_id_type = 4;
+  VerificationProvider provider = 5;
+  VerificationMethod method = 6;
+  VerificationStatus status = 7;
+  string reason_code = 8;
+  string failure_message = 9;
+  string provider_request_id = 10;
+  string provider_reference_id = 11;
+  string provider_url = 12;
+  int64 provider_url_expires_at = 13;
+  double confidence_score = 14;
+  string client_request_id = 15;
+  string policy_version = 16;
+  string device_id = 17;
+  GeoEvidence geo_evidence = 18;
+  int64 created_at = 19;
+  int64 updated_at = 20;
+  int64 expires_at = 21;
+  int64 completed_at = 22;
+}
+
+message UserVerificationSummary {
+  string user_id = 1;
+  VerificationStatus selfie_status = 2;
+  int64 selfie_verified_at = 3;
+  string selfie_attempt_id = 4;
+  VerificationStatus government_id_status = 5;
+  int64 government_id_verified_at = 6;
+  string government_id_attempt_id = 7;
+  GovernmentIdType government_id_type = 8;
+  int32 completed_gigs_as_pro_count = 9;
+  bool government_id_required = 10;
+  int32 government_id_required_after_gigs = 11;
+  VerificationBadgeState badge_state = 12;
+  int64 updated_at = 13;
+}
+
+message PublicUserVerification {
+  string user_id = 1;
+  bool selfie_verified = 2;
+  bool government_id_verified = 3;
+  GovernmentIdType government_id_type = 4;
+  VerificationBadgeState badge_state = 5;
+  int64 verified_at = 6;
+}
+
+message VerificationRequiredDetail {
+  VerificationType required_verification_type = 1;
+  GovernmentIdType required_government_id_type = 2;
+  VerificationMethod required_method = 3;
+  int32 completed_gigs_as_pro_count = 4;
+  int32 government_id_required_after_gigs = 5;
+  string pending_attempt_id = 6;
+  string reason_code = 7;
+  string message = 8;
+}
+
+message QuoteEligibilityDecision {
+  string user_id = 1;
+  QuoteEligibilityAction action = 2;
+  bool allowed = 3;
+  VerificationRequiredDetail required_detail = 4;
+  UserVerificationSummary summary = 5;
+}
+
+message GetMyVerificationSummaryRequest {}
+
+message GetMyVerificationSummaryResponse {
+  UserVerificationSummary summary = 1;
+}
+
+message GetUserVerificationSummaryRequest {
+  string user_id = 1;
+}
+
+message GetUserVerificationSummaryResponse {
+  UserVerificationSummary summary = 1;
+}
+
+message GetUserPublicVerificationRequest {
+  string user_id = 1;
+}
+
+message GetUserPublicVerificationResponse {
+  PublicUserVerification verification = 1;
+}
+
+message BatchGetUserPublicVerificationsRequest {
+  repeated string user_ids = 1;
+}
+
+message BatchGetUserPublicVerificationsResponse {
+  map<string, PublicUserVerification> verifications = 1;
+}
+
+message InternalVerificationServiceBatchGetUserPublicVerificationsRequest {
+  repeated string user_ids = 1;
+}
+
+message InternalVerificationServiceBatchGetUserPublicVerificationsResponse {
+  map<string, PublicUserVerification> verifications = 1;
+}
+
+message EvaluateMyQuoteEligibilityRequest {
+  QuoteEligibilityAction action = 1;
+}
+
+message EvaluateMyQuoteEligibilityResponse {
+  QuoteEligibilityDecision decision = 1;
+}
+
+message EvaluateQuoteEligibilityRequest {
+  string user_id = 1;
+  int32 completed_gigs_as_pro_count = 2;
+  QuoteEligibilityAction action = 3;
+}
+
+message EvaluateQuoteEligibilityResponse {
+  QuoteEligibilityDecision decision = 1;
+}
+
+message InitiateSelfieVerificationRequest {
+  string client_request_id = 1;
+  ConsentEvidence consent = 2;
+  GeoEvidence geo_evidence = 3;
+  string device_id = 4;
+}
+
+message InitiateSelfieVerificationResponse {
+  VerificationAttempt attempt = 1;
+  SelfieCaptureConstraints constraints = 2;
+  repeated VerificationArtifactUpload uploads = 3;
+}
+
+message SubmitSelfieVerificationRequest {
+  string attempt_id = 1;
+  repeated UploadedVerificationArtifact artifacts = 2;
+}
+
+message SubmitSelfieVerificationResponse {
+  VerificationAttempt attempt = 1;
+  UserVerificationSummary summary = 2;
+}
+
+message InitiateGovernmentIdVerificationRequest {
+  GovernmentIdType government_id_type = 1;
+  VerificationProvider provider = 2;
+  VerificationMethod method = 3;
+  string return_url = 4;
+  string client_request_id = 5;
+  ConsentEvidence consent = 6;
+  GeoEvidence geo_evidence = 7;
+  string device_id = 8;
+}
+
+message InitiateGovernmentIdVerificationResponse {
+  VerificationAttempt attempt = 1;
+  string gateway_url = 2;
+  int64 gateway_url_expires_at = 3;
+}
+
+message RefreshVerificationAttemptRequest {
+  string attempt_id = 1;
+}
+
+message RefreshVerificationAttemptResponse {
+  VerificationAttempt attempt = 1;
+  UserVerificationSummary summary = 2;
+}
+
+message GetVerificationAttemptRequest {
+  string attempt_id = 1;
+}
+
+message GetVerificationAttemptResponse {
+  VerificationAttempt attempt = 1;
+}
+
+message SetTestVerificationStateRequest {
+  string user_id = 1;
+  VerificationStatus selfie_status = 2;
+  VerificationStatus government_id_status = 3;
+  int32 completed_gigs_as_pro_count = 4;
+}
+
+message SetTestVerificationStateResponse {
+  UserVerificationSummary summary = 1;
+}
+
+message ListVerificationAttemptsRequest {
+  string user_id = 1;
+  VerificationType verification_type = 2;
+  VerificationStatus status = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message ListVerificationAttemptsResponse {
+  repeated VerificationAttempt attempts = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetVerificationAttemptForAdminRequest {
+  string attempt_id = 1;
+}
+
+message GetVerificationAttemptForAdminResponse {
+  VerificationAttempt attempt = 1;
+}
+
+message AdminMutationContext {
+  string actor_user_id = 1;
+  string actor_role_snapshot = 2;
+  string reason_code = 3;
+  string reason = 4;
+}
+
+message ApproveManualReviewRequest {
+  string attempt_id = 1;
+  AdminMutationContext context = 2;
+}
+
+message ApproveManualReviewResponse {
+  VerificationAttempt attempt = 1;
+  UserVerificationSummary summary = 2;
+}
+
+message RejectManualReviewRequest {
+  string attempt_id = 1;
+  AdminMutationContext context = 2;
+}
+
+message RejectManualReviewResponse {
+  VerificationAttempt attempt = 1;
+  UserVerificationSummary summary = 2;
+}
+
+message RevokeVerificationRequest {
+  string user_id = 1;
+  VerificationType verification_type = 2;
+  GovernmentIdType government_id_type = 3;
+  AdminMutationContext context = 4;
+}
+
+message RevokeVerificationResponse {
+  UserVerificationSummary summary = 1;
+}
+
+message OverrideDuplicateGovernmentIdBlockRequest {
+  string attempt_id = 1;
+  AdminMutationContext context = 2;
+}
+
+message OverrideDuplicateGovernmentIdBlockResponse {
+  VerificationAttempt attempt = 1;
+}
