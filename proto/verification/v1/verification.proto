@@ -53,6 +53,7 @@ enum VerificationProvider {
   VERIFICATION_PROVIDER_DIGIO = 1;
   VERIFICATION_PROVIDER_INTERNAL_LIVENESS = 2;
   VERIFICATION_PROVIDER_MANUAL_REVIEW = 3;
+  VERIFICATION_PROVIDER_VIHI_AI = 4;
 }
 
 enum VerificationMethod {
@@ -88,6 +89,8 @@ enum VerificationArtifactType {
   VERIFICATION_ARTIFACT_TYPE_PROVIDER_REQUEST = 3;
   VERIFICATION_ARTIFACT_TYPE_PROVIDER_RESPONSE = 4;
   VERIFICATION_ARTIFACT_TYPE_DIGILOCKER_DOCUMENT = 5;
+  VERIFICATION_ARTIFACT_TYPE_SELFIE_BEST_FRAME = 6;
+  VERIFICATION_ARTIFACT_TYPE_LIVENESS_ANALYSIS_REPORT = 7;
 }
 
 enum QuoteEligibilityAction {
@@ -130,6 +133,13 @@ message UploadedVerificationArtifact {
   GeoEvidence geo_evidence = 6;
 }
 
+message SelfieChallengeStep {
+  string action = 1; // e.g. center, look_left, look_right
+  string prompt = 2;
+  int32 start_ms = 3;
+  int32 end_ms = 4;
+}
+
 message SelfieCaptureConstraints {
   int64 max_image_bytes = 1;
   int64 max_video_bytes = 2;
@@ -137,6 +147,11 @@ message SelfieCaptureConstraints {
   int32 max_video_duration_ms = 4;
   bool location_required = 5;
   bool image_geotag_required = 6;
+  string challenge_nonce = 7;
+  int64 challenge_expires_at = 8;
+  repeated SelfieChallengeStep challenge_steps = 9;
+  int32 target_video_duration_ms = 10;
+  bool ml_kit_telemetry_required = 11;
 }
 
 message VerificationAttempt {
@@ -162,6 +177,7 @@ message VerificationAttempt {
   int64 updated_at = 20;
   int64 expires_at = 21;
   int64 completed_at = 22;
+  string analysis_job_id = 23;
 }
 
 message UserVerificationSummary {
@@ -280,6 +296,9 @@ message InitiateSelfieVerificationResponse {
 message SubmitSelfieVerificationRequest {
   string attempt_id = 1;
   repeated UploadedVerificationArtifact artifacts = 2;
+  string ml_kit_telemetry_json = 3;
+  int64 client_capture_started_at = 4;
+  int64 client_capture_completed_at = 5;
 }
 
 message SubmitSelfieVerificationResponse {

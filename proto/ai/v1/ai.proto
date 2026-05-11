@@ -22,6 +22,13 @@ service AIService {
   rpc ListMyPostMediaAnalysisJobs(ListMyPostMediaAnalysisJobsRequest) returns (ListMyPostMediaAnalysisJobsResponse);
 }
 
+// InternalAIService is for service-to-service AI jobs. It must not be exposed
+// through the public gateway.
+service InternalAIService {
+  rpc CreateSelfieLivenessAnalysisJob(CreateSelfieLivenessAnalysisJobRequest) returns (CreateSelfieLivenessAnalysisJobResponse);
+  rpc GetSelfieLivenessAnalysisJob(GetSelfieLivenessAnalysisJobRequest) returns (GetSelfieLivenessAnalysisJobResponse);
+}
+
 // ============================================================
 // Enums
 // ============================================================
@@ -39,6 +46,21 @@ enum PostMediaAnalysisJobStatus {
   POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED = 3;
   POST_MEDIA_ANALYSIS_JOB_STATUS_FAILED = 4;
   POST_MEDIA_ANALYSIS_JOB_STATUS_CANCELLED = 5;
+}
+
+enum SelfieLivenessAnalysisJobStatus {
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_UNSPECIFIED = 0;
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_QUEUED = 1;
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_PROCESSING = 2;
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_SUCCEEDED = 3;
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_FAILED = 4;
+  SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_CANCELLED = 5;
+}
+
+enum SelfieLivenessAnalysisDecision {
+  SELFIE_LIVENESS_ANALYSIS_DECISION_UNSPECIFIED = 0;
+  SELFIE_LIVENESS_ANALYSIS_DECISION_PASS = 1;
+  SELFIE_LIVENESS_ANALYSIS_DECISION_FAIL = 2;
 }
 
 // ============================================================
@@ -77,6 +99,83 @@ message UploadPart {
 message UploadPartResult {
   int32 part_number = 1;
   string etag = 2;
+}
+
+// ============================================================
+// Internal Selfie Liveness Analysis Flow
+// ============================================================
+
+message SelfieLivenessPromptTimingWindow {
+  string action = 1; // e.g. center, look_left, look_right
+  int32 start_ms = 2;
+  int32 end_ms = 3;
+}
+
+message CreateSelfieLivenessAnalysisJobRequest {
+  string attempt_id = 1;
+  string user_id = 2;
+  string s3_bucket = 3;
+  string s3_key = 4;
+  string video_sha256 = 5;
+  repeated string challenge_sequence = 6;
+  string challenge_nonce = 7;
+  int64 challenge_expires_at = 8;
+  repeated SelfieLivenessPromptTimingWindow prompt_timing_windows = 9;
+  string ml_kit_telemetry_json = 10;
+  double location_latitude = 11;
+  double location_longitude = 12;
+  int64 client_capture_started_at = 13;
+  int64 client_capture_completed_at = 14;
+  string client_request_id = 15;
+  bool force_rerun = 16;
+}
+
+message CreateSelfieLivenessAnalysisJobResponse {
+  SelfieLivenessAnalysisJob job = 1;
+  bool deduplicated = 2;
+}
+
+message GetSelfieLivenessAnalysisJobRequest {
+  string job_id = 1;
+}
+
+message GetSelfieLivenessAnalysisJobResponse {
+  SelfieLivenessAnalysisJob job = 1;
+}
+
+message SelfieLivenessAnalysisJob {
+  string id = 1;
+  string attempt_id = 2;
+  string user_id = 3;
+  SelfieLivenessAnalysisJobStatus status = 4;
+
+  string s3_bucket = 5;
+  string s3_key = 6;
+  string video_sha256 = 7;
+  string client_request_id = 8;
+
+  string error_message = 9;
+
+  int64 created_at = 10;
+  int64 updated_at = 11;
+  int64 started_at = 12;
+  int64 completed_at = 13;
+
+  SelfieLivenessAnalysisResult result = 14;
+}
+
+message SelfieLivenessAnalysisResult {
+  SelfieLivenessAnalysisDecision decision = 1;
+  float score = 2;
+  int32 face_count = 3;
+  bool challenge_completed = 4;
+  repeated string observed_sequence = 5;
+  repeated float step_confidences = 6;
+  float quality_score = 7;
+  float spoof_suspicion_score = 8;
+  repeated string spoof_signals = 9;
+  string failure_code = 10;
+  repeated string failure_reasons = 11;
 }
 
 // ============================================================
