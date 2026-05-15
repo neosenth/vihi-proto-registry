@@ -517,6 +517,7 @@ message GetFollowingResponse {
 // Phone OTP Authentication
 message SendPhoneLoginOTPRequest {
   string phone = 1;
+  string android_sms_retriever_app_hash = 2;
 }
 
 message SendPhoneLoginOTPResponse {
