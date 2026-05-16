@@ -159,10 +159,11 @@ message SelfieLivenessAnalysisJob {
 }
 
 message SelfieLivenessAnalysisResult {
+  reserved "challenge_completed";
   SelfieLivenessAnalysisDecision decision = 1;
   float score = 2;
   int32 face_count = 3;
-  bool challenge_completed = 4;
+  bool liveness_completed = 4;
   repeated string observed_sequence = 5;
   repeated float step_confidences = 6;
   float quality_score = 7;
