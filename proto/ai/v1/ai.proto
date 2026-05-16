@@ -105,22 +105,14 @@ message UploadPartResult {
 // Internal Selfie Liveness Analysis Flow
 // ============================================================
 
-message SelfieLivenessPromptTimingWindow {
-  string action = 1; // e.g. center, look_left, look_right
-  int32 start_ms = 2;
-  int32 end_ms = 3;
-}
-
 message CreateSelfieLivenessAnalysisJobRequest {
+  reserved 6, 7, 8, 9;
+  reserved "challenge_sequence", "challenge_nonce", "challenge_expires_at", "prompt_timing_windows";
   string attempt_id = 1;
   string user_id = 2;
   string s3_bucket = 3;
   string s3_key = 4;
   string video_sha256 = 5;
-  repeated string challenge_sequence = 6;
-  string challenge_nonce = 7;
-  int64 challenge_expires_at = 8;
-  repeated SelfieLivenessPromptTimingWindow prompt_timing_windows = 9;
   string ml_kit_telemetry_json = 10;
   double location_latitude = 11;
   double location_longitude = 12;
@@ -128,6 +120,8 @@ message CreateSelfieLivenessAnalysisJobRequest {
   int64 client_capture_completed_at = 14;
   string client_request_id = 15;
   bool force_rerun = 16;
+  string liveness_mode = 17;
+  string capture_profile_version = 18;
 }
 
 message CreateSelfieLivenessAnalysisJobResponse {

@@ -58,8 +58,9 @@ enum VerificationProvider {
 
 enum VerificationMethod {
   VERIFICATION_METHOD_UNSPECIFIED = 0;
-  VERIFICATION_METHOD_SELFIE_IMAGE_LIVENESS = 1;
-  VERIFICATION_METHOD_SELFIE_VIDEO_PHOTO = 2;
+  reserved 2;
+  reserved "VERIFICATION_METHOD_SELFIE_IMAGE_LIVENESS", "VERIFICATION_METHOD_SELFIE_VIDEO_PHOTO";
+  VERIFICATION_METHOD_SELFIE_PASSIVE_VIDEO = 1;
   VERIFICATION_METHOD_DIGILOCKER = 3;
 }
 
@@ -133,23 +134,15 @@ message UploadedVerificationArtifact {
   GeoEvidence geo_evidence = 6;
 }
 
-message SelfieChallengeStep {
-  string action = 1; // e.g. center, look_left, look_right
-  string prompt = 2;
-  int32 start_ms = 3;
-  int32 end_ms = 4;
-}
-
 message SelfieCaptureConstraints {
+  reserved 7, 8, 9;
+  reserved "challenge_nonce", "challenge_expires_at", "challenge_steps";
   int64 max_image_bytes = 1;
   int64 max_video_bytes = 2;
   int32 min_video_duration_ms = 3;
   int32 max_video_duration_ms = 4;
   bool location_required = 5;
   bool image_geotag_required = 6;
-  string challenge_nonce = 7;
-  int64 challenge_expires_at = 8;
-  repeated SelfieChallengeStep challenge_steps = 9;
   int32 target_video_duration_ms = 10;
   bool ml_kit_telemetry_required = 11;
 }
