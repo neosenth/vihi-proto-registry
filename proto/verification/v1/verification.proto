@@ -187,6 +187,8 @@ message UserVerificationSummary {
   int32 government_id_required_after_gigs = 11;
   VerificationBadgeState badge_state = 12;
   int64 updated_at = 13;
+  int32 selfie_failed_attempt_count = 14;
+  int64 selfie_cooldown_until = 15;
 }
 
 message PublicUserVerification {
