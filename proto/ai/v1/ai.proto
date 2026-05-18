@@ -27,6 +27,8 @@ service AIService {
 service InternalAIService {
   rpc CreateSelfieLivenessAnalysisJob(CreateSelfieLivenessAnalysisJobRequest) returns (CreateSelfieLivenessAnalysisJobResponse);
   rpc GetSelfieLivenessAnalysisJob(GetSelfieLivenessAnalysisJobRequest) returns (GetSelfieLivenessAnalysisJobResponse);
+  rpc CreateGovernmentIdFaceMatchJob(CreateGovernmentIdFaceMatchJobRequest) returns (CreateGovernmentIdFaceMatchJobResponse);
+  rpc GetGovernmentIdFaceMatchJob(GetGovernmentIdFaceMatchJobRequest) returns (GetGovernmentIdFaceMatchJobResponse);
 }
 
 // ============================================================
@@ -61,6 +63,21 @@ enum SelfieLivenessAnalysisDecision {
   SELFIE_LIVENESS_ANALYSIS_DECISION_UNSPECIFIED = 0;
   SELFIE_LIVENESS_ANALYSIS_DECISION_PASS = 1;
   SELFIE_LIVENESS_ANALYSIS_DECISION_FAIL = 2;
+}
+
+enum GovernmentIdFaceMatchJobStatus {
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_UNSPECIFIED = 0;
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_QUEUED = 1;
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_PROCESSING = 2;
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_SUCCEEDED = 3;
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_FAILED = 4;
+  GOVERNMENT_ID_FACE_MATCH_JOB_STATUS_CANCELLED = 5;
+}
+
+enum GovernmentIdFaceMatchDecision {
+  GOVERNMENT_ID_FACE_MATCH_DECISION_UNSPECIFIED = 0;
+  GOVERNMENT_ID_FACE_MATCH_DECISION_PASS = 1;
+  GOVERNMENT_ID_FACE_MATCH_DECISION_FAIL = 2;
 }
 
 // ============================================================
@@ -171,6 +188,78 @@ message SelfieLivenessAnalysisResult {
   repeated string spoof_signals = 9;
   string failure_code = 10;
   repeated string failure_reasons = 11;
+}
+
+// ============================================================
+// Internal Government ID Face Match Flow
+// ============================================================
+
+message CreateGovernmentIdFaceMatchJobRequest {
+  string attempt_id = 1;
+  string user_id = 2;
+  string selfie_artifact_id = 3;
+  string aadhaar_portrait_artifact_id = 4;
+  string selfie_s3_bucket = 5;
+  string selfie_s3_key = 6;
+  string aadhaar_portrait_s3_bucket = 7;
+  string aadhaar_portrait_s3_key = 8;
+  string provider = 9;
+  double min_similarity = 10;
+  string metadata_json = 11;
+  string client_request_id = 12;
+  bool force_rerun = 13;
+}
+
+message CreateGovernmentIdFaceMatchJobResponse {
+  GovernmentIdFaceMatchJob job = 1;
+  bool deduplicated = 2;
+}
+
+message GetGovernmentIdFaceMatchJobRequest {
+  string job_id = 1;
+}
+
+message GetGovernmentIdFaceMatchJobResponse {
+  GovernmentIdFaceMatchJob job = 1;
+}
+
+message GovernmentIdFaceMatchJob {
+  string id = 1;
+  string attempt_id = 2;
+  string user_id = 3;
+  GovernmentIdFaceMatchJobStatus status = 4;
+
+  string selfie_artifact_id = 5;
+  string aadhaar_portrait_artifact_id = 6;
+  string selfie_s3_bucket = 7;
+  string selfie_s3_key = 8;
+  string aadhaar_portrait_s3_bucket = 9;
+  string aadhaar_portrait_s3_key = 10;
+  string provider = 11;
+  double min_similarity = 12;
+  string client_request_id = 13;
+
+  string error_message = 14;
+
+  int64 created_at = 15;
+  int64 updated_at = 16;
+  int64 started_at = 17;
+  int64 completed_at = 18;
+
+  GovernmentIdFaceMatchResult result = 19;
+}
+
+message GovernmentIdFaceMatchResult {
+  GovernmentIdFaceMatchDecision decision = 1;
+  double similarity = 2;
+  int32 selfie_face_count = 3;
+  int32 aadhaar_face_count = 4;
+  double selfie_face_confidence = 5;
+  double aadhaar_face_confidence = 6;
+  string provider = 7;
+  string quality_filter = 8;
+  string failure_code = 9;
+  repeated string failure_reasons = 10;
 }
 
 // ============================================================
