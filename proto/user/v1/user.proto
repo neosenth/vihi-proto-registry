@@ -439,6 +439,8 @@ message ValidateTokenResponse {
   string username = 3;
   int64 expires_at = 4;
   string role = 5;  // User's role for RBAC (user, admin, super_admin)
+  bool deletion_pending = 6;       // True when the user is in the deletion grace period
+  int64 deletion_scheduled_at = 7; // Unix timestamp for final deletion eligibility
 }
 
 // Logout
