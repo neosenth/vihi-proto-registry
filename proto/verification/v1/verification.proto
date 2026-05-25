@@ -25,15 +25,10 @@ service InternalVerificationService {
   rpc GetUserVerificationSummary(GetUserVerificationSummaryRequest) returns (GetUserVerificationSummaryResponse);
   rpc BatchGetUserPublicVerifications(InternalVerificationServiceBatchGetUserPublicVerificationsRequest) returns (InternalVerificationServiceBatchGetUserPublicVerificationsResponse);
   rpc SetTestVerificationState(SetTestVerificationStateRequest) returns (SetTestVerificationStateResponse);
-}
-
-// AdminVerificationService is exposed only to super-admin tooling.
-service AdminVerificationService {
-  rpc ListVerificationAttempts(ListVerificationAttemptsRequest) returns (ListVerificationAttemptsResponse);
-  rpc GetVerificationAttemptForAdmin(GetVerificationAttemptForAdminRequest) returns (GetVerificationAttemptForAdminResponse);
-  rpc ApproveManualReview(ApproveManualReviewRequest) returns (ApproveManualReviewResponse);
-  rpc RejectManualReview(RejectManualReviewRequest) returns (RejectManualReviewResponse);
-  rpc RevokeVerification(RevokeVerificationRequest) returns (RevokeVerificationResponse);
+  rpc ListVerificationAttemptsForReview(ListVerificationAttemptsForReviewRequest) returns (ListVerificationAttemptsForReviewResponse);
+  rpc GetVerificationAttemptForReview(GetVerificationAttemptForReviewRequest) returns (GetVerificationAttemptForReviewResponse);
+  rpc ApplyManualReviewDecision(ApplyManualReviewDecisionRequest) returns (ApplyManualReviewDecisionResponse);
+  rpc RevokeUserVerification(RevokeUserVerificationRequest) returns (RevokeUserVerificationResponse);
   rpc OverrideDuplicateGovernmentIdBlock(OverrideDuplicateGovernmentIdBlockRequest) returns (OverrideDuplicateGovernmentIdBlockResponse);
 }
 
@@ -346,67 +341,60 @@ message SetTestVerificationStateResponse {
   UserVerificationSummary summary = 1;
 }
 
-message ListVerificationAttemptsRequest {
+message ListVerificationAttemptsForReviewRequest {
   string user_id = 1;
   VerificationType verification_type = 2;
   VerificationStatus status = 3;
   common.v1.PaginationRequest pagination = 4;
 }
 
-message ListVerificationAttemptsResponse {
+message ListVerificationAttemptsForReviewResponse {
   repeated VerificationAttempt attempts = 1;
   common.v1.PaginationResponse pagination = 2;
 }
 
-message GetVerificationAttemptForAdminRequest {
+message GetVerificationAttemptForReviewRequest {
   string attempt_id = 1;
 }
 
-message GetVerificationAttemptForAdminResponse {
+message GetVerificationAttemptForReviewResponse {
   VerificationAttempt attempt = 1;
 }
 
-message AdminMutationContext {
+message StaffMutationContext {
   string actor_user_id = 1;
   string actor_role_snapshot = 2;
   string reason_code = 3;
   string reason = 4;
+  string request_id = 5;
 }
 
-message ApproveManualReviewRequest {
+message ApplyManualReviewDecisionRequest {
   string attempt_id = 1;
-  AdminMutationContext context = 2;
+  bool approved = 2;
+  StaffMutationContext context = 3;
 }
 
-message ApproveManualReviewResponse {
+message ApplyManualReviewDecisionResponse {
   VerificationAttempt attempt = 1;
   UserVerificationSummary summary = 2;
 }
 
-message RejectManualReviewRequest {
-  string attempt_id = 1;
-  AdminMutationContext context = 2;
-}
-
-message RejectManualReviewResponse {
-  VerificationAttempt attempt = 1;
-  UserVerificationSummary summary = 2;
-}
-
-message RevokeVerificationRequest {
+message RevokeUserVerificationRequest {
   string user_id = 1;
   VerificationType verification_type = 2;
   GovernmentIdType government_id_type = 3;
-  AdminMutationContext context = 4;
+  string attempt_id = 4;
+  StaffMutationContext context = 5;
 }
 
-message RevokeVerificationResponse {
+message RevokeUserVerificationResponse {
   UserVerificationSummary summary = 1;
 }
 
 message OverrideDuplicateGovernmentIdBlockRequest {
   string attempt_id = 1;
-  AdminMutationContext context = 2;
+  StaffMutationContext context = 2;
 }
 
 message OverrideDuplicateGovernmentIdBlockResponse {

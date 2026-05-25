@@ -93,12 +93,6 @@ service UserService {
   rpc GetBlockStatus(GetBlockStatusRequest) returns (GetBlockStatusResponse);
   rpc GetBlockedUsers(GetBlockedUsersRequest) returns (GetBlockedUsersResponse);
 
-  // Admin Operations
-  rpc UpdateUserRole(UpdateUserRoleRequest) returns (UpdateUserRoleResponse);
-  rpc BanUser(BanUserRequest) returns (BanUserResponse);
-  rpc UnbanUser(UnbanUserRequest) returns (UnbanUserResponse);
-  rpc GetUsersByRole(GetUsersByRoleRequest) returns (GetUsersByRoleResponse);
-
   // Account Management
   rpc UnlinkGoogleAccount(UnlinkGoogleAccountRequest) returns (UnlinkGoogleAccountResponse);
   rpc RequestAccountDeletion(RequestAccountDeletionRequest) returns (RequestAccountDeletionResponse);
@@ -155,6 +149,16 @@ service InternalUserService {
   rpc GetBlockStatus(GetBlockStatusRequest) returns (GetBlockStatusResponse);
   // BatchGetBlockStatuses returns block status entries for requester->targets in either direction.
   rpc BatchGetBlockStatuses(BatchGetBlockStatusesRequest) returns (BatchGetBlockStatusesResponse);
+  // VerifyPasswordForStaff verifies email/password for staff login without creating normal app sessions.
+  rpc VerifyPasswordForStaff(VerifyPasswordForStaffRequest) returns (VerifyPasswordForStaffResponse);
+  // ListUsersForStaff returns internal user rows for admin-service staff tooling.
+  rpc ListUsersForStaff(ListUsersForStaffRequest) returns (ListUsersForStaffResponse);
+  // SetUserRole changes the coarse user role for service-to-service staff operations.
+  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse);
+  // SetUserBanState applies or clears a ban for service-to-service staff operations.
+  rpc SetUserBanState(SetUserBanStateRequest) returns (SetUserBanStateResponse);
+  // RevokeUserSessionsForStaff revokes sessions for a user after an audited staff action.
+  rpc RevokeUserSessionsForStaff(RevokeUserSessionsForStaffRequest) returns (RevokeUserSessionsForStaffResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -845,36 +849,73 @@ message GetBlockedUsersResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-// Admin Operations - UpdateUserRole
-message UpdateUserRoleRequest {
+// StaffActorContext carries audited staff context from admin-service into internal domain calls.
+message StaffActorContext {
+  string actor_user_id = 1;
+  string actor_role_snapshot = 2;
+  string reason_code = 3;
+  string reason = 4;
+  string request_id = 5;
+}
+
+message VerifyPasswordForStaffRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message VerifyPasswordForStaffResponse {
+  bool success = 1;
+  InternalUser user = 2;
+  string failure_reason = 3;
+}
+
+message ListUsersForStaffRequest {
+  string query = 1;
+  optional UserRole role = 2;
+  optional bool banned = 3;
+  optional bool deletion_pending = 4;
+  common.v1.PaginationRequest pagination = 5;
+}
+
+message ListUsersForStaffResponse {
+  repeated InternalUser users = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message SetUserRoleRequest {
   string user_id = 1;
   UserRole new_role = 2;
+  StaffActorContext context = 3;
 }
 
-message UpdateUserRoleResponse {
+message SetUserRoleResponse {
   bool success = 1;
   InternalUser user = 2;
 }
 
-// Admin Operations - Ban/Unban
-message BanUserRequest {
+message SetUserBanStateRequest {
   string user_id = 1;
-  string reason = 2;
-  int64 ban_until = 3;  // Unix timestamp, 0 = permanent
+  bool banned = 2;
+  string reason = 3;
+  int64 ban_until = 4;  // Unix timestamp, 0 = permanent
+  StaffActorContext context = 5;
 }
 
-message BanUserResponse {
+message SetUserBanStateResponse {
   bool success = 1;
   InternalUser user = 2;
 }
 
-message UnbanUserRequest {
+message RevokeUserSessionsForStaffRequest {
   string user_id = 1;
+  bool exclude_current = 2;
+  string current_session_id = 3;
+  StaffActorContext context = 4;
 }
 
-message UnbanUserResponse {
+message RevokeUserSessionsForStaffResponse {
   bool success = 1;
-  InternalUser user = 2;
+  int64 revoked_count = 2;
 }
 
 // ==================== GLOBAL ACTIVITY STATUS ====================
@@ -1019,17 +1060,6 @@ message BatchGetBlockStatusesRequest {
 
 message BatchGetBlockStatusesResponse {
   repeated BlockStatusEntry entries = 1;
-}
-
-// Admin Operations - GetUsersByRole
-message GetUsersByRoleRequest {
-  UserRole role = 1;
-  common.v1.PaginationRequest pagination = 2;
-}
-
-message GetUsersByRoleResponse {
-  repeated InternalUser users = 1;
-  common.v1.PaginationResponse pagination = 2;
 }
 
 // Unlink Google Account

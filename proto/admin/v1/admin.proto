@@ -1,0 +1,451 @@
+syntax = "proto3";
+
+package admin.v1;
+
+import "common/v1/pagination.proto";
+import "user/v1/user.proto";
+import "verification/v1/verification.proto";
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/admin/v1;adminv1";
+
+enum AdminRole {
+  ADMIN_ROLE_UNSPECIFIED = 0;
+  ADMIN_ROLE_OWNER = 1;
+  ADMIN_ROLE_SUPER_ADMIN = 2;
+  ADMIN_ROLE_ADMIN = 3;
+  ADMIN_ROLE_MODERATOR = 4;
+  ADMIN_ROLE_VERIFICATION_REVIEWER = 5;
+  ADMIN_ROLE_SUPPORT = 6;
+  ADMIN_ROLE_ANALYST = 7;
+}
+
+enum StaffStatus {
+  STAFF_STATUS_UNSPECIFIED = 0;
+  STAFF_STATUS_ACTIVE = 1;
+  STAFF_STATUS_SUSPENDED = 2;
+  STAFF_STATUS_REVOKED = 3;
+}
+
+enum ContentModerationState {
+  CONTENT_MODERATION_STATE_UNSPECIFIED = 0;
+  CONTENT_MODERATION_STATE_NONE = 1;
+  CONTENT_MODERATION_STATE_UNDER_REVIEW = 2;
+  CONTENT_MODERATION_STATE_HIDDEN = 3;
+  CONTENT_MODERATION_STATE_POLICY_TOMBSTONED = 4;
+  CONTENT_MODERATION_STATE_RESTORED = 5;
+}
+
+message AdminMutationReason {
+  string reason_code = 1;
+  string reason = 2;
+  string request_id = 3;
+}
+
+message AdminStaffMember {
+  string id = 1;
+  string user_id = 2;
+  string email = 3;
+  string display_name = 4;
+  AdminRole role = 5;
+  StaffStatus status = 6;
+  repeated string permissions = 7;
+  bool mfa_required = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+  int64 last_admin_login_at = 11;
+}
+
+message AdminSession {
+  string id = 1;
+  string staff_member_id = 2;
+  string user_id = 3;
+  string mfa_method = 4;
+  int64 expires_at = 5;
+}
+
+message StartPasswordLoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message StartPasswordLoginResponse {
+  string login_challenge_id = 1;
+  bool totp_enrolled = 2;
+  AdminStaffMember staff = 3;
+}
+
+message CompleteTotpLoginRequest {
+  string login_challenge_id = 1;
+  string totp_code = 2;
+}
+
+message CompleteTotpLoginResponse {
+  AdminSession session = 1;
+  string session_token = 2;
+  AdminStaffMember staff = 3;
+}
+
+message EnrollTotpRequest {
+  string login_challenge_id = 1;
+}
+
+message EnrollTotpResponse {
+  string totp_issuer = 1;
+  string totp_label = 2;
+  string totp_uri = 3;
+  string secret_display = 4;
+}
+
+message VerifyTotpEnrollmentRequest {
+  string login_challenge_id = 1;
+  string totp_code = 2;
+}
+
+message VerifyTotpEnrollmentResponse {
+  AdminSession session = 1;
+  string session_token = 2;
+  AdminStaffMember staff = 3;
+}
+
+message GetAdminMeRequest {}
+
+message GetAdminMeResponse {
+  AdminStaffMember staff = 1;
+  AdminSession session = 2;
+}
+
+message LogoutRequest {}
+
+message LogoutResponse {
+  bool success = 1;
+}
+
+service AdminSessionService {
+  rpc StartPasswordLogin(StartPasswordLoginRequest) returns (StartPasswordLoginResponse);
+  rpc CompleteTotpLogin(CompleteTotpLoginRequest) returns (CompleteTotpLoginResponse);
+  rpc EnrollTotp(EnrollTotpRequest) returns (EnrollTotpResponse);
+  rpc VerifyTotpEnrollment(VerifyTotpEnrollmentRequest) returns (VerifyTotpEnrollmentResponse);
+  rpc GetAdminMe(GetAdminMeRequest) returns (GetAdminMeResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}
+
+message ListStaffRequest {
+  StaffStatus status = 1;
+  AdminRole role = 2;
+  string query = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message ListStaffResponse {
+  repeated AdminStaffMember staff = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GrantStaffAccessRequest {
+  string user_id = 1;
+  AdminRole role = 2;
+  AdminMutationReason reason = 3;
+}
+
+message GrantStaffAccessResponse {
+  AdminStaffMember staff = 1;
+}
+
+message UpdateStaffRoleRequest {
+  string staff_member_id = 1;
+  AdminRole role = 2;
+  AdminMutationReason reason = 3;
+}
+
+message UpdateStaffRoleResponse {
+  AdminStaffMember staff = 1;
+}
+
+message SuspendStaffRequest {
+  string staff_member_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message SuspendStaffResponse {
+  AdminStaffMember staff = 1;
+}
+
+message RevokeStaffAccessRequest {
+  string staff_member_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message RevokeStaffAccessResponse {
+  AdminStaffMember staff = 1;
+}
+
+service AdminStaffService {
+  rpc ListStaff(ListStaffRequest) returns (ListStaffResponse);
+  rpc GrantStaffAccess(GrantStaffAccessRequest) returns (GrantStaffAccessResponse);
+  rpc UpdateStaffRole(UpdateStaffRoleRequest) returns (UpdateStaffRoleResponse);
+  rpc SuspendStaff(SuspendStaffRequest) returns (SuspendStaffResponse);
+  rpc RevokeStaffAccess(RevokeStaffAccessRequest) returns (RevokeStaffAccessResponse);
+}
+
+message AdminUserDetail {
+  user.v1.InternalUser user = 1;
+  verification.v1.UserVerificationSummary verification_summary = 2;
+  int64 content_count = 3;
+  int64 gig_count = 4;
+}
+
+message ListUsersRequest {
+  string query = 1;
+  user.v1.UserRole role = 2;
+  optional bool banned = 3;
+  optional bool deletion_pending = 4;
+  common.v1.PaginationRequest pagination = 5;
+}
+
+message ListUsersResponse {
+  repeated user.v1.InternalUser users = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetUserDetailRequest {
+  string user_id = 1;
+}
+
+message GetUserDetailResponse {
+  AdminUserDetail detail = 1;
+}
+
+message BanUserRequest {
+  string user_id = 1;
+  string reason = 2;
+  int64 ban_until = 3;
+  AdminMutationReason mutation_reason = 4;
+}
+
+message BanUserResponse {
+  user.v1.InternalUser user = 1;
+}
+
+message UnbanUserRequest {
+  string user_id = 1;
+  AdminMutationReason mutation_reason = 2;
+}
+
+message UnbanUserResponse {
+  user.v1.InternalUser user = 1;
+}
+
+message RevokeUserSessionsRequest {
+  string user_id = 1;
+  AdminMutationReason mutation_reason = 2;
+}
+
+message RevokeUserSessionsResponse {
+  int64 revoked_count = 1;
+}
+
+message RevealUserContactRequest {
+  string user_id = 1;
+  AdminMutationReason mutation_reason = 2;
+}
+
+message RevealUserContactResponse {
+  string email = 1;
+  string phone = 2;
+}
+
+service AdminUserService {
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc GetUserDetail(GetUserDetailRequest) returns (GetUserDetailResponse);
+  rpc BanUser(BanUserRequest) returns (BanUserResponse);
+  rpc UnbanUser(UnbanUserRequest) returns (UnbanUserResponse);
+  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse);
+  rpc RevealUserContact(RevealUserContactRequest) returns (RevealUserContactResponse);
+}
+
+message ListVerificationAttemptsRequest {
+  string user_id = 1;
+  verification.v1.VerificationType verification_type = 2;
+  verification.v1.VerificationStatus status = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message ListVerificationAttemptsResponse {
+  repeated verification.v1.VerificationAttempt attempts = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetVerificationAttemptRequest {
+  string attempt_id = 1;
+}
+
+message GetVerificationAttemptResponse {
+  verification.v1.VerificationAttempt attempt = 1;
+}
+
+message ApplyManualReviewDecisionRequest {
+  string attempt_id = 1;
+  bool approved = 2;
+  AdminMutationReason reason = 3;
+}
+
+message ApplyManualReviewDecisionResponse {
+  verification.v1.VerificationAttempt attempt = 1;
+  verification.v1.UserVerificationSummary summary = 2;
+}
+
+message RevokeVerificationRequest {
+  string user_id = 1;
+  verification.v1.VerificationType verification_type = 2;
+  verification.v1.GovernmentIdType government_id_type = 3;
+  string attempt_id = 4;
+  AdminMutationReason reason = 5;
+}
+
+message RevokeVerificationResponse {
+  verification.v1.UserVerificationSummary summary = 1;
+}
+
+service AdminVerificationService {
+  rpc ListVerificationAttempts(ListVerificationAttemptsRequest) returns (ListVerificationAttemptsResponse);
+  rpc GetVerificationAttempt(GetVerificationAttemptRequest) returns (GetVerificationAttemptResponse);
+  rpc ApplyManualReviewDecision(ApplyManualReviewDecisionRequest) returns (ApplyManualReviewDecisionResponse);
+  rpc RevokeVerification(RevokeVerificationRequest) returns (RevokeVerificationResponse);
+}
+
+message AdminContent {
+  string content_id = 1;
+  string creator_id = 2;
+  string content_type = 3;
+  string state = 4;
+  string visibility = 5;
+  ContentModerationState moderation_state = 6;
+  string thumbnail_url = 7;
+  string hls_url = 8;
+  string body_text = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+}
+
+message ListContentRequest {
+  string creator_id = 1;
+  string query = 2;
+  string content_type = 3;
+  ContentModerationState moderation_state = 4;
+  common.v1.PaginationRequest pagination = 5;
+}
+
+message ListContentResponse {
+  repeated AdminContent content = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetContentDetailRequest {
+  string content_id = 1;
+}
+
+message GetContentDetailResponse {
+  AdminContent content = 1;
+}
+
+message HideContentRequest {
+  string content_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message HideContentResponse {
+  AdminContent content = 1;
+}
+
+message RestoreContentRequest {
+  string content_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message RestoreContentResponse {
+  AdminContent content = 1;
+}
+
+message TombstoneContentRequest {
+  string content_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message TombstoneContentResponse {
+  AdminContent content = 1;
+}
+
+service AdminContentService {
+  rpc ListContent(ListContentRequest) returns (ListContentResponse);
+  rpc GetContentDetail(GetContentDetailRequest) returns (GetContentDetailResponse);
+  rpc HideContent(HideContentRequest) returns (HideContentResponse);
+  rpc RestoreContent(RestoreContentRequest) returns (RestoreContentResponse);
+  rpc TombstoneContent(TombstoneContentRequest) returns (TombstoneContentResponse);
+}
+
+message AdminGig {
+  string gig_id = 1;
+  string content_id = 2;
+  string client_id = 3;
+  string title = 4;
+  string status = 5;
+  string currency = 6;
+  int64 estimated_price = 7;
+  int64 accepted_price = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+message ListGigsRequest {
+  string user_id = 1;
+  string status = 2;
+  string query = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message ListGigsResponse {
+  repeated AdminGig gigs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetGigDetailRequest {
+  string gig_id = 1;
+}
+
+message GetGigDetailResponse {
+  AdminGig gig = 1;
+}
+
+message CancelGigRequest {
+  string gig_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message CancelGigResponse {
+  AdminGig gig = 1;
+}
+
+service AdminGigService {
+  rpc ListGigs(ListGigsRequest) returns (ListGigsResponse);
+  rpc GetGigDetail(GetGigDetailRequest) returns (GetGigDetailResponse);
+  rpc CancelGig(CancelGigRequest) returns (CancelGigResponse);
+}
+
+message PlatformOverview {
+  int64 total_users = 1;
+  int64 new_users_24h = 2;
+  int64 banned_users = 3;
+  int64 content_posts_24h = 4;
+  int64 gig_posts_24h = 5;
+  int64 pending_verification_attempts = 6;
+}
+
+message GetPlatformOverviewRequest {}
+
+message GetPlatformOverviewResponse {
+  PlatformOverview overview = 1;
+}
+
+service AdminMetricsService {
+  rpc GetPlatformOverview(GetPlatformOverviewRequest) returns (GetPlatformOverviewResponse);
+}
