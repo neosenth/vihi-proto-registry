@@ -6,6 +6,7 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/gig/v1;gigv1";
 
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
+import "user/v1/user.proto";
 
 // ===================== SERVICE =====================
 
@@ -78,6 +79,10 @@ service InternalGigService {
   rpc BatchGetGigsByGigIds(BatchGetGigsByGigIdsRequest) returns (BatchGetGigsByGigIdsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc CanBlockUsers(CanBlockUsersRequest) returns (CanBlockUsersResponse);
+  rpc ListGigsForReview(ListGigsForReviewRequest) returns (ListGigsForReviewResponse);
+  rpc GetGigForReview(GetGigForReviewRequest) returns (GetGigForReviewResponse);
+  rpc CancelGigForStaff(CancelGigForStaffRequest) returns (CancelGigForStaffResponse);
+  rpc GetGigStatsForStaff(GetGigStatsForStaffRequest) returns (GetGigStatsForStaffResponse);
 }
 
 // ===================== ENUMS =====================
@@ -1060,4 +1065,52 @@ message CanBlockUsersResponse {
   bool allowed = 1;
   string reason_code = 2;
   string message = 3;
+}
+
+message GigForReview {
+  string gig_id = 1;
+  string content_id = 2;
+  string client_id = 3;
+  string title = 4;
+  GigStatus status = 5;
+  string currency = 6;
+  int64 estimated_price = 7;
+  int64 accepted_price = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+message ListGigsForReviewRequest {
+  string user_id = 1;
+  optional GigStatus status = 2;
+  string query = 3;
+  common.v1.PaginationRequest pagination = 4;
+}
+
+message ListGigsForReviewResponse {
+  repeated GigForReview gigs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetGigForReviewRequest {
+  string gig_id = 1;
+}
+
+message GetGigForReviewResponse {
+  GigForReview gig = 1;
+}
+
+message CancelGigForStaffRequest {
+  string gig_id = 1;
+  user.v1.StaffActorContext context = 2;
+}
+
+message CancelGigForStaffResponse {
+  GigForReview gig = 1;
+}
+
+message GetGigStatsForStaffRequest {}
+
+message GetGigStatsForStaffResponse {
+  int64 gig_posts_24h = 1;
 }

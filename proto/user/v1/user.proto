@@ -159,6 +159,8 @@ service InternalUserService {
   rpc SetUserBanState(SetUserBanStateRequest) returns (SetUserBanStateResponse);
   // RevokeUserSessionsForStaff revokes sessions for a user after an audited staff action.
   rpc RevokeUserSessionsForStaff(RevokeUserSessionsForStaffRequest) returns (RevokeUserSessionsForStaffResponse);
+  // GetUserStatsForStaff returns coarse user counts for admin-service dashboards.
+  rpc GetUserStatsForStaff(GetUserStatsForStaffRequest) returns (GetUserStatsForStaffResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -916,6 +918,14 @@ message RevokeUserSessionsForStaffRequest {
 message RevokeUserSessionsForStaffResponse {
   bool success = 1;
   int64 revoked_count = 2;
+}
+
+message GetUserStatsForStaffRequest {}
+
+message GetUserStatsForStaffResponse {
+  int64 total_users = 1;
+  int64 new_users_24h = 2;
+  int64 banned_users = 3;
 }
 
 // ==================== GLOBAL ACTIVITY STATUS ====================

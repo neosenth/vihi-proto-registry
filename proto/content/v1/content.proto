@@ -7,6 +7,7 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
 import "gig/v1/gig.proto";
+import "user/v1/user.proto";
 
 service ContentService {
   rpc CreateContentDraft(CreateContentDraftRequest) returns (CreateContentDraftResponse);
@@ -29,6 +30,10 @@ service InternalContentService {
   rpc GetContentsByLocation(GetContentsByLocationRequest) returns (GetContentsByLocationResponse);
   rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
+  rpc ListContentForReview(ListContentForReviewRequest) returns (ListContentForReviewResponse);
+  rpc GetContentForReview(GetContentForReviewRequest) returns (GetContentForReviewResponse);
+  rpc SetContentModerationState(SetContentModerationStateRequest) returns (SetContentModerationStateResponse);
+  rpc GetContentStatsForStaff(GetContentStatsForStaffRequest) returns (GetContentStatsForStaffResponse);
 }
 
 enum ContentType {
@@ -50,6 +55,15 @@ enum ContentVisibility {
   CONTENT_VISIBILITY_PUBLIC = 1;
   CONTENT_VISIBILITY_PRIVATE = 2;
   CONTENT_VISIBILITY_HIDDEN = 3;
+}
+
+enum ContentModerationState {
+  CONTENT_MODERATION_STATE_UNSPECIFIED = 0;
+  CONTENT_MODERATION_STATE_NONE = 1;
+  CONTENT_MODERATION_STATE_UNDER_REVIEW = 2;
+  CONTENT_MODERATION_STATE_HIDDEN = 3;
+  CONTENT_MODERATION_STATE_POLICY_TOMBSTONED = 4;
+  CONTENT_MODERATION_STATE_RESTORED = 5;
 }
 
 message HeroMedia {
@@ -307,4 +321,54 @@ message CanArchiveContentResponse {
   bool allowed = 1;
   string reason_code = 2;
   string message = 3;
+}
+
+message ContentForReview {
+  string content_id = 1;
+  string creator_id = 2;
+  ContentType content_type = 3;
+  ContentState state = 4;
+  ContentVisibility visibility = 5;
+  ContentModerationState moderation_state = 6;
+  HeroMedia hero_media = 7;
+  string body_text = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+message ListContentForReviewRequest {
+  string creator_id = 1;
+  string query = 2;
+  optional ContentType content_type = 3;
+  optional ContentModerationState moderation_state = 4;
+  common.v1.PaginationRequest pagination = 5;
+}
+
+message ListContentForReviewResponse {
+  repeated ContentForReview items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetContentForReviewRequest {
+  string content_id = 1;
+}
+
+message GetContentForReviewResponse {
+  ContentForReview content = 1;
+}
+
+message SetContentModerationStateRequest {
+  string content_id = 1;
+  ContentModerationState moderation_state = 2;
+  user.v1.StaffActorContext context = 3;
+}
+
+message SetContentModerationStateResponse {
+  ContentForReview content = 1;
+}
+
+message GetContentStatsForStaffRequest {}
+
+message GetContentStatsForStaffResponse {
+  int64 content_posts_24h = 1;
 }
