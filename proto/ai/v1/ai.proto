@@ -7,13 +7,10 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
 import "common/v1/pagination.proto";
 import "gig/v1/gig.proto";
 
-// AIService provides asynchronous media pre-analysis for all post creation flows.
+// AIService provides media pre-analysis for all post creation flows.
 service AIService {
-  // Step 1: initiate upload of the compressed, audio-preserving analysis video.
-  rpc InitiatePostMediaAnalysisUpload(InitiatePostMediaAnalysisUploadRequest) returns (InitiatePostMediaAnalysisUploadResponse);
-
-  // Step 2: submit the uploaded object for Gemini analysis.
-  rpc SubmitPostMediaAnalysis(SubmitPostMediaAnalysisRequest) returns (SubmitPostMediaAnalysisResponse);
+  // Analyze an audio-preserving low-FPS preview video inline.
+  rpc AnalyzePostMediaPreview(AnalyzePostMediaPreviewRequest) returns (AnalyzePostMediaPreviewResponse);
 
   // Poll a single post media analysis job.
   rpc GetPostMediaAnalysisJob(GetPostMediaAnalysisJobRequest) returns (GetPostMediaAnalysisJobResponse);
@@ -50,6 +47,13 @@ enum PostMediaAnalysisJobStatus {
   POST_MEDIA_ANALYSIS_JOB_STATUS_CANCELLED = 5;
 }
 
+enum PostMediaAnalysisArchiveStatus {
+  POST_MEDIA_ANALYSIS_ARCHIVE_STATUS_UNSPECIFIED = 0;
+  POST_MEDIA_ANALYSIS_ARCHIVE_STATUS_PENDING = 1;
+  POST_MEDIA_ANALYSIS_ARCHIVE_STATUS_STORED = 2;
+  POST_MEDIA_ANALYSIS_ARCHIVE_STATUS_FAILED = 3;
+}
+
 enum SelfieLivenessAnalysisJobStatus {
   SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_UNSPECIFIED = 0;
   SELFIE_LIVENESS_ANALYSIS_JOB_STATUS_QUEUED = 1;
@@ -81,41 +85,46 @@ enum GovernmentIdFaceMatchDecision {
 }
 
 // ============================================================
-// Upload Flow
+// Analysis Flow
 // ============================================================
 
-message InitiatePostMediaAnalysisUploadRequest {
+message AnalyzePostMediaPreviewRequest {
   PostMediaAnalysisJobType job_type = 1;
   string filename = 2;
-  int64 file_size = 3;
-  string content_type = 4; // e.g. video/mp4, video/quicktime
+  string content_type = 3; // e.g. video/mp4, video/quicktime
+  bytes media = 4;
+
+  // User context used for local reasoning and auditability.
+  double location_latitude = 5;
+  double location_longitude = 6;
+
+  // Client idempotency and execution control.
+  string client_request_id = 7;
+  bool force_rerun = 8;
 }
 
-message InitiatePostMediaAnalysisUploadResponse {
-  string upload_session_id = 1;
-  string upload_url = 2;            // Single-part presigned PUT URL
-  string upload_id = 3;             // Multipart upload id
-  map<string, string> headers = 4;  // Required request headers
-  int64 expires_at = 5;             // Unix epoch seconds
-
-  bool is_multipart = 6;
-  repeated UploadPart parts = 7;
-
-  // Canonical storage location for submitted object.
-  string s3_bucket = 8;
-  string s3_key = 9;
+message AnalyzePostMediaPreviewResponse {
+  PostMediaAnalysisJob job = 1;
+  bool deduplicated = 2; // True when an existing job/result is reused.
 }
 
-message UploadPart {
-  int32 part_number = 1;
-  string upload_url = 2;
-  int64 start_byte = 3;
-  int64 end_byte = 4;
+message GetPostMediaAnalysisJobRequest {
+  string job_id = 1;
 }
 
-message UploadPartResult {
-  int32 part_number = 1;
-  string etag = 2;
+message GetPostMediaAnalysisJobResponse {
+  PostMediaAnalysisJob job = 1;
+}
+
+message ListMyPostMediaAnalysisJobsRequest {
+  common.v1.PaginationRequest pagination = 1;
+  optional PostMediaAnalysisJobType job_type_filter = 2;
+  optional PostMediaAnalysisJobStatus status_filter = 3;
+}
+
+message ListMyPostMediaAnalysisJobsResponse {
+  repeated PostMediaAnalysisJob jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
 }
 
 // ============================================================
@@ -263,56 +272,6 @@ message GovernmentIdFaceMatchResult {
 }
 
 // ============================================================
-// Analysis Flow
-// ============================================================
-
-message SubmitPostMediaAnalysisRequest {
-  PostMediaAnalysisJobType job_type = 1;
-
-  // Object location from initiate response.
-  string s3_bucket = 2;
-  string s3_key = 3;
-
-  // Upload completion data.
-  string upload_session_id = 4;
-  string upload_id = 5;
-  string etag = 6; // Single-part upload etag
-  repeated UploadPartResult parts = 7; // Multipart completion parts
-
-  // User context used for local reasoning and auditability.
-  double location_latitude = 8;
-  double location_longitude = 9;
-
-  // Client idempotency and execution control.
-  string client_request_id = 10;
-  bool force_rerun = 11;
-}
-
-message SubmitPostMediaAnalysisResponse {
-  PostMediaAnalysisJob job = 1;
-  bool deduplicated = 2; // True when an existing job/result is reused.
-}
-
-message GetPostMediaAnalysisJobRequest {
-  string job_id = 1;
-}
-
-message GetPostMediaAnalysisJobResponse {
-  PostMediaAnalysisJob job = 1;
-}
-
-message ListMyPostMediaAnalysisJobsRequest {
-  common.v1.PaginationRequest pagination = 1;
-  optional PostMediaAnalysisJobType job_type_filter = 2;
-  optional PostMediaAnalysisJobStatus status_filter = 3;
-}
-
-message ListMyPostMediaAnalysisJobsResponse {
-  repeated PostMediaAnalysisJob jobs = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-// ============================================================
 // Domain Models
 // ============================================================
 
@@ -337,6 +296,12 @@ message PostMediaAnalysisJob {
   int64 completed_at = 14;
 
   PostMediaAnalysisResult result = 15;
+
+  PostMediaAnalysisArchiveStatus archive_status = 16;
+  string archive_error_message = 17;
+  string media_sha256 = 18;
+  int64 media_size_bytes = 19;
+  string content_type = 20;
 }
 
 message PostMediaAnalysisResult {
