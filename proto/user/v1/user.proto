@@ -150,11 +150,15 @@ service InternalUserService {
   // BatchGetBlockStatuses returns block status entries for requester->targets in either direction.
   rpc BatchGetBlockStatuses(BatchGetBlockStatusesRequest) returns (BatchGetBlockStatusesResponse);
   // VerifyPasswordForStaff verifies email/password for staff login without creating normal app sessions.
-  rpc VerifyPasswordForStaff(VerifyPasswordForStaffRequest) returns (VerifyPasswordForStaffResponse);
+  rpc VerifyPasswordForStaff(VerifyPasswordForStaffRequest) returns (VerifyPasswordForStaffResponse) {
+    option deprecated = true;
+  }
   // ListUsersForStaff returns internal user rows for admin-service staff tooling.
   rpc ListUsersForStaff(ListUsersForStaffRequest) returns (ListUsersForStaffResponse);
   // SetUserRole changes the coarse user role for service-to-service staff operations.
-  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse);
+  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse) {
+    option deprecated = true;
+  }
   // SetUserBanState applies or clears a ban for service-to-service staff operations.
   rpc SetUserBanState(SetUserBanStateRequest) returns (SetUserBanStateResponse);
   // RevokeUserSessionsForStaff revokes sessions for a user after an audited staff action.
@@ -853,11 +857,14 @@ message GetBlockedUsersResponse {
 
 // StaffActorContext carries audited staff context from admin-service into internal domain calls.
 message StaffActorContext {
-  string actor_user_id = 1;
+  string actor_user_id = 1 [deprecated = true];
   string actor_role_snapshot = 2;
   string reason_code = 3;
   string reason = 4;
   string request_id = 5;
+  string actor_staff_id = 6;
+  string actor_email = 7;
+  string actor_display_name = 8;
 }
 
 message VerifyPasswordForStaffRequest {

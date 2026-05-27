@@ -43,7 +43,7 @@ message AdminMutationReason {
 
 message AdminStaffMember {
   string id = 1;
-  string user_id = 2;
+  string user_id = 2 [deprecated = true];
   string email = 3;
   string display_name = 4;
   AdminRole role = 5;
@@ -53,12 +53,15 @@ message AdminStaffMember {
   int64 created_at = 9;
   int64 updated_at = 10;
   int64 last_admin_login_at = 11;
+  string linked_user_id = 12;
+  bool password_reset_required = 13;
+  int64 locked_until = 14;
 }
 
 message AdminSession {
   string id = 1;
   string staff_member_id = 2;
-  string user_id = 3;
+  string user_id = 3 [deprecated = true];
   string mfa_method = 4;
   int64 expires_at = 5;
 }
@@ -120,12 +123,23 @@ message LogoutResponse {
   bool success = 1;
 }
 
+message ChangeOwnPasswordRequest {
+  string current_password = 1;
+  string new_password = 2;
+}
+
+message ChangeOwnPasswordResponse {
+  bool success = 1;
+  AdminStaffMember staff = 2;
+}
+
 service AdminSessionService {
   rpc StartPasswordLogin(StartPasswordLoginRequest) returns (StartPasswordLoginResponse);
   rpc CompleteTotpLogin(CompleteTotpLoginRequest) returns (CompleteTotpLoginResponse);
   rpc EnrollTotp(EnrollTotpRequest) returns (EnrollTotpResponse);
   rpc VerifyTotpEnrollment(VerifyTotpEnrollmentRequest) returns (VerifyTotpEnrollmentResponse);
   rpc GetAdminMe(GetAdminMeRequest) returns (GetAdminMeResponse);
+  rpc ChangeOwnPassword(ChangeOwnPasswordRequest) returns (ChangeOwnPasswordResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
 }
 
@@ -142,13 +156,25 @@ message ListStaffResponse {
 }
 
 message GrantStaffAccessRequest {
-  string user_id = 1;
+  string user_id = 1 [deprecated = true];
   AdminRole role = 2;
   AdminMutationReason reason = 3;
 }
 
 message GrantStaffAccessResponse {
   AdminStaffMember staff = 1;
+}
+
+message CreateStaffAccountRequest {
+  string email = 1;
+  string display_name = 2;
+  AdminRole role = 3;
+  AdminMutationReason reason = 4;
+}
+
+message CreateStaffAccountResponse {
+  AdminStaffMember staff = 1;
+  string temporary_password = 2;
 }
 
 message UpdateStaffRoleRequest {
@@ -179,12 +205,36 @@ message RevokeStaffAccessResponse {
   AdminStaffMember staff = 1;
 }
 
+message ResetStaffPasswordRequest {
+  string staff_member_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message ResetStaffPasswordResponse {
+  AdminStaffMember staff = 1;
+  string temporary_password = 2;
+}
+
+message ResetStaffTotpRequest {
+  string staff_member_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message ResetStaffTotpResponse {
+  AdminStaffMember staff = 1;
+}
+
 service AdminStaffService {
   rpc ListStaff(ListStaffRequest) returns (ListStaffResponse);
-  rpc GrantStaffAccess(GrantStaffAccessRequest) returns (GrantStaffAccessResponse);
+  rpc GrantStaffAccess(GrantStaffAccessRequest) returns (GrantStaffAccessResponse) {
+    option deprecated = true;
+  }
+  rpc CreateStaffAccount(CreateStaffAccountRequest) returns (CreateStaffAccountResponse);
   rpc UpdateStaffRole(UpdateStaffRoleRequest) returns (UpdateStaffRoleResponse);
   rpc SuspendStaff(SuspendStaffRequest) returns (SuspendStaffResponse);
   rpc RevokeStaffAccess(RevokeStaffAccessRequest) returns (RevokeStaffAccessResponse);
+  rpc ResetStaffPassword(ResetStaffPasswordRequest) returns (ResetStaffPasswordResponse);
+  rpc ResetStaffTotp(ResetStaffTotpRequest) returns (ResetStaffTotpResponse);
 }
 
 message AdminUserDetail {
