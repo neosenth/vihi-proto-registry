@@ -156,6 +156,10 @@ enum GigWorkflowActionType {
   // Pro reports that the client has not paid after completion was requested
   // (available after a server-side delay; routed to support, gates new posts).
   GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID = 11;
+  // Either party proposes a new price after hire; the other accepts/declines.
+  GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE = 12;
+  GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE = 13;
+  GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE = 14;
   reserved 10 to 16;
 }
 
@@ -422,6 +426,11 @@ message WorkflowCard {
   int64 not_paid_reported_at = 23;
   // Semantic workflow event type for milestone cards (e.g. "workflow.not_paid_reported").
   string workflow_event_type = 24;
+  // Work-proof photos attached when completion was requested.
+  repeated string completion_proof_urls = 25;
+  // Pending price proposal (0 when none) and which role proposed it.
+  int64 proposed_price = 26;
+  GigWorkflowViewerRole proposed_by_role = 27;
 }
 
 message WorkflowRibbonItem {
@@ -452,6 +461,9 @@ message WorkflowRibbonItem {
   string completion_code = 24;
   // Millis timestamp when the pro reported the payment as not received.
   int64 not_paid_reported_at = 25;
+  // Pending price proposal (0 when none) and which role proposed it.
+  int64 proposed_price = 26;
+  GigWorkflowViewerRole proposed_by_role = 27;
 }
 
 message WorkflowSnapshot {
@@ -742,6 +754,11 @@ message ExecuteWorkflowActionRequest {
   bool reopen_gig = 8;
   // 4-digit completion code, required for CONFIRM_COMPLETION_OTP.
   string completion_otp = 9;
+  // Optional work-proof photo URLs for REQUEST_COMPLETION (max 3, uploaded
+  // via the review-media presign flow; stored as dispute evidence).
+  repeated string completion_proof_urls = 10;
+  // Proposed price in minor units, required for PROPOSE_PRICE.
+  int64 proposed_price = 11;
 }
 
 message ExecuteWorkflowActionResponse {
