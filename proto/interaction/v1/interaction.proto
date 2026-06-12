@@ -144,6 +144,8 @@ enum ContentReportReason {
   CONTENT_REPORT_REASON_NUDITY_OR_SEXUAL_ACTIVITY = 6;
   CONTENT_REPORT_REASON_PRIVACY_VIOLATION = 7;
   CONTENT_REPORT_REASON_OTHER = 8;
+  // A gig review used as a threat or bargaining lever ("pay less or 1 star").
+  CONTENT_REPORT_REASON_REVIEW_EXTORTION = 9;
 }
 
 // SharePlatform represents where content was shared
