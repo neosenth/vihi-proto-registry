@@ -153,6 +153,9 @@ enum GigWorkflowActionType {
   // Pro enters the client's completion code to confirm cash payment and
   // complete the gig (anti-fraud: proves physical presence + client consent).
   GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP = 10;
+  // Pro reports that the client has not paid after completion was requested
+  // (available after a server-side delay; routed to support, gates new posts).
+  GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID = 11;
   reserved 10 to 16;
 }
 
@@ -415,6 +418,10 @@ message WorkflowCard {
   bool is_terminal = 21;
   // Set only for the client viewer while completion can be confirmed.
   string completion_code = 22;
+  // Millis timestamp when the pro reported the payment as not received.
+  int64 not_paid_reported_at = 23;
+  // Semantic workflow event type for milestone cards (e.g. "workflow.not_paid_reported").
+  string workflow_event_type = 24;
 }
 
 message WorkflowRibbonItem {
@@ -443,6 +450,8 @@ message WorkflowRibbonItem {
   bool is_terminal = 23;
   // Set only for the client viewer while completion can be confirmed.
   string completion_code = 24;
+  // Millis timestamp when the pro reported the payment as not received.
+  int64 not_paid_reported_at = 25;
 }
 
 message WorkflowSnapshot {
