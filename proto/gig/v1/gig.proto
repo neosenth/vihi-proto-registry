@@ -150,6 +150,9 @@ enum GigWorkflowActionType {
   GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 7;
   GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION = 8;
   GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW = 9;
+  // Pro enters the client's completion code to confirm cash payment and
+  // complete the gig (anti-fraud: proves physical presence + client consent).
+  GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP = 10;
   reserved 10 to 16;
 }
 
@@ -410,6 +413,8 @@ message WorkflowCard {
   repeated WorkflowAction actions = 19;
   int64 updated_at = 20;
   bool is_terminal = 21;
+  // Set only for the client viewer while completion can be confirmed.
+  string completion_code = 22;
 }
 
 message WorkflowRibbonItem {
@@ -436,6 +441,8 @@ message WorkflowRibbonItem {
   bool requires_attention = 21;
   int64 sort_updated_at = 22;
   bool is_terminal = 23;
+  // Set only for the client viewer while completion can be confirmed.
+  string completion_code = 24;
 }
 
 message WorkflowSnapshot {
@@ -724,6 +731,8 @@ message ExecuteWorkflowActionRequest {
   int64 expected_version = 6;
   string reason = 7;
   bool reopen_gig = 8;
+  // 4-digit completion code, required for CONFIRM_COMPLETION_OTP.
+  string completion_otp = 9;
 }
 
 message ExecuteWorkflowActionResponse {
