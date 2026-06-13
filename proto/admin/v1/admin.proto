@@ -499,3 +499,26 @@ message GetPlatformOverviewResponse {
 service AdminMetricsService {
   rpc GetPlatformOverview(GetPlatformOverviewRequest) returns (GetPlatformOverviewResponse);
 }
+
+// ==================== APP UPDATE POLICY ====================
+// Staff-managed app update policy. Data lives in the user-service DB; this
+// service forwards to InternalUserService. Internal-only (not gateway-exposed).
+service AdminAppUpdateService {
+  rpc ListAppUpdatePolicies(ListAppUpdatePoliciesRequest) returns (ListAppUpdatePoliciesResponse);
+  rpc UpdateAppUpdatePolicy(UpdateAppUpdatePolicyRequest) returns (UpdateAppUpdatePolicyResponse);
+}
+
+message ListAppUpdatePoliciesRequest {}
+
+message ListAppUpdatePoliciesResponse {
+  repeated user.v1.AppUpdatePolicy policies = 1;
+}
+
+message UpdateAppUpdatePolicyRequest {
+  user.v1.AppUpdatePolicy policy = 1;
+  AdminMutationReason reason = 2;
+}
+
+message UpdateAppUpdatePolicyResponse {
+  user.v1.AppUpdatePolicy policy = 1;
+}

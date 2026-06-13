@@ -116,6 +116,10 @@ service UserService {
   rpc GetFeedDiscoverySettings(GetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
   rpc UpdateFeedDiscoverySettings(UpdateFeedDiscoverySettingsRequest) returns (UpdateFeedDiscoverySettingsResponse);
   rpc PresenceStream(stream PresenceCommand) returns (stream PresenceEvent);
+
+  // App update policy (public): server-authoritative update directive for the
+  // caller's platform + build. PUBLIC (callable before login).
+  rpc GetAppConfig(GetAppConfigRequest) returns (GetAppConfigResponse);
 }
 
 // Internal User Service (Service-to-Service only - blocked by gateway)
@@ -165,6 +169,9 @@ service InternalUserService {
   rpc RevokeUserSessionsForStaff(RevokeUserSessionsForStaffRequest) returns (RevokeUserSessionsForStaffResponse);
   // GetUserStatsForStaff returns coarse user counts for admin-service dashboards.
   rpc GetUserStatsForStaff(GetUserStatsForStaffRequest) returns (GetUserStatsForStaffResponse);
+  // App update policies (admin-managed via admin-service): read all and upsert.
+  rpc GetAppUpdatePolicies(GetAppUpdatePoliciesRequest) returns (GetAppUpdatePoliciesResponse);
+  rpc UpsertAppUpdatePolicy(UpsertAppUpdatePolicyRequest) returns (UpsertAppUpdatePolicyResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -1219,4 +1226,67 @@ enum SupportAttachmentKind {
   SUPPORT_ATTACHMENT_KIND_UNSPECIFIED = 0;
   SUPPORT_ATTACHMENT_KIND_IMAGE = 1;
   SUPPORT_ATTACHMENT_KIND_VIDEO = 2;
+}
+
+// ==================== APP UPDATE POLICY ====================
+
+// Server-authoritative update directive for the requesting platform + build.
+enum AppUpdateState {
+  APP_UPDATE_STATE_UNSPECIFIED = 0;
+  APP_UPDATE_STATE_NONE = 1;     // Up to date; no prompt
+  APP_UPDATE_STATE_OPTIONAL = 2; // A newer build exists; soft, dismissible nudge
+  APP_UPDATE_STATE_REQUIRED = 3; // Below minimum / force flag; blocking
+}
+
+// Public request: the client reports its platform + build; the server decides.
+message GetAppConfigRequest {
+  string platform = 1;     // "ios" | "android"
+  string version = 2;      // e.g. "1.2.3"
+  int64 build_number = 3;  // monotonic build / version code
+  string package_name = 4;
+}
+
+// Public response. Fields map 1:1 onto the client's resolved update policy.
+message GetAppConfigResponse {
+  AppUpdateState update_state = 1;
+  string store_url = 2;                  // App Store / Play URL for this platform
+  string message = 3;                    // optional custom copy
+  string latest_version_label = 4;
+  int32 check_interval_minutes = 5;
+  bool shorebird_enabled = 6;
+  bool block_shorebird_when_store_update = 7;
+  int32 patch_beta_rollout_percent = 8;
+  string policy_version = 9;
+}
+
+// Stored, admin-managed policy for one platform.
+message AppUpdatePolicy {
+  string platform = 1;
+  int64 min_build = 2;                   // below this -> REQUIRED
+  int64 latest_build = 3;                // below this (>= min) -> OPTIONAL
+  string latest_version_label = 4;
+  string store_url = 5;
+  string message = 6;
+  bool force_update = 7;                 // force REQUIRED regardless of build
+  bool shorebird_enabled = 8;
+  bool block_shorebird_when_store_update = 9;
+  int32 patch_beta_rollout_percent = 10;
+  int32 check_interval_minutes = 11;
+  int64 updated_at = 12;
+  string updated_by = 13;
+}
+
+message GetAppUpdatePoliciesRequest {}
+
+message GetAppUpdatePoliciesResponse {
+  repeated AppUpdatePolicy policies = 1;
+}
+
+message UpsertAppUpdatePolicyRequest {
+  AppUpdatePolicy policy = 1;
+  StaffActorContext context = 2;
+}
+
+message UpsertAppUpdatePolicyResponse {
+  AppUpdatePolicy policy = 1;
 }
