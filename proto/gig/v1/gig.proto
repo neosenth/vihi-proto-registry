@@ -538,8 +538,26 @@ message GetGigRequest {
   common.v1.LocaleContext locale_context = 2;
 }
 
+// Why the requesting user may not place a quote on this gig. Server-authoritative
+// so clients render the gate from a single source instead of re-deriving the
+// verification/quota policy. UNSPECIFIED means "not blocked" when can_quote is
+// true, or "eligibility unknown" (e.g. anonymous viewer) when can_quote is false.
+enum QuoteBlockReason {
+  QUOTE_BLOCK_REASON_UNSPECIFIED = 0;
+  QUOTE_BLOCK_REASON_USER_IS_CLIENT = 1;
+  QUOTE_BLOCK_REASON_GIG_CLOSED = 2;
+  QUOTE_BLOCK_REASON_ALREADY_QUOTED = 3;
+  QUOTE_BLOCK_REASON_SELFIE_VERIFICATION_REQUIRED = 4;
+  QUOTE_BLOCK_REASON_GOVERNMENT_ID_VERIFICATION_REQUIRED = 5;
+  QUOTE_BLOCK_REASON_QUOTA_EXHAUSTED = 6;
+}
+
 message GetGigResponse {
   Gig gig = 1;
+  // True only for an authenticated, eligible pro. Equivalent to
+  // quote_block_reason == QUOTE_BLOCK_REASON_UNSPECIFIED for an authed viewer.
+  bool can_quote = 2;
+  QuoteBlockReason quote_block_reason = 3;
 }
 
 message UpdateGigRequest {
