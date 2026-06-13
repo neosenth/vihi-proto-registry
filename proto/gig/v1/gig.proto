@@ -150,17 +150,20 @@ enum GigWorkflowActionType {
   GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION = 7;
   GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION = 8;
   GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW = 9;
+  // 10-16 are permanently burned by the removed "happy code" action types
+  // (RESEND/ENTER_HAPPY_CODE, RATE_NOW). New actions must use 17+ so an old
+  // client that still emits e.g. 10 (RESEND_HAPPY_CODE) is never reinterpreted.
+  reserved 10 to 16;
   // Pro enters the client's completion code to confirm cash payment and
   // complete the gig (anti-fraud: proves physical presence + client consent).
-  GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP = 10;
+  GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP = 17;
   // Pro reports that the client has not paid after completion was requested
   // (available after a server-side delay; routed to support, gates new posts).
-  GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID = 11;
+  GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID = 18;
   // Either party proposes a new price after hire; the other accepts/declines.
-  GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE = 12;
-  GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE = 13;
-  GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE = 14;
-  reserved 10 to 16;
+  GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE = 19;
+  GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE = 20;
+  GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE = 21;
 }
 
 enum WorkflowActionStyle {
