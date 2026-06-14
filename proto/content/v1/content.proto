@@ -138,6 +138,10 @@ message CreateContentDraftRequest {
   bool audio_speech_present = 11;
   bool audio_is_mixed_language = 12;
   repeated string audio_locale_alternatives = 13;
+  // Client idempotency: a stable key (e.g. a UUID generated once per post
+  // attempt) so a retried CreateContentDraft returns the existing draft instead
+  // of creating a duplicate. Empty means no dedup.
+  string client_request_id = 14;
 }
 
 message CreateContentDraftResponse {
