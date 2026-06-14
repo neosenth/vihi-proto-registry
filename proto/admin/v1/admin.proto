@@ -320,9 +320,21 @@ message ListVerificationAttemptsRequest {
   common.v1.PaginationRequest pagination = 4;
 }
 
+// AdminUserIdentity is a lightweight, display-only resolution of a user id to a
+// human handle for admin tables (creator/client/subject). Populated best-effort
+// by admin-service via a batch user lookup; absent entries fall back to the id.
+message AdminUserIdentity {
+  string user_id = 1;
+  string username = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+}
+
 message ListVerificationAttemptsResponse {
   repeated verification.v1.VerificationAttempt attempts = 1;
   common.v1.PaginationResponse pagination = 2;
+  // Identities for the attempts' user_ids (display-only; may be partial).
+  repeated AdminUserIdentity users = 3;
 }
 
 message GetVerificationAttemptRequest {
@@ -398,6 +410,8 @@ message ListContentRequest {
 message ListContentResponse {
   repeated AdminContent content = 1;
   common.v1.PaginationResponse pagination = 2;
+  // Identities for the content's creator_ids (display-only; may be partial).
+  repeated AdminUserIdentity users = 3;
 }
 
 message GetContentDetailRequest {
@@ -466,6 +480,8 @@ message ListGigsRequest {
 message ListGigsResponse {
   repeated AdminGig gigs = 1;
   common.v1.PaginationResponse pagination = 2;
+  // Identities for the gigs' client_ids (display-only; may be partial).
+  repeated AdminUserIdentity users = 3;
 }
 
 message GetGigDetailRequest {
