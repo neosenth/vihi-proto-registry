@@ -196,6 +196,15 @@ message SuspendStaffResponse {
   AdminStaffMember staff = 1;
 }
 
+message ReinstateStaffRequest {
+  string staff_member_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message ReinstateStaffResponse {
+  AdminStaffMember staff = 1;
+}
+
 message RevokeStaffAccessRequest {
   string staff_member_id = 1;
   AdminMutationReason reason = 2;
@@ -232,6 +241,7 @@ service AdminStaffService {
   rpc CreateStaffAccount(CreateStaffAccountRequest) returns (CreateStaffAccountResponse);
   rpc UpdateStaffRole(UpdateStaffRoleRequest) returns (UpdateStaffRoleResponse);
   rpc SuspendStaff(SuspendStaffRequest) returns (SuspendStaffResponse);
+  rpc ReinstateStaff(ReinstateStaffRequest) returns (ReinstateStaffResponse);
   rpc RevokeStaffAccess(RevokeStaffAccessRequest) returns (RevokeStaffAccessResponse);
   rpc ResetStaffPassword(ResetStaffPasswordRequest) returns (ResetStaffPasswordResponse);
   rpc ResetStaffTotp(ResetStaffTotpRequest) returns (ResetStaffTotpResponse);
