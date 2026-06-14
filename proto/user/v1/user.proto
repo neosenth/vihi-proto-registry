@@ -1259,19 +1259,19 @@ message GetAppConfigResponse {
   string policy_version = 9;
 }
 
-// Stored, admin-managed policy for one platform.
+// Stored, admin-managed policy for one platform. Slimmed to the three knobs
+// that actually drive the directive; the removed delivery/cosmetic fields are
+// reserved (never reuse these numbers/names).
 message AppUpdatePolicy {
+  reserved 4, 5, 6, 8, 9, 10, 11;
+  reserved "latest_version_label", "store_url", "message", "shorebird_enabled",
+    "block_shorebird_when_store_update", "patch_beta_rollout_percent",
+    "check_interval_minutes";
+
   string platform = 1;
-  int64 min_build = 2;                   // below this -> REQUIRED
-  int64 latest_build = 3;                // below this (>= min) -> OPTIONAL
-  string latest_version_label = 4;
-  string store_url = 5;
-  string message = 6;
-  bool force_update = 7;                 // force REQUIRED regardless of build
-  bool shorebird_enabled = 8;
-  bool block_shorebird_when_store_update = 9;
-  int32 patch_beta_rollout_percent = 10;
-  int32 check_interval_minutes = 11;
+  int64 min_build = 2;     // below this -> REQUIRED
+  int64 latest_build = 3;  // below this (>= min) -> OPTIONAL
+  bool force_update = 7;   // force REQUIRED regardless of build
   int64 updated_at = 12;
   string updated_by = 13;
 }
