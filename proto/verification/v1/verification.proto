@@ -29,6 +29,7 @@ service InternalVerificationService {
   rpc GetVerificationAttemptForReview(GetVerificationAttemptForReviewRequest) returns (GetVerificationAttemptForReviewResponse);
   rpc ApplyManualReviewDecision(ApplyManualReviewDecisionRequest) returns (ApplyManualReviewDecisionResponse);
   rpc RevokeUserVerification(RevokeUserVerificationRequest) returns (RevokeUserVerificationResponse);
+  rpc RevokeAllUserVerifications(RevokeAllUserVerificationsRequest) returns (RevokeAllUserVerificationsResponse);
   rpc OverrideDuplicateGovernmentIdBlock(OverrideDuplicateGovernmentIdBlockRequest) returns (OverrideDuplicateGovernmentIdBlockResponse);
 }
 
@@ -392,6 +393,15 @@ message RevokeUserVerificationRequest {
 }
 
 message RevokeUserVerificationResponse {
+  UserVerificationSummary summary = 1;
+}
+
+message RevokeAllUserVerificationsRequest {
+  string user_id = 1;
+  StaffMutationContext context = 2;
+}
+
+message RevokeAllUserVerificationsResponse {
   UserVerificationSummary summary = 1;
 }
 

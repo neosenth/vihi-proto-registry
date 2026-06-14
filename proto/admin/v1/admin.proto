@@ -356,11 +356,21 @@ message RevokeVerificationResponse {
   verification.v1.UserVerificationSummary summary = 1;
 }
 
+message RevokeAllVerificationsRequest {
+  string user_id = 1;
+  AdminMutationReason reason = 2;
+}
+
+message RevokeAllVerificationsResponse {
+  verification.v1.UserVerificationSummary summary = 1;
+}
+
 service AdminVerificationService {
   rpc ListVerificationAttempts(ListVerificationAttemptsRequest) returns (ListVerificationAttemptsResponse);
   rpc GetVerificationAttempt(GetVerificationAttemptRequest) returns (GetVerificationAttemptResponse);
   rpc ApplyManualReviewDecision(ApplyManualReviewDecisionRequest) returns (ApplyManualReviewDecisionResponse);
   rpc RevokeVerification(RevokeVerificationRequest) returns (RevokeVerificationResponse);
+  rpc RevokeAllVerifications(RevokeAllVerificationsRequest) returns (RevokeAllVerificationsResponse);
 }
 
 message AdminContent {
