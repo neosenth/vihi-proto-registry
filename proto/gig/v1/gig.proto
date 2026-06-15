@@ -170,9 +170,10 @@ enum GigWorkflowActionType {
 
 // How the client recorded paying the pro on completion. Record-only: the app
 // does not move money, it just captures how payment was settled out-of-band.
+// ONLINE covers any digital payment (UPI, cards, wallets).
 enum PaymentMethod {
   PAYMENT_METHOD_UNSPECIFIED = 0;
-  PAYMENT_METHOD_UPI = 1;
+  PAYMENT_METHOD_ONLINE = 1;
   PAYMENT_METHOD_CASH = 2;
 }
 
