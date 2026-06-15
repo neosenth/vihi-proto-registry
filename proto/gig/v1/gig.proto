@@ -668,6 +668,7 @@ message GetMyQuotesResponse {
 message ListMyReceivedQuoteGigsRequest {
   optional ReceivedQuoteGigState state_filter = 1;
   common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
 }
 
 message ReceivedQuoteGigSummary {
@@ -891,6 +892,7 @@ message QuoteDetailView {
 
 message GetQuoteDetailViewRequest {
   string quote_id = 1;
+  common.v1.LocaleContext locale_context = 2;
 }
 
 message GetQuoteDetailViewResponse {
