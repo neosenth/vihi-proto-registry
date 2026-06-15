@@ -160,10 +160,20 @@ enum GigWorkflowActionType {
   // Pro reports that the client has not paid after completion was requested
   // (available after a server-side delay; routed to support, gates new posts).
   GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID = 18;
-  // Either party proposes a new price after hire; the other accepts/declines.
+  // The pro proposes a new price after the quote is accepted; the client
+  // accepts/declines. The proposing pro may cancel a pending proposal.
   GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE = 19;
   GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE = 20;
   GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE = 21;
+  GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE = 22;
+}
+
+// How the client recorded paying the pro on completion. Record-only: the app
+// does not move money, it just captures how payment was settled out-of-band.
+enum PaymentMethod {
+  PAYMENT_METHOD_UNSPECIFIED = 0;
+  PAYMENT_METHOD_UPI = 1;
+  PAYMENT_METHOD_CASH = 2;
 }
 
 enum WorkflowActionStyle {
@@ -434,6 +444,8 @@ message WorkflowCard {
   // Pending price proposal (0 when none) and which role proposed it.
   int64 proposed_price = 26;
   GigWorkflowViewerRole proposed_by_role = 27;
+  // How the client recorded payment (set on completed cards).
+  PaymentMethod payment_method = 28;
 }
 
 message WorkflowRibbonItem {
@@ -504,6 +516,8 @@ message GigOrder {
   int64 created_at = 10;
   int64 updated_at = 11;
   int64 closed_at = 12;
+  // How the client recorded paying the pro (set once completed).
+  PaymentMethod payment_method = 13;
 }
 
 // ===================== REQUEST/RESPONSE =====================
@@ -784,6 +798,8 @@ message ExecuteWorkflowActionRequest {
   repeated string completion_proof_urls = 10;
   // Proposed price in minor units, required for PROPOSE_PRICE.
   int64 proposed_price = 11;
+  // How the client paid, required for ACCEPT_COMPLETION (record-only).
+  PaymentMethod payment_method = 12;
 }
 
 message ExecuteWorkflowActionResponse {
