@@ -680,6 +680,9 @@ message ReceivedQuoteGigSummary {
   int64 best_quote_amount = 7;
   string currency = 8;
   int64 latest_quote_at = 9;
+  // Localized gig title (source + translated). When unset/empty, clients fall
+  // back to the legacy `gig_title` string above.
+  common.v1.LocalizedText gig_title_localized = 10;
 }
 
 message ListMyReceivedQuoteGigsResponse {
@@ -880,6 +883,10 @@ message QuoteDetailView {
   UserRatingSummary quoter_rating_summary = 14;
   repeated QuoteBadge badges = 15;
   string conversation_id = 16;
+  // Localized gig title/description (source + translated). When unset/empty,
+  // clients fall back to the legacy `gig_title`/`gig_description` strings above.
+  common.v1.LocalizedText gig_title_localized = 17;
+  common.v1.LocalizedText gig_description_localized = 18;
 }
 
 message GetQuoteDetailViewRequest {
