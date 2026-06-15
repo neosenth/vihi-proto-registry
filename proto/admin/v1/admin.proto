@@ -353,6 +353,12 @@ message GetVerificationAttemptRequest {
 
 message GetVerificationAttemptResponse {
   verification.v1.VerificationAttempt attempt = 1;
+  // Raw evidence for review: captured selfie media, Aadhaar portrait, provider
+  // documents (each with a short-lived /download URL), the issued identity
+  // documents, and the raw provider (Digio) events.
+  repeated verification.v1.VerificationArtifactDetail artifacts = 2;
+  repeated verification.v1.VerificationIdentityDocument identity_documents = 3;
+  repeated verification.v1.VerificationProviderEvent provider_events = 4;
 }
 
 message ApplyManualReviewDecisionRequest {

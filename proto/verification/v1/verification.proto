@@ -88,6 +88,7 @@ enum VerificationArtifactType {
   VERIFICATION_ARTIFACT_TYPE_DIGILOCKER_DOCUMENT = 5;
   VERIFICATION_ARTIFACT_TYPE_SELFIE_BEST_FRAME = 6;
   VERIFICATION_ARTIFACT_TYPE_LIVENESS_ANALYSIS_REPORT = 7;
+  VERIFICATION_ARTIFACT_TYPE_AADHAAR_PORTRAIT = 8;
 }
 
 enum QuoteEligibilityAction {
@@ -354,12 +355,64 @@ message ListVerificationAttemptsForReviewResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
+// A stored verification artifact (selfie image/video, best frame, provider
+// request/response, DigiLocker document, Aadhaar portrait, liveness report)
+// surfaced for admin review with a short-lived download URL.
+message VerificationArtifactDetail {
+  string id = 1;
+  VerificationArtifactType artifact_type = 2;
+  string content_type = 3;
+  int64 byte_size = 4;
+  string sha256_hex = 5;
+  // Short-lived presigned GET URL. Empty when the artifact has been purged by
+  // retention (see `deleted`).
+  string url = 6;
+  int64 url_expires_at = 7;
+  bool deleted = 8;
+  int64 created_at = 9;
+  GeoEvidence geo_evidence = 10;
+}
+
+// An issued identity document (e.g. Aadhaar via Digio). Raw identifiers are
+// never returned — only the masked form.
+message VerificationIdentityDocument {
+  string id = 1;
+  string document_type = 2;
+  string provider = 3;
+  string status = 4;
+  string country_code = 5;
+  string issuer = 6;
+  string masked_identifier = 7;
+  string display_name = 8;
+  int64 verified_at = 9;
+  int64 expires_at = 10;
+  string metadata_json = 11;
+}
+
+// A raw provider event (e.g. a Digio webhook/response) retained for review.
+message VerificationProviderEvent {
+  string id = 1;
+  string provider = 2;
+  string event_id = 3;
+  string event_type = 4;
+  string status = 5;
+  string error = 6;
+  // Full provider payload exactly as received (JSON string).
+  string payload_json = 7;
+  int64 received_at = 8;
+  int64 processed_at = 9;
+}
+
 message GetVerificationAttemptForReviewRequest {
   string attempt_id = 1;
 }
 
 message GetVerificationAttemptForReviewResponse {
   VerificationAttempt attempt = 1;
+  repeated VerificationArtifactDetail artifacts = 2;
+  repeated VerificationIdentityDocument identity_documents = 3;
+  repeated VerificationProviderEvent provider_events = 4;
+  UserVerificationSummary summary = 5;
 }
 
 message StaffMutationContext {
