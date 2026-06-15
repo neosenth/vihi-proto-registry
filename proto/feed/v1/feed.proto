@@ -571,6 +571,8 @@ enum NotificationRecipientLane {
   NOTIFICATION_RECIPIENT_LANE_UNSPECIFIED = 0;
   NOTIFICATION_RECIPIENT_LANE_FOLLOWING = 1;
   NOTIFICATION_RECIPIENT_LANE_INTEREST = 2;
+  // Aggressive geo lane for gig posts: nearby users within their own gig radius.
+  NOTIFICATION_RECIPIENT_LANE_GIG_NEARBY = 3;
 }
 
 message GetNotificationRecipientsForContentRequest {

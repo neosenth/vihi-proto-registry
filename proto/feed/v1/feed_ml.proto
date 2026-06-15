@@ -13,6 +13,10 @@ service FeedMLService {
   rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
   // Rank likely recipients for a newly published content item.
   rpc RankNotificationRecipients(RankNotificationRecipientsRequest) returns (RankNotificationRecipientsResponse);
+  // Ensure a content item has been ingested as a rankable feature row before
+  // ranking. Self-hydrates from the source of truth when missing/not rankable
+  // to remove the publish->ingest race for brand-new content.
+  rpc EnsureItemIngested(EnsureItemIngestedRequest) returns (EnsureItemIngestedResponse);
 }
 
 // ==================== RECOMMENDATION MESSAGES ====================
@@ -55,6 +59,9 @@ enum NotificationRankingSurface {
   NOTIFICATION_RANKING_SURFACE_UNSPECIFIED = 0;
   NOTIFICATION_RANKING_SURFACE_NEW_POST_FOLLOWING = 1;
   NOTIFICATION_RANKING_SURFACE_NEW_POST_INTEREST = 2;
+  // Aggressive geo lane for new gig posts: score a caller-supplied set of
+  // nearby candidate users (already radius-filtered) by gig-type affinity.
+  NOTIFICATION_RANKING_SURFACE_NEW_GIG_NEARBY = 3;
 }
 
 message DiscoveryPolicyContext {
@@ -68,6 +75,12 @@ message RankNotificationRecipientsRequest {
   NotificationRankingSurface surface = 3;
   int32 limit = 4;
   repeated string exclude_user_ids = 5;
+  // For the NEW_GIG_NEARBY surface: the already radius-filtered candidate users
+  // to score (caller supplies the geo candidate set; ML only ranks/boosts).
+  repeated string candidate_user_ids = 6;
+  double gig_latitude = 7;
+  double gig_longitude = 8;
+  int32 gig_radius_km = 9;
 }
 
 message ScoredNotificationRecipient {
@@ -80,4 +93,20 @@ message RankNotificationRecipientsResponse {
   repeated ScoredNotificationRecipient recipients = 1;
   string model_version = 2;
   bool used_fallback_features = 3;
+  // True when the content item is not yet present/rankable in the feature
+  // store (publish->ingest race). Lets callers distinguish "retry later" from
+  // "genuinely zero eligible recipients".
+  bool item_not_ingested = 4;
+  int32 candidate_count = 5;
+  int32 threshold_drops = 6;
+}
+
+message EnsureItemIngestedRequest {
+  string content_id = 1;
+  string creator_id = 2;
+}
+
+message EnsureItemIngestedResponse {
+  bool ingested = 1;
+  bool is_rankable = 2;
 }
