@@ -83,6 +83,12 @@ service InternalGigService {
   rpc GetGigForReview(GetGigForReviewRequest) returns (GetGigForReviewResponse);
   rpc CancelGigForStaff(CancelGigForStaffRequest) returns (CancelGigForStaffResponse);
   rpc GetGigStatsForStaff(GetGigStatsForStaffRequest) returns (GetGigStatsForStaffResponse);
+  // Pivot (celebrations): terminate all non-terminal workflows before the escrow
+  // cutover (there is no record-only fallback). Invoked by admin-service.
+  rpc CancelInFlightGigsForStaff(CancelInFlightGigsForStaffRequest) returns (CancelInFlightGigsForStaffResponse);
+  // Pivot (celebrations): staff resolves a dispute_raised workflow -> complete or
+  // cancel (cancel triggers a refund via payment-service). Invoked by admin-service.
+  rpc ResolveDisputeForStaff(ResolveDisputeForStaffRequest) returns (ResolveDisputeForStaffResponse);
 }
 
 // ===================== ENUMS =====================
@@ -131,6 +137,12 @@ enum GigWorkflowState {
   GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_CLIENT = 9;
   GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_PRO = 10;
   GIG_WORKFLOW_STATE_SUPERSEDED = 11;
+  // Pivot (celebrations): payment-protected booking. The client must pay the
+  // advance into escrow before the pro can start. Set on HIRE; the EscrowHeld
+  // event (from payment-service) drives the transition to AWAITING_PRO_START.
+  GIG_WORKFLOW_STATE_AWAITING_ADVANCE_PAYMENT = 12;
+  // A client or pro raised a dispute; resolved by staff via an admin RPC.
+  GIG_WORKFLOW_STATE_DISPUTE_RAISED = 13;
 }
 
 enum GigWorkflowViewerRole {
@@ -166,6 +178,16 @@ enum GigWorkflowActionType {
   GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE = 20;
   GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE = 21;
   GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE = 22;
+  // Pivot (celebrations): the client pays the advance into escrow. Creates a
+  // payment intent via payment-service and returns a checkout handle; there is
+  // no synchronous state change — the EscrowHeld event drives
+  // AWAITING_ADVANCE_PAYMENT -> AWAITING_PRO_START.
+  GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE = 23;
+  // A client or pro raises a dispute (reuses reason + completion_proof_urls as evidence).
+  GIG_WORKFLOW_ACTION_TYPE_RAISE_DISPUTE = 24;
+  // Staff-only dispute resolution, invoked via admin-service (not the
+  // participant ExecuteWorkflowAction dispatcher, which has no admin actor).
+  GIG_WORKFLOW_ACTION_TYPE_RESOLVE_DISPUTE = 25;
 }
 
 // How the client recorded paying the pro on completion. Record-only: the app
@@ -175,6 +197,22 @@ enum PaymentMethod {
   PAYMENT_METHOD_UNSPECIFIED = 0;
   PAYMENT_METHOD_ONLINE = 1;
   PAYMENT_METHOD_CASH = 2;
+}
+
+// Pivot (celebrations): in-chat display mirror of the escrow lifecycle owned by
+// payment-service (payment.v1.InternalPaymentStatus). This is the INTERNAL,
+// provider-agnostic status surfaced on workflow cards/ribbon. PaymentMethod
+// above stays record-only and frozen (no longer written in the escrow flow).
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_NONE = 1;
+  PAYMENT_STATUS_ADVANCE_PENDING = 2;
+  PAYMENT_STATUS_ADVANCE_PAID = 3;
+  PAYMENT_STATUS_ESCROW_HELD = 4;
+  PAYMENT_STATUS_PAYOUT_PENDING = 5;
+  PAYMENT_STATUS_PAID_OUT = 6;
+  PAYMENT_STATUS_REFUNDED = 7;
+  PAYMENT_STATUS_FAILED = 8;
 }
 
 enum WorkflowActionStyle {
@@ -253,6 +291,7 @@ message UserSummary {
 
 message Gig {
   string id = 1;
+  reserved 2; // never used historically; reserved defensively so it can't be misassigned later.
   string client_id = 3;
 
   common.v1.LocalizedText title = 4;
@@ -286,6 +325,17 @@ message Gig {
   int64 created_at = 27;
   int64 updated_at = 28;
   string content_id = 29;
+
+  // Pivot (celebrations): curated service taxonomy + event details + budget range.
+  // estimated_price (9) stays populated (= budget_min or midpoint) during the
+  // transition so existing quote/escrow/feed single-price math keeps working.
+  string category_id = 30;
+  string subcategory_id = 31; // 2-level taxonomy
+  string event_type = 32;
+  int64 event_start = 33; // epoch millis; single-day events set only this
+  int64 budget_min = 34;  // minor units
+  int64 budget_max = 35;
+  int64 event_end = 36;   // epoch millis; multi-day events
 }
 
 message Quote {
@@ -445,8 +495,15 @@ message WorkflowCard {
   // Pending price proposal (0 when none) and which role proposed it.
   int64 proposed_price = 26;
   GigWorkflowViewerRole proposed_by_role = 27;
-  // How the client recorded payment (set on completed cards).
+  // How the client recorded payment (set on completed cards). Legacy/record-only.
   PaymentMethod payment_method = 28;
+  // Pivot (celebrations): escrow/payment surface for the in-chat card.
+  PaymentStatus payment_status = 29;
+  string payment_intent_id = 30;  // opaque payment-service ref
+  int64 advance_amount = 31;      // minor units (total the client pays = service + fee)
+  string checkout_handle = 32;    // server-hosted redirect URL for PAY_ADVANCE (never raw credentials)
+  int64 amount_due = 33;
+  int64 platform_fee = 34;        // fee component, for the "Service + Fee = Total" breakdown
 }
 
 message WorkflowRibbonItem {
@@ -480,6 +537,12 @@ message WorkflowRibbonItem {
   // Pending price proposal (0 when none) and which role proposed it.
   int64 proposed_price = 26;
   GigWorkflowViewerRole proposed_by_role = 27;
+  // Pivot (celebrations): escrow/payment surface for the ribbon.
+  PaymentStatus payment_status = 28;
+  int64 advance_amount = 29;      // minor units (total the client pays)
+  string checkout_handle = 30;    // server-hosted redirect URL for PAY_ADVANCE
+  string payment_intent_id = 31;  // opaque payment-service ref
+  int64 platform_fee = 32;
 }
 
 message WorkflowSnapshot {
@@ -502,6 +565,12 @@ message GigSummary {
   reserved 11; // deadline removed.
   GigUrgency urgency = 12;
   string content_id = 13;
+  // Pivot (celebrations): curated taxonomy + event details for feed/browse cards.
+  string category_id = 14;
+  string category_label = 15;
+  string event_type = 16;
+  int64 event_start = 17;
+  int64 event_end = 18;
 }
 
 message GigOrder {
@@ -517,8 +586,16 @@ message GigOrder {
   int64 created_at = 10;
   int64 updated_at = 11;
   int64 closed_at = 12;
-  // How the client recorded paying the pro (set once completed).
+  // How the client recorded paying the pro (set once completed). Legacy/record-only.
   PaymentMethod payment_method = 13;
+  // Pivot (celebrations): escrow/payout linkage (money truth lives in payment-service).
+  PaymentStatus payment_status = 14;
+  string payment_intent_id = 15;  // opaque payment-service ref
+  string payout_id = 16;          // opaque payment-service ref
+  int64 advance_amount = 17;      // total the client paid = service + fee (minor units)
+  int64 escrow_amount = 18;       // held amount (minor units)
+  int64 payout_amount = 19;       // net to the pro = service price (minor units)
+  int64 platform_fee = 20;        // ViHi fee (minor units)
 }
 
 // ===================== REQUEST/RESPONSE =====================
@@ -542,6 +619,16 @@ message CreateGigRequest {
   string estimated_duration = 17;
   string reservation_id = 18;
   string source_locale = 19;
+  // Pivot (celebrations): curated taxonomy + event + budget range. gig_type (5)
+  // and urgency (6) are deprecated by the pivot UI but kept for back-compat;
+  // server sets Gig.estimated_price = budget_min (or midpoint) during transition.
+  string category_id = 20;
+  string subcategory_id = 21;
+  string event_type = 22;
+  int64 event_start = 23; // epoch millis
+  int64 budget_min = 24;  // minor units
+  int64 budget_max = 25;
+  int64 event_end = 26;   // epoch millis; multi-day events
 }
 
 message CreateGigResponse {
@@ -591,6 +678,14 @@ message UpdateGigRequest {
   reserved 13 to 16; // removed scheduling/radius fields.
   optional string estimated_duration = 17;
   optional string source_locale = 18;
+  // Pivot (celebrations): mirror of the new CreateGigRequest fields for edits.
+  optional string category_id = 19;
+  optional string subcategory_id = 20;
+  optional string event_type = 21;
+  optional int64 event_start = 22;
+  optional int64 budget_min = 23;
+  optional int64 budget_max = 24;
+  optional int64 event_end = 25;
 }
 
 message UpdateGigResponse {
@@ -799,8 +894,14 @@ message ExecuteWorkflowActionRequest {
   repeated string completion_proof_urls = 10;
   // Proposed price in minor units, required for PROPOSE_PRICE.
   int64 proposed_price = 11;
-  // How the client paid, required for ACCEPT_COMPLETION (record-only).
+  // How the client paid, required for ACCEPT_COMPLETION (record-only/legacy).
   PaymentMethod payment_method = 12;
+  // Pivot (celebrations): escrow inputs. idempotency_key is REQUIRED for
+  // PAY_ADVANCE and any money op (derived from workflow id + version).
+  string idempotency_key = 13;
+  string payment_intent_id = 14;     // opaque payment-service ref (empty when none)
+  int64 advance_amount = 15;         // minor units, for PAY_ADVANCE (server may derive)
+  string checkout_return_token = 16; // opaque token returned by hosted checkout, for confirm
 }
 
 message ExecuteWorkflowActionResponse {
@@ -810,6 +911,10 @@ message ExecuteWorkflowActionResponse {
   GigOrder order = 4;
   bool reopened = 5;
   string conversation_id = 6;
+  // Pivot (celebrations): set on PAY_ADVANCE — the client opens this hosted
+  // checkout (a server-hosted redirect URL; never raw credentials).
+  string checkout_handle = 7;
+  string payment_intent_id = 8;
 }
 
 message GetGigOrderRequest {
@@ -1195,4 +1300,32 @@ message GetGigStatsForStaffRequest {}
 
 message GetGigStatsForStaffResponse {
   int64 gig_posts_24h = 1;
+}
+
+// Pivot (celebrations): one-time cutover sweep — cancel every non-terminal
+// gig_workflow_instance so no in-flight/record-only booking survives the escrow
+// switch. Invoked by AdminPaymentService.CancelInFlightGigs.
+message CancelInFlightGigsForStaffRequest {
+  string reason_code = 1;
+  string reason = 2;
+  user.v1.StaffActorContext context = 3;
+}
+
+message CancelInFlightGigsForStaffResponse {
+  int64 cancelled_count = 1;
+}
+
+// Pivot (celebrations): staff resolution of a DISPUTE_RAISED workflow.
+// resolve_in_favor_of_client => cancel + refund via payment-service;
+// otherwise => complete (release escrow to the pro as normal).
+message ResolveDisputeForStaffRequest {
+  string gig_id = 1;
+  string workflow_instance_id = 2;
+  bool resolve_in_favor_of_client = 3;
+  user.v1.StaffActorContext context = 4;
+}
+
+message ResolveDisputeForStaffResponse {
+  WorkflowSnapshot snapshot = 1;
+  GigOrder order = 2;
 }

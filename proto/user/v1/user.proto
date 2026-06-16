@@ -120,6 +120,21 @@ service UserService {
   // App update policy (public): server-authoritative update directive for the
   // caller's platform + build. PUBLIC (callable before login).
   rpc GetAppConfig(GetAppConfigRequest) returns (GetAppConfigResponse);
+
+  // ===== Pivot (celebrations): provider accounts (dual-role) =====
+  rpc BecomeProvider(BecomeProviderRequest) returns (BecomeProviderResponse);
+  rpc UpsertProviderProfile(UpsertProviderProfileRequest) returns (UpsertProviderProfileResponse);
+  rpc GetMyProviderProfile(GetMyProviderProfileRequest) returns (GetMyProviderProfileResponse);
+  rpc UpsertServicePackage(UpsertServicePackageRequest) returns (UpsertServicePackageResponse);
+  rpc ListMyServicePackages(ListMyServicePackagesRequest) returns (ListMyServicePackagesResponse);
+  rpc DeleteServicePackage(DeleteServicePackageRequest) returns (DeleteServicePackageResponse);
+  // ===== Pivot (celebrations): private client-account data =====
+  rpc SaveProvider(SaveProviderRequest) returns (SaveProviderResponse);
+  rpc UnsaveProvider(UnsaveProviderRequest) returns (UnsaveProviderResponse);
+  rpc ListSavedProviders(ListSavedProvidersRequest) returns (ListSavedProvidersResponse);
+  rpc UpsertAddress(UpsertAddressRequest) returns (UpsertAddressResponse);
+  rpc ListAddresses(ListAddressesRequest) returns (ListAddressesResponse);
+  rpc DeleteAddress(DeleteAddressRequest) returns (DeleteAddressResponse);
 }
 
 // Internal User Service (Service-to-Service only - blocked by gateway)
@@ -186,6 +201,9 @@ message PublicUser {
   int64 follower_count = 8;
   int64 following_count = 9;
   bool is_following = 10;  // True if the authenticated viewer follows this user; false if unauthenticated or not following
+  // Pivot (celebrations): public storefront facet for provider accounts.
+  bool is_provider = 11;
+  ProviderProfile provider_profile = 12;
 }
 
 // User message
@@ -219,6 +237,11 @@ message User {
   int64 following_count = 26;       // Number of users being followed (maintained by database triggers)
   reserved 27;
   reserved "verified";
+  // Pivot (celebrations): dual-role. Every account is a client by default;
+  // is_provider + provider_profile presence mark the provider facet. MUST be
+  // mirrored on InternalUser at the same numbers.
+  bool is_provider = 28;
+  ProviderProfile provider_profile = 29;
 }
 
 // Internal/admin user message. Mirrors the full user model and keeps internal
@@ -251,6 +274,9 @@ message InternalUser {
   int64 follower_count = 25;
   int64 following_count = 26;
   bool verified = 27;
+  // Pivot (celebrations): dual-role (mirror of User; same field numbers).
+  bool is_provider = 28;
+  ProviderProfile provider_profile = 29;
 }
 
 // User roles for RBAC
@@ -792,6 +818,8 @@ message GetProfileSharePreviewResponse {
   float avg_rating = 7;
   int32 total_ratings = 8;
   int32 gigs_count = 9;  // Combined profile gigs counter: posted gigs + gigs completed as the hired pro.
+  // Pivot (celebrations): present for provider accounts — the shareable storefront preview.
+  ProviderStorefrontPreview storefront = 10;
 }
 
 // SearchUsers
@@ -1290,3 +1318,152 @@ message UpsertAppUpdatePolicyRequest {
 message UpsertAppUpdatePolicyResponse {
   AppUpdatePolicy policy = 1;
 }
+
+// ===================== PIVOT (celebrations): provider accounts & client-account =====================
+
+// Lifecycle of the provider facet on a (dual-role) account.
+enum ProviderStatus {
+  PROVIDER_STATUS_UNSPECIFIED = 0;
+  PROVIDER_STATUS_NONE = 1;        // not a provider (client-only)
+  PROVIDER_STATUS_ONBOARDING = 2;  // started "become a provider"
+  PROVIDER_STATUS_LIVE = 3;        // storefront published; can take bookings
+  PROVIDER_STATUS_SUSPENDED = 4;
+}
+
+message ServiceArea {
+  string city = 1;
+  double center_lat = 2;
+  double center_lng = 3;
+  int32 radius_km = 4;
+}
+
+// Public provider-storefront data. Presence on a User/PublicUser marks the
+// provider facet. payout_ready mirrors payment-service's payout-account state
+// (kept as a bool to avoid coupling user.proto to payment.v1).
+message ProviderProfile {
+  ProviderStatus status = 1;
+  repeated string category_ids = 2;
+  ServiceArea service_area = 3;
+  string headline = 4;
+  string bio_long = 5;
+  bool payout_ready = 6;
+  int64 completed_bookings_count = 7;
+}
+
+message ServicePackage {
+  string id = 1;
+  string provider_id = 2;
+  string category_id = 3;
+  string title = 4;
+  string description = 5;
+  int64 price_minor = 6; // minor units
+  string currency = 7;
+  string duration = 8;
+  bool active = 9;
+}
+
+// A client's favourited provider (private client-account data).
+message SavedProvider {
+  string provider_id = 1;
+  int64 saved_at = 2;
+}
+
+// A client's saved address (private client-account data).
+message ClientAddress {
+  string id = 1;
+  string label = 2;
+  string line1 = 3;
+  string area = 4;
+  string city = 5;
+  double lat = 6;
+  double lng = 7;
+  bool is_default = 8;
+}
+
+// Compact public storefront preview for shareable links / feed cards.
+message ProviderStorefrontPreview {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string headline = 4;
+  repeated string category_ids = 5;
+  int64 starting_price_minor = 6;
+  string currency = 7;
+  float avg_rating = 8;
+  int32 total_reviews = 9;
+}
+
+// ---- provider RPCs ----
+message BecomeProviderRequest {
+  repeated string category_ids = 1;
+  ServiceArea service_area = 2;
+  string headline = 3;
+}
+message BecomeProviderResponse {
+  ProviderProfile provider_profile = 1;
+}
+
+message UpsertProviderProfileRequest {
+  ProviderProfile provider_profile = 1;
+}
+message UpsertProviderProfileResponse {
+  ProviderProfile provider_profile = 1;
+}
+
+message GetMyProviderProfileRequest {}
+message GetMyProviderProfileResponse {
+  ProviderProfile provider_profile = 1;
+}
+
+message UpsertServicePackageRequest {
+  ServicePackage service_package = 1;
+}
+message UpsertServicePackageResponse {
+  ServicePackage service_package = 1;
+}
+
+message ListMyServicePackagesRequest {}
+message ListMyServicePackagesResponse {
+  repeated ServicePackage packages = 1;
+}
+
+message DeleteServicePackageRequest {
+  string package_id = 1;
+}
+message DeleteServicePackageResponse {}
+
+// ---- client-account RPCs ----
+message SaveProviderRequest {
+  string provider_id = 1;
+}
+message SaveProviderResponse {}
+
+message UnsaveProviderRequest {
+  string provider_id = 1;
+}
+message UnsaveProviderResponse {}
+
+message ListSavedProvidersRequest {
+  common.v1.PaginationRequest pagination = 1;
+}
+message ListSavedProvidersResponse {
+  repeated PublicUser providers = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message UpsertAddressRequest {
+  ClientAddress address = 1;
+}
+message UpsertAddressResponse {
+  ClientAddress address = 1;
+}
+
+message ListAddressesRequest {}
+message ListAddressesResponse {
+  repeated ClientAddress addresses = 1;
+}
+
+message DeleteAddressRequest {
+  string address_id = 1;
+}
+message DeleteAddressResponse {}

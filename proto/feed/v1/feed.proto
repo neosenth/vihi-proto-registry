@@ -140,6 +140,8 @@ message FeedItem {
   string content_id = 29;
   string content_type = 30;
   string visibility_state = 31;
+  // Pivot (celebrations): when the feed item surfaces a provider storefront.
+  optional ProviderStorefrontSummary storefront = 32;
 }
 
 // Gig summary for feed (when video is a gig)
@@ -162,6 +164,21 @@ message GigSummary {
   bool has_quote = 13;
   string my_quote_id = 14;
   bool can_quote = 15;
+  // Pivot (celebrations): curated taxonomy for browse/filter.
+  string category_id = 16;
+  string category_label = 17;
+}
+
+// Pivot (celebrations): compact provider storefront for feed / discover cards.
+message ProviderStorefrontSummary {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string headline = 4;
+  repeated string category_ids = 5;
+  int64 starting_price_minor = 6;
+  string currency = 7;
+  float avg_rating = 8;
 }
 
 // Compact creator info for feed display
@@ -245,6 +262,9 @@ enum DiscoverSectionType {
   DISCOVER_SECTION_TYPE_PEOPLE = 5;
   DISCOVER_SECTION_TYPE_TOPICS = 6;
   DISCOVER_SECTION_TYPE_RECOMMENDED = 7;
+  // Pivot (celebrations): browse by curated service category, and provider storefronts.
+  DISCOVER_SECTION_TYPE_CATEGORY_BROWSE = 8;
+  DISCOVER_SECTION_TYPE_PROVIDERS = 9;
 }
 
 enum DiscoverHomeNoticeType {

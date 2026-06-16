@@ -1,0 +1,359 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/payment/v1;paymentv1";
+
+import "common/v1/pagination.proto";
+
+// payment.v1 is the wire contract for vihi-payment-service — the standalone
+// payment / escrow / payout / refund / ledger rail for the celebrations pivot.
+//
+// HARD BOUNDARY: no message here ever carries raw card/UPI/bank credentials.
+// The customer authorizes funds on the PSP's hosted page (a server-hosted
+// redirect URL we hand back as checkout_handle); we only ever store opaque,
+// nullable provider references. Status is the INTERNAL, provider-agnostic
+// InternalPaymentStatus — provider-specific statuses are mapped to it by the
+// adapter and never stored. Amounts are in minor units (paisa). Every mutating
+// RPC carries an idempotency_key.
+
+// ===================== ENUMS =====================
+
+// Provider-agnostic kind of money movement.
+enum PaymentType {
+  PAYMENT_TYPE_UNSPECIFIED = 0;
+  PAYMENT_TYPE_ADVANCE = 1;
+  PAYMENT_TYPE_ESCROW = 2;
+  PAYMENT_TYPE_FINAL = 3;
+  PAYMENT_TYPE_REFUND = 4;
+  PAYMENT_TYPE_PAYOUT = 5;
+}
+
+// Internal lifecycle — the single source of money truth.
+// CREATED -> AUTHORIZED -> HELD -> RELEASED -> PAID_OUT (or -> REFUNDED / -> FAILED).
+enum InternalPaymentStatus {
+  INTERNAL_PAYMENT_STATUS_UNSPECIFIED = 0;
+  INTERNAL_PAYMENT_STATUS_CREATED = 1;
+  INTERNAL_PAYMENT_STATUS_AUTHORIZED = 2;
+  INTERNAL_PAYMENT_STATUS_HELD = 3;
+  INTERNAL_PAYMENT_STATUS_RELEASED = 4;
+  INTERNAL_PAYMENT_STATUS_PAID_OUT = 5;
+  INTERNAL_PAYMENT_STATUS_REFUNDED = 6;
+  INTERNAL_PAYMENT_STATUS_FAILED = 7;
+}
+
+enum PayoutAccountStatus {
+  PAYOUT_ACCOUNT_STATUS_UNSPECIFIED = 0;
+  PAYOUT_ACCOUNT_STATUS_NONE = 1;
+  PAYOUT_ACCOUNT_STATUS_ONBOARDING = 2;
+  PAYOUT_ACCOUNT_STATUS_ACTIVE = 3;
+  PAYOUT_ACCOUNT_STATUS_SUSPENDED = 4;
+}
+
+enum DisputeStatus {
+  DISPUTE_STATUS_UNSPECIFIED = 0;
+  DISPUTE_STATUS_OPEN = 1;
+  DISPUTE_STATUS_RESOLVED_REFUND = 2;
+  DISPUTE_STATUS_RESOLVED_RELEASE = 3;
+  DISPUTE_STATUS_CLOSED = 4;
+}
+
+// ===================== MESSAGES =====================
+
+message Payment {
+  string id = 1;
+  string booking_id = 2; // gig_orders.id
+  string gig_id = 3;
+  string payer_id = 4;
+  string payee_id = 5;
+  int64 amount_minor = 6; // total the customer pays = service price + platform fee
+  string currency = 7;
+  PaymentType type = 8;
+  InternalPaymentStatus status = 9;
+  string provider = 10; // "mock" | "razorpay" | "cashfree"
+  string provider_order_id = 11; // opaque, may be empty
+  string provider_payment_id = 12; // opaque, may be empty
+  int64 platform_fee_minor = 13; // ViHi fee (<= 10% of service price)
+  string idempotency_key = 14;
+  int64 created_at = 15;
+  int64 updated_at = 16;
+}
+
+message EscrowHold {
+  string id = 1;
+  string payment_id = 2;
+  int64 amount_minor = 3;
+  string currency = 4;
+  InternalPaymentStatus status = 5;
+  string provider_escrow_id = 6; // opaque
+  int64 held_at = 7;
+  int64 released_at = 8;
+}
+
+message Payout {
+  string id = 1;
+  string payment_id = 2;
+  string payee_id = 3;
+  int64 gross_minor = 4; // held amount
+  int64 platform_fee_minor = 5;
+  int64 net_minor = 6; // to the pro = service price
+  string currency = 7;
+  InternalPaymentStatus status = 8;
+  string provider_transfer_id = 9; // opaque
+  int64 created_at = 10;
+  int64 paid_out_at = 11;
+}
+
+message Refund {
+  string id = 1;
+  string payment_id = 2;
+  int64 amount_minor = 3;
+  string currency = 4;
+  InternalPaymentStatus status = 5;
+  string provider_refund_id = 6; // opaque
+  string reason = 7;
+  int64 created_at = 8;
+}
+
+message Dispute {
+  string id = 1;
+  string payment_id = 2;
+  string gig_id = 3;
+  string booking_id = 4;
+  string raised_by = 5;
+  DisputeStatus status = 6;
+  string reason = 7;
+  repeated string evidence_urls = 8;
+  string resolved_by = 9; // staff actor id
+  int64 created_at = 10;
+  int64 resolved_at = 11;
+}
+
+message ProviderPayoutAccount {
+  string id = 1;
+  string user_id = 2;
+  PayoutAccountStatus status = 3;
+  string provider = 4;
+  string provider_account_ref = 5; // opaque; empty/synthetic under the mock provider
+  int64 created_at = 6;
+  int64 updated_at = 7;
+}
+
+// Append-only double-entry ledger row; each txn_group sums to zero.
+message LedgerEntry {
+  string id = 1;
+  string txn_group = 2;
+  string payment_id = 3;
+  string account = 4; // payer_clearing | escrow | pro_payable | platform_revenue
+  string direction = 5; // debit | credit
+  int64 amount_minor = 6;
+  string currency = 7;
+  string entry_type = 8; // escrow_hold | escrow_release | platform_fee | refund
+  int64 created_at = 9;
+}
+
+// ===================== PUBLIC SERVICE =====================
+
+message GetPaymentRequest {
+  string payment_id = 1;
+}
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message GetPaymentStatusRequest {
+  string booking_id = 1;
+}
+message GetPaymentStatusResponse {
+  InternalPaymentStatus status = 1;
+  Payment payment = 2;
+}
+
+message ListPaymentsForBookingRequest {
+  string booking_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListPaymentsForBookingResponse {
+  repeated Payment payments = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+// PSP webhook ingress (Stage D). Public + unauthenticated at the gateway but
+// signature-verified in-handler; the mock provider never calls this.
+message HandleWebhookRequest {
+  string provider = 1;
+  string signature = 2;
+  bytes body = 3;
+}
+message HandleWebhookResponse {
+  int32 events_processed = 1;
+}
+
+service PaymentService {
+  rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+  rpc GetPaymentStatus(GetPaymentStatusRequest) returns (GetPaymentStatusResponse);
+  rpc ListPaymentsForBooking(ListPaymentsForBookingRequest) returns (ListPaymentsForBookingResponse);
+  rpc HandleWebhook(HandleWebhookRequest) returns (HandleWebhookResponse);
+}
+
+// ===================== INTERNAL SERVICE (service-to-service) =====================
+
+// Called by gig-service on PAY_ADVANCE. The platform fee is computed by the
+// caller (gig-service, from PAYMENT_PLATFORM_FEE_BPS) and passed in so split-at-
+// create PSPs (Cashfree) are satisfiable inside the adapter without a domain change.
+message CreateAdvanceIntentRequest {
+  string idempotency_key = 1;
+  string booking_id = 2;
+  string gig_id = 3;
+  string payer_id = 4;
+  string payee_id = 5;
+  int64 service_amount_minor = 6; // the provider's price
+  int64 platform_fee_minor = 7; // ViHi fee
+  string currency = 8;
+  string payout_account_ref = 9; // opaque; empty under mock
+  string workflow_instance_id = 10;
+}
+message CreateAdvanceIntentResponse {
+  Payment payment = 1;
+  string checkout_handle = 2; // server-hosted redirect URL
+}
+
+message ConfirmEscrowRequest {
+  string idempotency_key = 1;
+  string payment_id = 2;
+  string checkout_return_token = 3;
+}
+message ConfirmEscrowResponse {
+  Payment payment = 1;
+}
+
+message ReleaseEscrowRequest {
+  string idempotency_key = 1;
+  string booking_id = 2;
+  int64 platform_fee_minor = 3;
+}
+message ReleaseEscrowResponse {
+  Payout payout = 1;
+}
+
+message RefundPaymentRequest {
+  string idempotency_key = 1;
+  string booking_id = 2;
+  int64 amount_minor = 3; // 0 = full
+  string reason = 4;
+}
+message RefundPaymentResponse {
+  Refund refund = 1;
+}
+
+message RaiseDisputeRequest {
+  string idempotency_key = 1;
+  string booking_id = 2;
+  string raised_by = 3;
+  string reason = 4;
+  repeated string evidence_urls = 5;
+}
+message RaiseDisputeResponse {
+  Dispute dispute = 1;
+}
+
+message ResolveDisputeRequest {
+  string idempotency_key = 1;
+  string dispute_id = 2;
+  bool resolve_in_favor_of_client = 3; // true => refund the client; false => release to the pro
+  string resolved_by = 4; // staff actor id
+}
+message ResolveDisputeResponse {
+  Dispute dispute = 1;
+  Refund refund = 2; // set when resolved in favor of the client
+  Payout payout = 3; // set when resolved in favor of the pro
+}
+
+message CreatePayoutAccountRequest {
+  string user_id = 1;
+}
+message CreatePayoutAccountResponse {
+  ProviderPayoutAccount account = 1;
+}
+
+message GetPayoutAccountRequest {
+  string user_id = 1;
+}
+message GetPayoutAccountResponse {
+  ProviderPayoutAccount account = 1;
+}
+
+message SuspendPayoutAccountRequest {
+  string user_id = 1;
+  string resolved_by = 2; // staff actor id
+}
+message SuspendPayoutAccountResponse {
+  ProviderPayoutAccount account = 1;
+}
+
+// ---- admin / support reads + actions (called by admin-service) ----
+
+message ListPaymentsForReviewRequest {
+  string query = 1;
+  InternalPaymentStatus status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+message ListPaymentsForReviewResponse {
+  repeated Payment payments = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetPaymentDetailForReviewRequest {
+  string payment_id = 1;
+}
+message GetPaymentDetailForReviewResponse {
+  Payment payment = 1;
+  EscrowHold escrow = 2;
+  repeated Payout payouts = 3;
+  repeated Refund refunds = 4;
+  repeated LedgerEntry ledger = 5;
+}
+
+message ListDisputesForReviewRequest {
+  DisputeStatus status_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListDisputesForReviewResponse {
+  repeated Dispute disputes = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message RetryPayoutRequest {
+  string idempotency_key = 1;
+  string payout_id = 2;
+  string resolved_by = 3; // staff actor id
+}
+message RetryPayoutResponse {
+  Payout payout = 1;
+}
+
+// Mock-only: advances a "delayed"-mode payment to its next settled state.
+// Rejected unless PAYMENT_PROVIDER=mock.
+message SimulateSettleRequest {
+  string payment_id = 1;
+}
+message SimulateSettleResponse {
+  Payment payment = 1;
+}
+
+service InternalPaymentService {
+  rpc CreateAdvanceIntent(CreateAdvanceIntentRequest) returns (CreateAdvanceIntentResponse);
+  rpc ConfirmEscrow(ConfirmEscrowRequest) returns (ConfirmEscrowResponse);
+  rpc ReleaseEscrow(ReleaseEscrowRequest) returns (ReleaseEscrowResponse);
+  rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
+  rpc RaiseDispute(RaiseDisputeRequest) returns (RaiseDisputeResponse);
+  rpc ResolveDispute(ResolveDisputeRequest) returns (ResolveDisputeResponse);
+  rpc CreatePayoutAccount(CreatePayoutAccountRequest) returns (CreatePayoutAccountResponse);
+  rpc GetPayoutAccount(GetPayoutAccountRequest) returns (GetPayoutAccountResponse);
+  rpc SuspendPayoutAccount(SuspendPayoutAccountRequest) returns (SuspendPayoutAccountResponse);
+  rpc ListPaymentsForReview(ListPaymentsForReviewRequest) returns (ListPaymentsForReviewResponse);
+  rpc GetPaymentDetailForReview(GetPaymentDetailForReviewRequest) returns (GetPaymentDetailForReviewResponse);
+  rpc ListDisputesForReview(ListDisputesForReviewRequest) returns (ListDisputesForReviewResponse);
+  rpc RetryPayout(RetryPayoutRequest) returns (RetryPayoutResponse);
+  rpc SimulateSettle(SimulateSettleRequest) returns (SimulateSettleResponse);
+}

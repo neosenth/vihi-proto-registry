@@ -45,6 +45,12 @@ enum NotificationKind {
   NOTIFICATION_KIND_VIDEO_WORKFLOW = 17;
   NOTIFICATION_KIND_SYSTEM = 18;
   NOTIFICATION_KIND_NEW_POST = 19;
+  // Pivot (celebrations): payment lifecycle notifications.
+  NOTIFICATION_KIND_PAYMENT_ADVANCE_PAID = 20;
+  NOTIFICATION_KIND_PAYMENT_ESCROW_HELD = 21;
+  NOTIFICATION_KIND_PAYMENT_PAYOUT_COMPLETED = 22;
+  NOTIFICATION_KIND_PAYMENT_REFUND_COMPLETED = 23;
+  NOTIFICATION_KIND_PAYMENT_DISPUTE_RAISED = 24;
 
   reserved 15;
   reserved "NOTIFICATION_KIND_GIG_HAPPY_CODE";
@@ -76,6 +82,7 @@ enum NotificationTargetType {
   NOTIFICATION_TARGET_TYPE_ORDER = 7;
   NOTIFICATION_TARGET_TYPE_RATING = 8;
   NOTIFICATION_TARGET_TYPE_SYSTEM = 9;
+  NOTIFICATION_TARGET_TYPE_PAYMENT = 10; // Pivot (celebrations)
 }
 
 enum NotificationStreamEventType {
@@ -92,6 +99,7 @@ enum AlertRouteTargetType {
   ALERT_ROUTE_TARGET_TYPE_VIDEO = 2;
   ALERT_ROUTE_TARGET_TYPE_CHAT = 3;
   ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL = 4;
+  ALERT_ROUTE_TARGET_TYPE_PAYMENT_DETAIL = 5; // Pivot (celebrations)
 }
 
 message RegisterDeviceRequest {
@@ -153,6 +161,7 @@ message NotificationPreferences {
   bool quote_status_updates = 14;
   bool newsletter = 15;
   bool new_post_notifications = 16;
+  bool payment_updates = 17; // Pivot (celebrations)
 }
 
 message GetPreferencesRequest {}
@@ -198,6 +207,7 @@ message AlertNavigationTarget {
   string gig_id = 5;
   string quote_id = 6;
   string parent_id = 7;
+  string payment_id = 8; // Pivot (celebrations)
 }
 
 message AlertQuoteCard {
@@ -207,6 +217,16 @@ message AlertQuoteCard {
   string currency = 4;
   repeated gig.v1.QuoteBadge badges = 5;
   bool can_open_quote_detail = 6;
+}
+
+// Pivot (celebrations): payment-shaped alert card (separate from the gig/quote
+// shaped AlertQuoteCard). Reuses gig.v1.PaymentStatus as the display mirror.
+message AlertPaymentCard {
+  string payment_id = 1;
+  int64 amount_minor = 2;
+  string currency = 3;
+  gig.v1.PaymentStatus status = 4;
+  string headline = 5;
 }
 
 message NotificationThread {
@@ -220,6 +240,7 @@ message NotificationThread {
   AlertMedia media = 8;
   AlertNavigationTarget navigation_target = 9;
   AlertQuoteCard quote_card = 10;
+  AlertPaymentCard payment_card = 11; // Pivot (celebrations)
 }
 
 message ListNotificationsRequest {

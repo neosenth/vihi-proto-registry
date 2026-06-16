@@ -22,6 +22,8 @@ service ContentService {
 service InternalContentService {
   rpc UpsertHeroMedia(UpsertHeroMediaRequest) returns (UpsertHeroMediaResponse);
   rpc AttachGigExtension(AttachGigExtensionRequest) returns (AttachGigExtensionResponse);
+  // Pivot (celebrations): attach an event-request extension (mirrors AttachGigExtension).
+  rpc AttachEventRequestExtension(AttachEventRequestExtensionRequest) returns (AttachEventRequestExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
   rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
   rpc ListCreatorContentInternal(ListCreatorContentInternalRequest) returns (ListCreatorContentInternalResponse);
@@ -40,6 +42,9 @@ enum ContentType {
   CONTENT_TYPE_UNSPECIFIED = 0;
   CONTENT_TYPE_VIDEO_POST = 1;
   CONTENT_TYPE_GIG_POST = 2;
+  // Pivot (celebrations): a client's event request, and provider portfolio media.
+  CONTENT_TYPE_EVENT_REQUEST = 3;
+  CONTENT_TYPE_PORTFOLIO_ITEM = 4;
 }
 
 enum ContentState {
@@ -97,6 +102,21 @@ message GigExtensionSummary {
   string location_name = 9;
 }
 
+// Pivot (celebrations): event-request extension on a content post (mirrors
+// GigExtensionSummary). Populated when content_type == CONTENT_TYPE_EVENT_REQUEST.
+message EventRequestSummary {
+  string gig_id = 1;
+  common.v1.LocalizedText title = 2;
+  string category_id = 3;
+  string event_type = 4;
+  int64 event_start = 5;
+  int64 event_end = 6;
+  int64 budget_min = 7;
+  int64 budget_max = 8;
+  string currency = 9;
+  string location_name = 10;
+}
+
 message Content {
   string content_id = 1;
   string creator_id = 2;
@@ -122,6 +142,9 @@ message Content {
   bool audio_speech_present = 21;
   bool audio_is_mixed_language = 22;
   repeated string audio_locale_alternatives = 23;
+  // Pivot (celebrations): event-request extension + curated category.
+  EventRequestSummary event_request = 24;
+  string category_id = 25;
 }
 
 message CreateContentDraftRequest {
@@ -237,6 +260,15 @@ message AttachGigExtensionRequest {
 }
 
 message AttachGigExtensionResponse {
+  Content content = 1;
+}
+
+message AttachEventRequestExtensionRequest {
+  string content_id = 1;
+  EventRequestSummary event_request = 2;
+}
+
+message AttachEventRequestExtensionResponse {
   Content content = 1;
 }
 

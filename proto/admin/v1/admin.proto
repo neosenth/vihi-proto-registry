@@ -567,3 +567,234 @@ message UpdateAppUpdatePolicyRequest {
 message UpdateAppUpdatePolicyResponse {
   user.v1.AppUpdatePolicy policy = 1;
 }
+
+// ===================== PIVOT (celebrations): payments / disputes / catalog / providers =====================
+// Flat admin-shaped messages (string statuses, like AdminGig). admin-service
+// maps payment.v1 / gig.v1 / user.v1 types into these for the console. All
+// mutations carry AdminMutationReason and are staff-authed + audit-logged.
+
+message AdminPayment {
+  string payment_id = 1;
+  string booking_id = 2;
+  string gig_id = 3;
+  string payer_id = 4;
+  string payee_id = 5;
+  int64 amount_minor = 6;
+  string currency = 7;
+  string type = 8;
+  string status = 9; // payment.v1.InternalPaymentStatus rendered as a string
+  string provider = 10;
+  int64 platform_fee_minor = 11;
+  int64 created_at = 12;
+  int64 updated_at = 13;
+}
+
+message AdminLedgerEntry {
+  string id = 1;
+  string txn_group = 2;
+  string payment_id = 3;
+  string account = 4;
+  string direction = 5;
+  int64 amount_minor = 6;
+  string currency = 7;
+  string entry_type = 8;
+  int64 created_at = 9;
+}
+
+message AdminPayout {
+  string payout_id = 1;
+  string payment_id = 2;
+  string payee_id = 3;
+  int64 gross_minor = 4;
+  int64 platform_fee_minor = 5;
+  int64 net_minor = 6;
+  string currency = 7;
+  string status = 8;
+  int64 created_at = 9;
+  int64 paid_out_at = 10;
+}
+
+message AdminDispute {
+  string dispute_id = 1;
+  string payment_id = 2;
+  string gig_id = 3;
+  string booking_id = 4;
+  string raised_by = 5;
+  string status = 6;
+  string reason = 7;
+  repeated string evidence_urls = 8;
+  string resolved_by = 9;
+  int64 created_at = 10;
+  int64 resolved_at = 11;
+}
+
+message AdminServiceCategory {
+  string category_id = 1;
+  string parent_id = 2;
+  string slug = 3;
+  string name = 4;
+  int32 sort_order = 5;
+  bool active = 6;
+}
+
+message AdminProviderSummary {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string headline = 4;
+  repeated string category_ids = 5;
+  string provider_status = 6;
+  string payout_account_status = 7;
+  double avg_rating = 8;
+  int64 completed_bookings_count = 9;
+}
+
+// ---- AdminPaymentService req/resp ----
+message ListPaymentsRequest {
+  string query = 1;
+  string status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+message ListPaymentsResponse {
+  repeated AdminPayment payments = 1;
+  common.v1.PaginationResponse pagination = 2;
+  repeated AdminUserIdentity users = 3;
+}
+
+message GetPaymentDetailRequest {
+  string payment_id = 1;
+}
+message GetPaymentDetailResponse {
+  AdminPayment payment = 1;
+  repeated AdminLedgerEntry ledger = 2;
+  repeated AdminPayout payouts = 3;
+}
+
+message ListDisputesRequest {
+  string status_filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListDisputesResponse {
+  repeated AdminDispute disputes = 1;
+  common.v1.PaginationResponse pagination = 2;
+  repeated AdminUserIdentity users = 3;
+}
+
+message ResolveDisputeRequest {
+  string dispute_id = 1;
+  bool approve_refund = 2; // true => refund the client; false => release to the pro
+  AdminMutationReason reason = 3;
+}
+message ResolveDisputeResponse {
+  AdminDispute dispute = 1;
+  AdminPayment payment = 2;
+}
+
+message ForceRefundRequest {
+  string payment_id = 1;
+  int64 amount_minor = 2; // 0 = full
+  AdminMutationReason reason = 3;
+}
+message ForceRefundResponse {
+  AdminPayment payment = 1;
+}
+
+message RetryPayoutRequest {
+  string payout_id = 1;
+  AdminMutationReason reason = 2;
+}
+message RetryPayoutResponse {
+  AdminPayout payout = 1;
+}
+
+message SuspendProviderPayoutAccountRequest {
+  string user_id = 1;
+  AdminMutationReason reason = 2;
+}
+message SuspendProviderPayoutAccountResponse {
+  string user_id = 1;
+  string status = 2;
+}
+
+message CancelInFlightGigsRequest {
+  AdminMutationReason reason = 1;
+}
+message CancelInFlightGigsResponse {
+  int64 cancelled_count = 1;
+}
+
+// Payments, disputes, refunds, payouts, and the cutover sweep. SUPPORT staff get
+// view + resolve + force-refund (under a cap) + retry-payout; Owner/SuperAdmin
+// for CancelInFlightGigs; Admin+ for SuspendProviderPayoutAccount.
+service AdminPaymentService {
+  rpc ListPayments(ListPaymentsRequest) returns (ListPaymentsResponse);
+  rpc GetPaymentDetail(GetPaymentDetailRequest) returns (GetPaymentDetailResponse);
+  rpc ListDisputes(ListDisputesRequest) returns (ListDisputesResponse);
+  rpc ResolveDispute(ResolveDisputeRequest) returns (ResolveDisputeResponse);
+  rpc ForceRefund(ForceRefundRequest) returns (ForceRefundResponse);
+  rpc RetryPayout(RetryPayoutRequest) returns (RetryPayoutResponse);
+  rpc SuspendProviderPayoutAccount(SuspendProviderPayoutAccountRequest) returns (SuspendProviderPayoutAccountResponse);
+  rpc CancelInFlightGigs(CancelInFlightGigsRequest) returns (CancelInFlightGigsResponse);
+}
+
+// ---- AdminCatalogService req/resp ----
+message ListServiceCategoriesRequest {
+  bool active_only = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListServiceCategoriesResponse {
+  repeated AdminServiceCategory categories = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message UpsertServiceCategoryRequest {
+  AdminServiceCategory category = 1;
+  AdminMutationReason reason = 2;
+}
+message UpsertServiceCategoryResponse {
+  AdminServiceCategory category = 1;
+}
+
+message DeactivateCategoryRequest {
+  string category_id = 1;
+  AdminMutationReason reason = 2;
+}
+message DeactivateCategoryResponse {
+  AdminServiceCategory category = 1;
+}
+
+message ListProvidersForReviewRequest {
+  string query = 1;
+  string status_filter = 2;
+  common.v1.PaginationRequest pagination = 3;
+}
+message ListProvidersForReviewResponse {
+  repeated AdminProviderSummary providers = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetProviderDetailRequest {
+  string user_id = 1;
+}
+message GetProviderDetailResponse {
+  AdminProviderSummary provider = 1;
+}
+
+message ModerateProviderProfileRequest {
+  string user_id = 1;
+  string action = 2; // approve | suspend | reinstate
+  AdminMutationReason reason = 3;
+}
+message ModerateProviderProfileResponse {
+  AdminProviderSummary provider = 1;
+}
+
+// Curated service catalog + provider moderation. Admin+ only.
+service AdminCatalogService {
+  rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
+  rpc UpsertServiceCategory(UpsertServiceCategoryRequest) returns (UpsertServiceCategoryResponse);
+  rpc DeactivateCategory(DeactivateCategoryRequest) returns (DeactivateCategoryResponse);
+  rpc ListProvidersForReview(ListProvidersForReviewRequest) returns (ListProvidersForReviewResponse);
+  rpc GetProviderDetail(GetProviderDetailRequest) returns (GetProviderDetailResponse);
+  rpc ModerateProviderProfile(ModerateProviderProfileRequest) returns (ModerateProviderProfileResponse);
+}
