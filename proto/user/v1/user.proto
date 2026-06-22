@@ -135,6 +135,10 @@ service UserService {
   rpc UpsertAddress(UpsertAddressRequest) returns (UpsertAddressResponse);
   rpc ListAddresses(ListAddressesRequest) returns (ListAddressesResponse);
   rpc DeleteAddress(DeleteAddressRequest) returns (DeleteAddressResponse);
+  // ===== Pivot (beauty): serviceability + provider availability =====
+  rpc CheckServiceability(CheckServiceabilityRequest) returns (CheckServiceabilityResponse);
+  rpc ListServedAreas(ListServedAreasRequest) returns (ListServedAreasResponse);
+  rpc SetProviderAvailability(SetProviderAvailabilityRequest) returns (SetProviderAvailabilityResponse);
 }
 
 // Internal User Service (Service-to-Service only - blocked by gateway)
@@ -1348,18 +1352,23 @@ message ProviderProfile {
   string bio_long = 5;
   bool payout_ready = 6;
   int64 completed_bookings_count = 7;
+  bool accepting_bookings = 8; // real-time online/offline toggle (gates booking)
 }
 
+// A pro-defined, pro-priced service (beauty pivot). Platform owns only the
+// taxonomy (category_id / subcategory_id); the pro sets price + duration + perks.
 message ServicePackage {
   string id = 1;
   string provider_id = 2;
   string category_id = 3;
-  string title = 4;
-  string description = 5;
-  int64 price_minor = 6; // minor units
-  string currency = 7;
-  string duration = 8;
-  bool active = 9;
+  string subcategory_id = 4;
+  string title = 5;
+  string description = 6;
+  int64 price_minor = 7;        // minor units
+  string currency = 8;
+  int32 duration_minutes = 9;   // drives slot scheduling
+  repeated string perks = 10;   // "what's included"
+  bool active = 11;
 }
 
 // A client's favourited provider (private client-account data).
@@ -1467,3 +1476,38 @@ message DeleteAddressRequest {
   string address_id = 1;
 }
 message DeleteAddressResponse {}
+
+// ---- serviceability (beauty pivot) ----
+// Backend-controlled coverage. Launch city is Bengaluru, but served areas are
+// config-driven (GPS + address checks) so new cities switch on without a release.
+message ServedArea {
+  string id = 1;
+  string city = 2;
+  double center_lat = 3;
+  double center_lng = 4;
+  int32 radius_km = 5;
+  bool active = 6;
+}
+
+message CheckServiceabilityRequest {
+  double lat = 1;
+  double lng = 2;
+}
+message CheckServiceabilityResponse {
+  bool serviced = 1;
+  string city = 2;        // resolved city (served or not)
+  string area_id = 3;     // matched ServedArea id when serviced
+  string message = 4;     // e.g. "We're not in Pune yet"
+}
+
+message ListServedAreasRequest {}
+message ListServedAreasResponse {
+  repeated ServedArea areas = 1;
+}
+
+message SetProviderAvailabilityRequest {
+  bool accepting_bookings = 1;
+}
+message SetProviderAvailabilityResponse {
+  ProviderProfile provider_profile = 1;
+}

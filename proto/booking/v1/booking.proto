@@ -1,0 +1,405 @@
+syntax = "proto3";
+
+package booking.v1;
+
+option go_package = "git.xsenth.com/neosenth/vihi-gen-go/booking/v1;bookingv1";
+
+import "common/v1/pagination.proto";
+import "user/v1/user.proto";
+
+// booking/v1 — instant, catalog-based, slot-scheduled bookings for the ViHi
+// beauty-services app (Lumé design). Replaces the gig/v1 quote/negotiation +
+// workflow surface. The core is intentionally vertical-neutral (see
+// LUME_IMPLEMENTATION_PLAN.md §13): "beauty" is the launch seed only, and
+// BookingStyle is the seam for future event/custom verticals.
+
+// ===================== SERVICE =====================
+
+service BookingService {
+  // ---- Catalog (browse) ----
+  rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
+  rpc ListServicesInCategory(ListServicesInCategoryRequest) returns (ListServicesInCategoryResponse);
+  rpc ListProsForService(ListProsForServiceRequest) returns (ListProsForServiceResponse);
+  rpc GetProStorefront(GetProStorefrontRequest) returns (GetProStorefrontResponse);
+
+  // ---- Scheduling / availability ----
+  rpc GetProAvailability(GetProAvailabilityRequest) returns (GetProAvailabilityResponse);
+  rpc GetMyWorkingHours(GetMyWorkingHoursRequest) returns (GetMyWorkingHoursResponse);
+  rpc SetMyWorkingHours(SetMyWorkingHoursRequest) returns (SetMyWorkingHoursResponse);
+
+  // ---- Booking lifecycle ----
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
+  rpc ConfirmBookingPayment(ConfirmBookingPaymentRequest) returns (ConfirmBookingPaymentResponse);
+  rpc GetBooking(GetBookingRequest) returns (GetBookingResponse);
+  rpc ListMyBookings(ListMyBookingsRequest) returns (ListMyBookingsResponse);
+  rpc ListMyJobs(ListMyJobsRequest) returns (ListMyJobsResponse);
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse);
+  rpc RescheduleBooking(RescheduleBookingRequest) returns (RescheduleBookingResponse);
+  rpc StartBooking(StartBookingRequest) returns (StartBookingResponse);
+  rpc ConfirmCompletion(ConfirmCompletionRequest) returns (ConfirmCompletionResponse);
+
+  // ---- Ratings (tied to a completed booking) ----
+  rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
+  rpc GetProRatings(GetProRatingsRequest) returns (GetProRatingsResponse);
+  rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
+}
+
+// ===================== ENUMS =====================
+
+// The extensibility seam (plan §13). Only INSTANT_SLOT is implemented at launch;
+// EVENT_DATE / REQUEST_QUOTE are added additively for future verticals
+// (decor / photography / videography) without re-architecting.
+enum BookingStyle {
+  BOOKING_STYLE_UNSPECIFIED = 0;
+  BOOKING_STYLE_INSTANT_SLOT = 1;
+}
+
+enum BookingStatus {
+  BOOKING_STATUS_UNSPECIFIED = 0;
+  BOOKING_STATUS_PENDING_PAYMENT = 1;       // created; awaiting escrow capture
+  BOOKING_STATUS_CONFIRMED = 2;             // escrow held; slot locked
+  BOOKING_STATUS_PRO_ENROUTE = 3;
+  BOOKING_STATUS_IN_PROGRESS = 4;
+  BOOKING_STATUS_COMPLETED = 5;             // completion code confirmed
+  BOOKING_STATUS_RELEASED = 6;              // escrow released to pro
+  BOOKING_STATUS_CANCELLED_BY_CLIENT = 7;
+  BOOKING_STATUS_CANCELLED_BY_PRO = 8;
+  BOOKING_STATUS_NO_SHOW = 9;
+  BOOKING_STATUS_DISPUTED = 10;
+  BOOKING_STATUS_REFUNDED = 11;
+}
+
+// Mirror of the payment-service escrow state (money truth lives there).
+enum BookingPaymentState {
+  BOOKING_PAYMENT_STATE_UNSPECIFIED = 0;
+  BOOKING_PAYMENT_STATE_PENDING = 1;
+  BOOKING_PAYMENT_STATE_HELD = 2;
+  BOOKING_PAYMENT_STATE_RELEASED = 3;
+  BOOKING_PAYMENT_STATE_REFUNDED = 4;
+  BOOKING_PAYMENT_STATE_FAILED = 5;
+}
+
+enum ProSort {
+  PRO_SORT_UNSPECIFIED = 0;       // = recommended
+  PRO_SORT_RECOMMENDED = 1;
+  PRO_SORT_NEAREST = 2;
+  PRO_SORT_TOP_RATED = 3;
+  PRO_SORT_PRICE_LOW_HIGH = 4;
+}
+
+enum BookingListFilter {
+  BOOKING_LIST_FILTER_UNSPECIFIED = 0;  // all
+  BOOKING_LIST_FILTER_UPCOMING = 1;
+  BOOKING_LIST_FILTER_PAST = 2;
+}
+
+enum JobListFilter {
+  JOB_LIST_FILTER_UNSPECIFIED = 0;
+  JOB_LIST_FILTER_REQUESTS = 1;   // new / upcoming-confirmed
+  JOB_LIST_FILTER_SCHEDULED = 2;
+  JOB_LIST_FILTER_COMPLETED = 3;
+}
+
+// ===================== CATALOG =====================
+
+// A node in the service taxonomy. Two levels at launch: top-level categories
+// (parent_id empty) and their subcategories (the bookable "service"). The
+// schema is vertical-neutral; new verticals are seed rows, not code.
+message ServiceCategory {
+  string id = 1;
+  string parent_id = 2;          // empty for a top-level category
+  string name = 3;               // English fallback; clients localise by slug
+  string slug = 4;
+  string icon = 5;               // icon token (client maps to a glyph)
+  string image_url = 6;
+  string tagline = 7;            // e.g. "Bridal · Party"
+  int32 sort_order = 8;
+  BookingStyle booking_style = 9;
+  bool active = 10;
+}
+
+// A pro offering a given service, with their own price (pro-set pricing).
+message ProServiceOffer {
+  user.v1.PublicUser provider = 1;       // carries the provider_profile facet
+  user.v1.ServicePackage package = 2;    // this pro's price + duration
+  double distance_km = 3;
+  float avg_rating = 4;
+  int32 total_reviews = 5;
+  int32 completed_bookings = 6;
+}
+
+message ListServiceCategoriesRequest {}
+message ListServiceCategoriesResponse {
+  // Flat list (top-level + subcategories); build the tree via parent_id.
+  repeated ServiceCategory categories = 1;
+}
+
+message ListServicesInCategoryRequest {
+  string category_id = 1;
+}
+message ListServicesInCategoryResponse {
+  ServiceCategory category = 1;
+  repeated ServiceCategory subcategories = 2;
+}
+
+message ListProsForServiceRequest {
+  string subcategory_id = 1;     // the service the client picked
+  double lat = 2;
+  double lng = 3;
+  int32 radius_km = 4;           // 0 = default
+  ProSort sort = 5;
+  common.v1.PaginationRequest pagination = 6;
+}
+message ListProsForServiceResponse {
+  repeated ProServiceOffer offers = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetProStorefrontRequest {
+  string provider_id = 1;
+}
+message GetProStorefrontResponse {
+  user.v1.PublicUser provider = 1;             // carries provider_profile facet
+  repeated user.v1.ServicePackage packages = 2; // active services
+  UserRatingSummary rating_summary = 3;
+  repeated Rating recent_reviews = 4;
+  // Takes (portfolio reels) are added to the storefront in Phase 3.
+}
+
+// ===================== SCHEDULING =====================
+
+message TimeSlot {
+  int64 start = 1; // epoch millis
+  int64 end = 2;   // epoch millis
+}
+
+message DayAvailability {
+  string date = 1;             // YYYY-MM-DD (provider-local)
+  bool open = 2;
+  repeated TimeSlot slots = 3; // bookable start slots for the requested service
+}
+
+message WorkingHoursDay {
+  int32 weekday = 1;      // 0=Sunday .. 6=Saturday
+  bool open = 2;
+  int32 open_minute = 3;  // minutes from local midnight (e.g. 540 = 9:00)
+  int32 close_minute = 4; // e.g. 1140 = 19:00
+}
+message WorkingHours {
+  repeated WorkingHoursDay days = 1; // 7 entries
+}
+
+message GetProAvailabilityRequest {
+  string provider_id = 1;
+  string package_id = 2;   // determines service duration
+  string date_from = 3;    // YYYY-MM-DD
+  string date_to = 4;      // YYYY-MM-DD
+}
+message GetProAvailabilityResponse {
+  repeated DayAvailability days = 1;
+}
+
+message GetMyWorkingHoursRequest {}
+message GetMyWorkingHoursResponse {
+  WorkingHours working_hours = 1;
+}
+message SetMyWorkingHoursRequest {
+  WorkingHours working_hours = 1;
+}
+message SetMyWorkingHoursResponse {
+  WorkingHours working_hours = 1;
+}
+
+// ===================== BOOKING =====================
+
+message BookingAddon {
+  string id = 1;
+  string name = 2;
+  int64 price_minor = 3;
+  int32 duration_minutes = 4;
+}
+
+message Booking {
+  string id = 1;
+  string client_id = 2;
+  string provider_id = 3;
+  string category_id = 4;
+  string subcategory_id = 5;
+  string package_id = 6;
+  string service_title = 7;
+  BookingStatus status = 8;
+  BookingStyle booking_style = 9;
+
+  // Schedule (provider-local slot)
+  int64 scheduled_start = 10; // epoch millis
+  int32 duration_minutes = 11;
+
+  // Address snapshot (where the pro goes)
+  string address_label = 12;
+  string address_line = 13;
+  double address_lat = 14;
+  double address_lng = 15;
+
+  // Pricing (minor units)
+  string currency = 16;
+  int64 service_price_minor = 17;
+  repeated BookingAddon addons = 18;
+  int64 addons_total_minor = 19;
+  int64 visit_fee_minor = 20;
+  int64 discount_minor = 21;
+  string coupon_code = 22;
+  int64 total_minor = 23;
+
+  // Escrow linkage (money truth lives in payment-service)
+  BookingPaymentState payment_state = 24;
+  string payment_intent_id = 25;
+  string payout_id = 26;
+
+  // Completion code (server controls per-viewer visibility)
+  string completion_code = 27;
+
+  // Hydrated parties
+  user.v1.PublicUser provider = 28;
+  user.v1.UserSummary client = 29;
+
+  int64 created_at = 30;
+  int64 updated_at = 31;
+}
+
+message CreateBookingRequest {
+  string subcategory_id = 1;
+  string provider_id = 2;
+  string package_id = 3;
+  int64 scheduled_start = 4;     // chosen slot (epoch millis)
+  repeated string addon_ids = 5;
+  string address_id = 6;         // from the client's saved addresses
+  string coupon_code = 7;        // optional
+}
+message CreateBookingResponse {
+  Booking booking = 1;
+  // Phase-1 escrow: open this hosted checkout, then call ConfirmBookingPayment.
+  string checkout_handle = 2;
+  string payment_intent_id = 3;
+}
+
+message ConfirmBookingPaymentRequest {
+  string booking_id = 1;
+  string checkout_return_token = 2; // from the hosted checkout
+}
+message ConfirmBookingPaymentResponse {
+  Booking booking = 1;
+}
+
+message GetBookingRequest {
+  string booking_id = 1;
+}
+message GetBookingResponse {
+  Booking booking = 1;
+}
+
+message ListMyBookingsRequest {
+  BookingListFilter filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListMyBookingsResponse {
+  repeated Booking bookings = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message ListMyJobsRequest {
+  JobListFilter filter = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message ListMyJobsResponse {
+  repeated Booking jobs = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message CancelBookingRequest {
+  string booking_id = 1;
+  string reason = 2;
+}
+message CancelBookingResponse {
+  Booking booking = 1;
+}
+
+message RescheduleBookingRequest {
+  string booking_id = 1;
+  int64 new_scheduled_start = 2; // epoch millis
+}
+message RescheduleBookingResponse {
+  Booking booking = 1;
+}
+
+message StartBookingRequest {
+  string booking_id = 1;
+  bool enroute = 2; // true = mark en-route; false = mark in-progress
+}
+message StartBookingResponse {
+  Booking booking = 1;
+}
+
+message ConfirmCompletionRequest {
+  string booking_id = 1;
+  string completion_code = 2; // pro enters the client's code
+}
+message ConfirmCompletionResponse {
+  Booking booking = 1;
+}
+
+// ===================== RATINGS =====================
+
+message Rating {
+  string id = 1;
+  string booking_id = 2;
+  string rater_id = 3;
+  string rated_user_id = 4;
+  string rater_role = 5; // "client" | "pro"
+  int32 score = 6;       // 1..5
+  string review_text = 7;
+  int64 created_at = 8;
+  user.v1.UserSummary rater = 9;
+}
+
+message RatingDistribution {
+  int32 five_star = 1;
+  int32 four_star = 2;
+  int32 three_star = 3;
+  int32 two_star = 4;
+  int32 one_star = 5;
+}
+
+message UserRatingSummary {
+  string user_id = 1;
+  float avg_rating = 2;
+  int32 total_ratings = 3;
+  int32 total_reviews = 4;
+  int32 completed_bookings = 5;
+  RatingDistribution distribution = 6;
+}
+
+message SubmitRatingRequest {
+  string booking_id = 1;
+  int32 score = 2;
+  string review_text = 3;
+}
+message SubmitRatingResponse {
+  Rating rating = 1;
+}
+
+message GetProRatingsRequest {
+  string provider_id = 1;
+  common.v1.PaginationRequest pagination = 2;
+}
+message GetProRatingsResponse {
+  repeated Rating ratings = 1;
+  UserRatingSummary summary = 2;
+  common.v1.PaginationResponse pagination = 3;
+}
+
+message GetUserRatingSummaryRequest {
+  string user_id = 1;
+}
+message GetUserRatingSummaryResponse {
+  UserRatingSummary summary = 1;
+}
