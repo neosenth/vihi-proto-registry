@@ -6,7 +6,6 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/content/v1;contentv1";
 
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
-import "gig/v1/gig.proto";
 import "user/v1/user.proto";
 
 service ContentService {
@@ -21,8 +20,7 @@ service ContentService {
 
 service InternalContentService {
   rpc UpsertHeroMedia(UpsertHeroMediaRequest) returns (UpsertHeroMediaResponse);
-  rpc AttachGigExtension(AttachGigExtensionRequest) returns (AttachGigExtensionResponse);
-  // Pivot (celebrations): attach an event-request extension (mirrors AttachGigExtension).
+  // Pivot (celebrations): attach an event-request extension.
   rpc AttachEventRequestExtension(AttachEventRequestExtensionRequest) returns (AttachEventRequestExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
   rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
@@ -90,20 +88,8 @@ message HashtagSummary {
   int64 use_count = 2;
 }
 
-message GigExtensionSummary {
-  string gig_id = 1;
-  common.v1.LocalizedText title = 2;
-  string currency = 3;
-  int64 estimated_price = 4;
-  int64 accepted_price = 5;
-  string gig_status = 6;
-  int32 quote_count = 7;
-  gig.v1.GigUrgency urgency = 8;
-  string location_name = 9;
-}
-
-// Pivot (celebrations): event-request extension on a content post (mirrors
-// GigExtensionSummary). Populated when content_type == CONTENT_TYPE_EVENT_REQUEST.
+// Pivot (celebrations): event-request extension on a content post. Populated
+// when content_type == CONTENT_TYPE_EVENT_REQUEST.
 message EventRequestSummary {
   string gig_id = 1;
   common.v1.LocalizedText title = 2;
@@ -124,7 +110,6 @@ message Content {
   ContentState state = 4;
   ContentVisibility visibility = 5;
   HeroMedia hero_media = 6;
-  GigExtensionSummary gig = 7;
   int64 created_at = 8;
   int64 updated_at = 9;
   int64 archived_at = 10;
@@ -251,15 +236,6 @@ message UpsertHeroMediaRequest {
 }
 
 message UpsertHeroMediaResponse {
-  Content content = 1;
-}
-
-message AttachGigExtensionRequest {
-  string content_id = 1;
-  GigExtensionSummary gig = 2;
-}
-
-message AttachGigExtensionResponse {
   Content content = 1;
 }
 

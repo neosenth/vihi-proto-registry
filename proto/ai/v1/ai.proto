@@ -5,7 +5,6 @@ package ai.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/ai/v1;aiv1";
 
 import "common/v1/pagination.proto";
-import "gig/v1/gig.proto";
 
 // AIService provides media pre-analysis for all post creation flows.
 service AIService {
@@ -337,9 +336,5 @@ message GigPostAnalysisResult {
   string currency = 5;
 
   repeated string hashtags = 6;
-  // Canonical values: onsite | remote | hybrid.
-  gig.v1.GigType gig_type = 7;
   string estimated_duration = 8;
-  // Canonical values: urgent | high_priority | regular.
-  gig.v1.GigUrgency urgency = 9;
 }

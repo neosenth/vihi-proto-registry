@@ -403,3 +403,37 @@ message GetUserRatingSummaryRequest {
 message GetUserRatingSummaryResponse {
   UserRatingSummary summary = 1;
 }
+
+// Service-to-service surface for staff/admin tooling (admin-service).
+service InternalBookingService {
+  // Resolve a disputed booking by refunding the client or releasing escrow to
+  // the pro.
+  rpc ResolveBookingDispute(ResolveBookingDisputeRequest) returns (ResolveBookingDisputeResponse);
+  // Bulk kill-switch: cancel all in-flight (non-terminal) bookings, optionally
+  // scoped to a provider and/or client. Refunds any held escrow.
+  rpc CancelInFlightBookingsForStaff(CancelInFlightBookingsForStaffRequest) returns (CancelInFlightBookingsForStaffResponse);
+}
+
+enum DisputeResolution {
+  DISPUTE_RESOLUTION_UNSPECIFIED = 0;
+  DISPUTE_RESOLUTION_REFUND_CLIENT = 1;
+  DISPUTE_RESOLUTION_RELEASE_PRO = 2;
+}
+
+message ResolveBookingDisputeRequest {
+  string booking_id = 1;
+  DisputeResolution resolution = 2;
+  string note = 3;
+}
+message ResolveBookingDisputeResponse {
+  Booking booking = 1;
+}
+
+message CancelInFlightBookingsForStaffRequest {
+  string reason = 1;
+  string provider_id = 2; // optional filter
+  string client_id = 3;   // optional filter
+}
+message CancelInFlightBookingsForStaffResponse {
+  int32 cancelled_count = 1;
+}

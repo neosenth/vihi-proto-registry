@@ -4,8 +4,6 @@ package notification.v1;
 
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/notification/v1;notificationv1";
 
-import "gig/v1/gig.proto";
-
 // NotificationService owns push infrastructure and the typed in-app notification feed.
 service NotificationService {
   // Device registration
@@ -157,8 +155,6 @@ message NotificationPreferences {
   string quiet_hours_end = 10;
   string locale = 11;
   bool pause_all = 12;
-  bool new_gig_postings = 13;
-  bool quote_status_updates = 14;
   bool newsletter = 15;
   bool new_post_notifications = 16;
   bool payment_updates = 17; // Pivot (celebrations)
@@ -204,28 +200,27 @@ message AlertNavigationTarget {
   string user_id = 2;
   string content_id = 3;
   string conversation_id = 4;
-  string gig_id = 5;
-  string quote_id = 6;
   string parent_id = 7;
   string payment_id = 8; // Pivot (celebrations)
 }
 
-message AlertQuoteCard {
-  string quote_id = 1;
-  string gig_id = 2;
-  int64 price = 3;
-  string currency = 4;
-  repeated gig.v1.QuoteBadge badges = 5;
-  bool can_open_quote_detail = 6;
+// Pivot (celebrations): self-contained display mirror of a payment lifecycle
+// state for AlertPaymentCard (decoupled from the removed gig/v1 package).
+enum AlertPaymentStatus {
+  ALERT_PAYMENT_STATUS_UNSPECIFIED = 0;
+  ALERT_PAYMENT_STATUS_PENDING = 1;
+  ALERT_PAYMENT_STATUS_HELD = 2;
+  ALERT_PAYMENT_STATUS_RELEASED = 3;
+  ALERT_PAYMENT_STATUS_REFUNDED = 4;
+  ALERT_PAYMENT_STATUS_FAILED = 5;
 }
 
-// Pivot (celebrations): payment-shaped alert card (separate from the gig/quote
-// shaped AlertQuoteCard). Reuses gig.v1.PaymentStatus as the display mirror.
+// Pivot (celebrations): payment-shaped alert card.
 message AlertPaymentCard {
   string payment_id = 1;
   int64 amount_minor = 2;
   string currency = 3;
-  gig.v1.PaymentStatus status = 4;
+  AlertPaymentStatus status = 4;
   string headline = 5;
 }
 
@@ -239,7 +234,6 @@ message NotificationThread {
   NotificationPresentation presentation = 7;
   AlertMedia media = 8;
   AlertNavigationTarget navigation_target = 9;
-  AlertQuoteCard quote_card = 10;
   AlertPaymentCard payment_card = 11; // Pivot (celebrations)
 }
 

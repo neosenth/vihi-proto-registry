@@ -6,7 +6,6 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/feed/v1;feedv1";
 
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
-import "gig/v1/gig.proto";
 
 // FeedService provides personalized content feeds with location-aware recommendations.
 service FeedService {
@@ -29,10 +28,6 @@ service FeedService {
   rpc GetDiscoverSection(GetDiscoverSectionRequest) returns (GetDiscoverSectionResponse);
   // Get current user's bookmarked content (auth required).
   rpc GetBookmarkFeed(GetBookmarkFeedRequest) returns (GetBookmarkFeedResponse);
-  // Get gigs posted by creator_id (own or viewed user). Auth required.
-  rpc GetGigPostedFeed(GetGigPostedFeedRequest) returns (GetGigPostedFeedResponse);
-  // Get gigs completed by user_id as the hired pro on someone else's gig (own or viewed user). Auth required.
-  rpc GetGigDoneFeed(GetGigDoneFeedRequest) returns (GetGigDoneFeedResponse);
   // Discovery (calls InternalVideoService, returns FeedItem with interaction + user data)
   rpc GetContentByHashtag(GetContentByHashtagRequest) returns (GetContentByHashtagResponse);
   rpc GetContentByLocation(GetContentByLocationRequest) returns (GetContentByLocationResponse);
@@ -135,38 +130,11 @@ message FeedItem {
   optional string visibility = 25;
   optional string hero_media_status = 26;
 
-  // Gig content (enriched via InternalGigService.BatchGetGigsByContentIds)
-  optional GigSummary gig = 28;
   string content_id = 29;
   string content_type = 30;
   string visibility_state = 31;
   // Pivot (celebrations): when the feed item surfaces a provider storefront.
   optional ProviderStorefrontSummary storefront = 32;
-}
-
-// Gig summary for feed (when video is a gig)
-message GigSummary {
-  string gig_id = 1;
-  common.v1.LocalizedText title = 2;
-  reserved 3; // tags removed; use content hashtags instead.
-  // Poster's expected price in smallest unit (e.g., paisa).
-  int64 estimated_price = 4;
-  // Final agreed price once quoter is hired; 0 when no active hire.
-  int64 accepted_price = 5;
-  string currency = 6;
-  string gig_status = 7;
-  int32 quote_count = 8;
-  gig.v1.GigType gig_type = 9;
-  string location_name = 10;
-  reserved 11; // deadline removed.
-  gig.v1.GigUrgency urgency = 12;
-  // User-specific quote state for the current authenticated viewer.
-  bool has_quote = 13;
-  string my_quote_id = 14;
-  bool can_quote = 15;
-  // Pivot (celebrations): curated taxonomy for browse/filter.
-  string category_id = 16;
-  string category_label = 17;
 }
 
 // Pivot (celebrations): compact provider storefront for feed / discover cards.
@@ -397,30 +365,6 @@ message GetBookmarkFeedResponse {
   common.v1.PaginationResponse pagination = 2;
 }
 
-message GetGigPostedFeedRequest {
-  string creator_id = 1;  // Required - whose gigs to show (own or viewed user)
-  common.v1.PaginationRequest pagination = 2;
-  optional string status_filter = 3;  // GIG_STATUS_OPEN, HIRED, COMPLETED, etc.
-  common.v1.LocaleContext locale_context = 4;
-}
-
-message GetGigPostedFeedResponse {
-  repeated FeedItem items = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
-message GetGigDoneFeedRequest {
-  string user_id = 1;  // Required - whose completed gigs as the hired pro to show (own or viewed user)
-  common.v1.PaginationRequest pagination = 2;
-  optional string status_filter = 3;  // Optional legacy request field; GetGigDoneFeed always returns completed gigs as the hired pro.
-  common.v1.LocaleContext locale_context = 4;
-}
-
-message GetGigDoneFeedResponse {
-  repeated FeedItem items = 1;
-  common.v1.PaginationResponse pagination = 2;
-}
-
 // ==================== DISCOVERY (InternalVideoService + enrichment) ====================
 
 message GetContentByHashtagRequest {
@@ -574,7 +518,6 @@ message GetSharePreviewResponse {
   int64 like_count = 6;
   int64 comment_count = 7;
   int64 share_count = 8;
-  optional GigSummary gig = 10;
 }
 
 message GetFeedItemByContentIdRequest {

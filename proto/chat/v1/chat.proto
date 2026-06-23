@@ -5,7 +5,6 @@ package chat.v1;
 option go_package = "git.xsenth.com/neosenth/vihi-gen-go/chat/v1;chatv1";
 
 import "common/v1/pagination.proto";
-import "gig/v1/gig.proto";
 
 // ChatService handles real-time messaging between users
 service ChatService {
@@ -148,8 +147,6 @@ message ConversationWorkflowView {
   string viewer_id = 5;
   int64 workflow_version = 6;
   string source_event_id = 7;
-  gig.v1.WorkflowRibbonItem ribbon_item = 8;
-  gig.v1.WorkflowCard detail_card = 9;
   int64 updated_at = 10;
 }
 
@@ -163,7 +160,6 @@ message ConversationWorkflowSummary {
   int32 live_workflow_count = 1;
   int32 ongoing_workflow_count = 2;
   int32 attention_workflow_count = 3;
-  gig.v1.GigWorkflowState top_workflow_state = 4;
   bool top_requires_attention = 5;
   int64 top_updated_at = 6;
 }
@@ -291,7 +287,6 @@ message Message {
   string workflow_instance_id = 23;
   string workflow_event_id = 24;
   int64 workflow_version = 25;
-  gig.v1.WorkflowCard workflow_card_snapshot = 26;
   string workflow_event_type = 28;
 }
 
@@ -333,7 +328,6 @@ message SendMessageResponse {
 }
 
 message WorkflowTimelineMessageEnvelope {
-  gig.v1.WorkflowCard workflow_card_snapshot = 1;
   optional string visible_to_user_id = 2;
   string workflow_event_type = 3;
 }

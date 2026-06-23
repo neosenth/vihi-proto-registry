@@ -6,7 +6,6 @@ option go_package = "git.xsenth.com/neosenth/vihi-gen-go/search/v1;searchv1";
 
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
-import "feed/v1/feed.proto";
 
 // Search service definition
 service SearchService {
@@ -90,9 +89,6 @@ message ContentResult {
   // Viewer-relative distance in km; 0 when not exposable (privacy-gated by
   // feed-service's shouldExposeExactDistance) or for non-gig posts.
   double distance_km = 18;
-  // Present for gig posts; reuses feed's GigSummary (single source of truth).
-  // Absent (null) for non-gig posts and on older backends during rollout.
-  feed.v1.GigSummary gig = 19;
 }
 
 // HashtagResult contains hashtag search result
