@@ -201,6 +201,10 @@ service InternalUserService {
   // GetProviderStorefront returns a provider's public profile + active service
   // packages for the storefront (booking-service adds ratings/reviews).
   rpc GetProviderStorefront(GetProviderStorefrontRequest) returns (GetProviderStorefrontResponse);
+  // CheckBookingAddress resolves a client's saved address (for the booking
+  // address snapshot) AND reports whether it falls in a served area, so
+  // booking-service can enforce serviceability server-side on CreateBooking.
+  rpc CheckBookingAddress(CheckBookingAddressRequest) returns (CheckBookingAddressResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -1549,4 +1553,16 @@ message GetProviderStorefrontRequest {
 message GetProviderStorefrontResponse {
   PublicUser provider = 1;
   repeated ServicePackage packages = 2;  // active only
+}
+
+message CheckBookingAddressRequest {
+  string user_id = 1;     // client who owns the address
+  string address_id = 2;
+}
+message CheckBookingAddressResponse {
+  ClientAddress address = 1; // the resolved saved address (booking snapshot source)
+  bool serviced = 2;
+  string city = 3;
+  string area_id = 4;        // matched ServedArea id when serviced
+  string message = 5;        // e.g. "We're not in <city> yet" when not serviced
 }
