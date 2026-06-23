@@ -191,6 +191,16 @@ service InternalUserService {
   // App update policies (admin-managed via admin-service): read all and upsert.
   rpc GetAppUpdatePolicies(GetAppUpdatePoliciesRequest) returns (GetAppUpdatePoliciesResponse);
   rpc UpsertAppUpdatePolicy(UpsertAppUpdatePolicyRequest) returns (UpsertAppUpdatePolicyResponse);
+
+  // ---- Catalog support (beauty pivot, service-to-service) ----
+  // ListProvidersForService returns LIVE providers (accepting bookings) who have
+  // an active ServicePackage for the given subcategory, optionally filtered by the
+  // client's location against each provider's service area. booking-service layers
+  // ratings + distance to build its ProServiceOffer list.
+  rpc ListProvidersForService(ListProvidersForServiceRequest) returns (ListProvidersForServiceResponse);
+  // GetProviderStorefront returns a provider's public profile + active service
+  // packages for the storefront (booking-service adds ratings/reviews).
+  rpc GetProviderStorefront(GetProviderStorefrontRequest) returns (GetProviderStorefrontResponse);
 }
 
 // Public User message (safe for public exposure)
@@ -1510,4 +1520,33 @@ message SetProviderAvailabilityRequest {
 }
 message SetProviderAvailabilityResponse {
   ProviderProfile provider_profile = 1;
+}
+
+// ---- Catalog support (beauty pivot, internal/service-to-service) ----
+// A LIVE provider + the active package they offer for a requested subcategory.
+// booking-service consumes this to build booking.v1.ProServiceOffer.
+message InternalProviderOffer {
+  PublicUser provider = 1;       // includes the provider_profile facet
+  ServicePackage package = 2;    // the provider's active package for the subcategory
+  double distance_km = 3;        // provider service-area center → query point; 0 if no geo
+}
+
+message ListProvidersForServiceRequest {
+  string subcategory_id = 1;
+  double lat = 2;                // client location; (0,0) = no geo filter
+  double lng = 3;
+  int32 radius_km = 4;           // 0 = default
+  common.v1.PaginationRequest pagination = 5;
+}
+message ListProvidersForServiceResponse {
+  repeated InternalProviderOffer offers = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetProviderStorefrontRequest {
+  string provider_id = 1;
+}
+message GetProviderStorefrontResponse {
+  PublicUser provider = 1;
+  repeated ServicePackage packages = 2;  // active only
 }
