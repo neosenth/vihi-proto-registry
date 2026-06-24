@@ -200,6 +200,47 @@ service InternalUserService {
   // address snapshot) AND reports whether it falls in a served area, so
   // booking-service can enforce serviceability server-side on CreateBooking.
   rpc CheckBookingAddress(CheckBookingAddressRequest) returns (CheckBookingAddressResponse);
+
+  // Staff provider moderation (admin-service only): list/search providers,
+  // fetch one, and approve/suspend/reinstate a provider profile.
+  rpc StaffListProviders(StaffListProvidersRequest) returns (StaffListProvidersResponse);
+  rpc StaffGetProvider(StaffGetProviderRequest) returns (StaffGetProviderResponse);
+  rpc StaffModerateProvider(StaffModerateProviderRequest) returns (StaffModerateProviderResponse);
+}
+
+message StaffProviderSummary {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string headline = 4;
+  repeated string category_ids = 5;
+  string provider_status = 6;       // active | suspended | pending
+  string payout_account_status = 7;
+  double avg_rating = 8;
+  int64 completed_bookings_count = 9;
+}
+message StaffListProvidersRequest {
+  string query = 1;
+  string status_filter = 2;         // empty = all
+  common.v1.PaginationRequest pagination = 3;
+}
+message StaffListProvidersResponse {
+  repeated StaffProviderSummary providers = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+message StaffGetProviderRequest {
+  string user_id = 1;
+}
+message StaffGetProviderResponse {
+  StaffProviderSummary provider = 1;
+}
+message StaffModerateProviderRequest {
+  string user_id = 1;
+  string action = 2;                // approve | suspend | reinstate
+  string reason = 3;
+}
+message StaffModerateProviderResponse {
+  StaffProviderSummary provider = 1;
 }
 
 // Public User message (safe for public exposure)

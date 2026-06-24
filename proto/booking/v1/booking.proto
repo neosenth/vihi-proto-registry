@@ -412,6 +412,30 @@ service InternalBookingService {
   // Bulk kill-switch: cancel all in-flight (non-terminal) bookings, optionally
   // scoped to a provider and/or client. Refunds any held escrow.
   rpc CancelInFlightBookingsForStaff(CancelInFlightBookingsForStaffRequest) returns (CancelInFlightBookingsForStaffResponse);
+
+  // Staff curated-catalog management. Lists every category (active + inactive),
+  // creates/updates a category, or deactivates one. Admin-service only.
+  rpc StaffListServiceCategories(StaffListServiceCategoriesRequest) returns (StaffListServiceCategoriesResponse);
+  rpc StaffUpsertServiceCategory(StaffUpsertServiceCategoryRequest) returns (StaffUpsertServiceCategoryResponse);
+  rpc StaffDeactivateServiceCategory(StaffDeactivateServiceCategoryRequest) returns (StaffDeactivateServiceCategoryResponse);
+}
+
+message StaffListServiceCategoriesRequest {}
+message StaffListServiceCategoriesResponse {
+  repeated ServiceCategory categories = 1;
+}
+message StaffUpsertServiceCategoryRequest {
+  // id empty = create; set = update. parent_id empty = top-level.
+  ServiceCategory category = 1;
+}
+message StaffUpsertServiceCategoryResponse {
+  ServiceCategory category = 1;
+}
+message StaffDeactivateServiceCategoryRequest {
+  string category_id = 1;
+}
+message StaffDeactivateServiceCategoryResponse {
+  ServiceCategory category = 1;
 }
 
 enum DisputeResolution {
