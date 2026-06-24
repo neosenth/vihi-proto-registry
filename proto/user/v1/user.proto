@@ -112,9 +112,6 @@ service UserService {
   // Presence owns global app activity status ("online anywhere in app").
   rpc GetActivityStatusSettings(GetActivityStatusSettingsRequest) returns (GetActivityStatusSettingsResponse);
   rpc UpdateActivityStatusSettings(UpdateActivityStatusSettingsRequest) returns (UpdateActivityStatusSettingsResponse);
-  // Feed discovery settings own nearby gig filtering preferences.
-  rpc GetFeedDiscoverySettings(GetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
-  rpc UpdateFeedDiscoverySettings(UpdateFeedDiscoverySettingsRequest) returns (UpdateFeedDiscoverySettingsResponse);
   rpc PresenceStream(stream PresenceCommand) returns (stream PresenceEvent);
 
   // App update policy (public): server-authoritative update directive for the
@@ -163,8 +160,6 @@ service InternalUserService {
   rpc GetFollowing(GetFollowingRequest) returns (GetFollowingResponse);
   // BatchGetFollowRelationships returns follow state in both directions between the viewer and targets.
   rpc BatchGetFollowRelationships(BatchGetFollowRelationshipsRequest) returns (BatchGetFollowRelationshipsResponse);
-  // GetFeedDiscoverySettings returns the persisted nearby-gig preference for a user (service-to-service only).
-  rpc GetFeedDiscoverySettings(InternalGetFeedDiscoverySettingsRequest) returns (GetFeedDiscoverySettingsResponse);
   // GetPresenceEntries bypasses viewer privacy visibility rules for backend-only decisions
   // such as push suppression and other system workflows.
   rpc GetPresenceEntries(GetPresenceEntriesRequest) returns (GetPresenceEntriesResponse);
@@ -835,7 +830,7 @@ message GetProfileSharePreviewResponse {
   int64 follower_count = 6;
   float avg_rating = 7;
   int32 total_ratings = 8;
-  int32 gigs_count = 9;  // Combined profile gigs counter: posted gigs + gigs completed as the hired pro.
+  int32 services_count = 9;  // Completed services as the hired pro.
   // Pivot (celebrations): present for provider accounts — the shareable storefront preview.
   ProviderStorefrontPreview storefront = 10;
 }
@@ -1008,30 +1003,12 @@ message UpdateActivityStatusSettingsResponse {
   ActivityStatusSettings settings = 1;
 }
 
-// ==================== FEED DISCOVERY SETTINGS ====================
 
-message FeedDiscoverySettings {
-  bool show_only_nearby_gigs = 1;
-  int32 gig_radius_km = 2;
-}
 
-message GetFeedDiscoverySettingsRequest {}
 
-message InternalGetFeedDiscoverySettingsRequest {
-  string user_id = 1;
-}
 
-message GetFeedDiscoverySettingsResponse {
-  FeedDiscoverySettings settings = 1;
-}
 
-message UpdateFeedDiscoverySettingsRequest {
-  FeedDiscoverySettings settings = 1;
-}
 
-message UpdateFeedDiscoverySettingsResponse {
-  FeedDiscoverySettings settings = 1;
-}
 
 enum PresenceState {
   PRESENCE_STATE_UNSPECIFIED = 0;

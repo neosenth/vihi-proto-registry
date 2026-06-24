@@ -39,7 +39,6 @@ service InternalContentService {
 enum ContentType {
   CONTENT_TYPE_UNSPECIFIED = 0;
   CONTENT_TYPE_VIDEO_POST = 1;
-  CONTENT_TYPE_GIG_POST = 2;
   // Pivot (celebrations): a client's event request, and provider portfolio media.
   CONTENT_TYPE_EVENT_REQUEST = 3;
   CONTENT_TYPE_PORTFOLIO_ITEM = 4;
@@ -91,7 +90,7 @@ message HashtagSummary {
 // Pivot (celebrations): event-request extension on a content post. Populated
 // when content_type == CONTENT_TYPE_EVENT_REQUEST.
 message EventRequestSummary {
-  string gig_id = 1;
+  string service_id = 1;
   common.v1.LocalizedText title = 2;
   string category_id = 3;
   string event_type = 4;

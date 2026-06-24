@@ -179,9 +179,9 @@ message UserVerificationSummary {
   int64 government_id_verified_at = 6;
   string government_id_attempt_id = 7;
   GovernmentIdType government_id_type = 8;
-  int32 completed_gigs_as_pro_count = 9;
+  int32 completed_services_as_pro_count = 9;
   bool government_id_required = 10;
-  int32 government_id_required_after_gigs = 11;
+  int32 government_id_required_after_services = 11;
   VerificationBadgeState badge_state = 12;
   int64 updated_at = 13;
   int32 selfie_failed_attempt_count = 14;
@@ -201,8 +201,8 @@ message VerificationRequiredDetail {
   VerificationType required_verification_type = 1;
   GovernmentIdType required_government_id_type = 2;
   VerificationMethod required_method = 3;
-  int32 completed_gigs_as_pro_count = 4;
-  int32 government_id_required_after_gigs = 5;
+  int32 completed_services_as_pro_count = 4;
+  int32 government_id_required_after_services = 5;
   string pending_attempt_id = 6;
   string reason_code = 7;
   string message = 8;
@@ -264,7 +264,7 @@ message EvaluateMyQuoteEligibilityResponse {
 
 message EvaluateQuoteEligibilityRequest {
   string user_id = 1;
-  int32 completed_gigs_as_pro_count = 2;
+  int32 completed_services_as_pro_count = 2;
   QuoteEligibilityAction action = 3;
 }
 
@@ -336,7 +336,7 @@ message SetTestVerificationStateRequest {
   string user_id = 1;
   VerificationStatus selfie_status = 2;
   VerificationStatus government_id_status = 3;
-  int32 completed_gigs_as_pro_count = 4;
+  int32 completed_services_as_pro_count = 4;
 }
 
 message SetTestVerificationStateResponse {

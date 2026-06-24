@@ -32,7 +32,6 @@ service InternalAIService {
 // ============================================================
 
 enum PostMediaAnalysisJobType {
-  reserved 2; // was POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST
   POST_MEDIA_ANALYSIS_JOB_TYPE_UNSPECIFIED = 0;
   POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST = 1;
 }
@@ -304,7 +303,6 @@ message PostMediaAnalysisJob {
 }
 
 message PostMediaAnalysisResult {
-  reserved 3; // was GigPostAnalysisResult gig_post
   AudioLanguageAnalysis audio_language = 1;
   NormalPostAnalysisResult normal_post = 2;
 }

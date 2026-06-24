@@ -248,7 +248,6 @@ service AdminStaffService {
 }
 
 message AdminUserDetail {
-  reserved 4; // was gig_count
   user.v1.InternalUser user = 1;
   verification.v1.UserVerificationSummary verification_summary = 2;
   int64 content_count = 3;
@@ -477,7 +476,6 @@ service AdminContentService {
 message PlatformOverview {
   int64 total_users = 1;
   int64 new_users_24h = 2;
-  reserved 5; // was gig_posts_24h
   int64 banned_users = 3;
   int64 content_posts_24h = 4;
   int64 pending_verification_attempts = 6;
@@ -517,14 +515,14 @@ message UpdateAppUpdatePolicyResponse {
 }
 
 // ===================== PIVOT (celebrations): payments / disputes / catalog / providers =====================
-// Flat admin-shaped messages (string statuses, like AdminGig). admin-service
-// maps payment.v1 / gig.v1 / user.v1 types into these for the console. All
+// Flat admin-shaped messages (string statuses). admin-service
+// maps payment.v1 / booking.v1 / user.v1 types into these for the console. All
 // mutations carry AdminMutationReason and are staff-authed + audit-logged.
 
 message AdminPayment {
   string payment_id = 1;
   string booking_id = 2;
-  string gig_id = 3;
+  string service_id = 3;
   string payer_id = 4;
   string payee_id = 5;
   int64 amount_minor = 6;
@@ -565,7 +563,7 @@ message AdminPayout {
 message AdminDispute {
   string dispute_id = 1;
   string payment_id = 2;
-  string gig_id = 3;
+  string service_id = 3;
   string booking_id = 4;
   string raised_by = 5;
   string status = 6;

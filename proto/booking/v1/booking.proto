@@ -8,7 +8,7 @@ import "common/v1/pagination.proto";
 import "user/v1/user.proto";
 
 // booking/v1 — instant, catalog-based, slot-scheduled bookings for the ViHi
-// beauty-services app (Lumé design). Replaces the gig/v1 quote/negotiation +
+// beauty-services booking app. Replaces the prior quote/negotiation +
 // workflow surface. The core is intentionally vertical-neutral (see
 // LUME_IMPLEMENTATION_PLAN.md §13): "beauty" is the launch seed only, and
 // BookingStyle is the seam for future event/custom verticals.

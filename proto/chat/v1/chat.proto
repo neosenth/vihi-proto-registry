@@ -87,7 +87,6 @@ message ChatEvent {
     MessageDelivered message_delivered = 9;
     MessageDeliveredAck message_delivered_ack = 10;
   }
-  reserved 8; // was WorkflowViewUpdated workflow_view_updated
 }
 
 message Ping {
@@ -141,7 +140,6 @@ message UserPresence {
 // ==================== CONVERSATIONS ====================
 
 message Conversation {
-  reserved 8, 9; // was gig_id, workflow_summary
   string id = 1;
   ConversationType type = 2;
   repeated Participant participants = 3;
@@ -158,7 +156,6 @@ enum ConversationType {
 }
 
 enum ConversationListScope {
-  reserved 2; // was CONVERSATION_LIST_SCOPE_GIGS
   CONVERSATION_LIST_SCOPE_UNSPECIFIED = 0;
   CONVERSATION_LIST_SCOPE_ALL = 1;
 }
@@ -185,7 +182,6 @@ message GetConversationsResponse {
 }
 
 message GetOrCreateConversationRequest {
-  reserved 2; // was gig_id
   string other_user_id = 1;
 }
 
@@ -256,7 +252,6 @@ message Message {
   // When set, only this participant sees the row in history and realtime (plus stream rules).
   optional string visible_to_user_id = 22;
 
-  // 19-21, 23-25, 28 were retired gig/quote workflow message metadata.
   reserved 19, 20, 21, 23, 24, 25, 28;
 }
 

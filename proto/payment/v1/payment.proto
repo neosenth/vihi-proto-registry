@@ -62,8 +62,8 @@ enum DisputeStatus {
 
 message Payment {
   string id = 1;
-  string booking_id = 2; // gig_orders.id
-  string gig_id = 3;
+  string booking_id = 2; // booking order id
+  string service_id = 3;
   string payer_id = 4;
   string payee_id = 5;
   int64 amount_minor = 6; // total the customer pays = service price + platform fee
@@ -118,7 +118,7 @@ message Refund {
 message Dispute {
   string id = 1;
   string payment_id = 2;
-  string gig_id = 3;
+  string service_id = 3;
   string booking_id = 4;
   string raised_by = 5;
   DisputeStatus status = 6;
@@ -198,11 +198,10 @@ service PaymentService {
 
 // ===================== INTERNAL SERVICE (service-to-service) =====================
 
-// Called by gig-service on PAY_ADVANCE. The platform fee is computed by the
-// caller (gig-service, from PAYMENT_PLATFORM_FEE_BPS) and passed in so split-at-
+// Called by booking-service on PAY_ADVANCE. The platform fee is computed by the
+// caller (booking-service, from PAYMENT_PLATFORM_FEE_BPS) and passed in so split-at-
 // create PSPs (Cashfree) are satisfiable inside the adapter without a domain change.
 message CreateAdvanceIntentRequest {
-  reserved 3, 10; // was gig_id, workflow_instance_id
   string idempotency_key = 1;
   string booking_id = 2;
   string payer_id = 4;

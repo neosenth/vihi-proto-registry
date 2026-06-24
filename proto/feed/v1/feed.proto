@@ -82,7 +82,6 @@ message Location {
 // are set so clients do not need GetUserSummaries or GetPlaybackURLs for feed items.
 message FeedItem {
   reserved 27;
-  reserved "is_gig";
 
   // Identity
   string hero_media_asset_id = 1;   // Hero media asset ID used for playback.
@@ -223,9 +222,6 @@ enum ContentType {
 
 enum DiscoverSectionType {
   DISCOVER_SECTION_TYPE_UNSPECIFIED = 0;
-  DISCOVER_SECTION_TYPE_URGENT_GIGS = 1;
-  DISCOVER_SECTION_TYPE_NEARBY_GIGS = 2;
-  DISCOVER_SECTION_TYPE_REMOTE_AND_HYBRID_GIGS = 3;
   DISCOVER_SECTION_TYPE_VIDEOS = 4;
   DISCOVER_SECTION_TYPE_PEOPLE = 5;
   DISCOVER_SECTION_TYPE_TOPICS = 6;
@@ -239,7 +235,6 @@ enum DiscoverHomeNoticeType {
   DISCOVER_HOME_NOTICE_TYPE_UNSPECIFIED = 0;
   DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION = 1;
   DISCOVER_HOME_NOTICE_TYPE_LOCATION_STALE = 2;
-  DISCOVER_HOME_NOTICE_TYPE_NO_NEARBY_GIGS = 3;
 }
 
 message DiscoverHomeNotice {
@@ -508,7 +503,6 @@ message GetSharePreviewRequest {
 
 message GetSharePreviewResponse {
   reserved 9;
-  reserved "is_gig";
 
   string thumbnail_url = 1;
   common.v1.LocalizedText body = 2;
@@ -534,8 +528,6 @@ enum NotificationRecipientLane {
   NOTIFICATION_RECIPIENT_LANE_UNSPECIFIED = 0;
   NOTIFICATION_RECIPIENT_LANE_FOLLOWING = 1;
   NOTIFICATION_RECIPIENT_LANE_INTEREST = 2;
-  // Aggressive geo lane for gig posts: nearby users within their own gig radius.
-  NOTIFICATION_RECIPIENT_LANE_GIG_NEARBY = 3;
 }
 
 message GetNotificationRecipientsForContentRequest {

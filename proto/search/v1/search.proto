@@ -87,7 +87,7 @@ message ContentResult {
   string content_type = 16;
   string visibility_state = 17;
   // Viewer-relative distance in km; 0 when not exposable (privacy-gated by
-  // feed-service's shouldExposeExactDistance) or for non-gig posts.
+  // feed-service's shouldExposeExactDistance) or for non-service posts.
   double distance_km = 18;
 }
 
