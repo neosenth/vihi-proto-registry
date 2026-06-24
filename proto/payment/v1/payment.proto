@@ -202,16 +202,15 @@ service PaymentService {
 // caller (gig-service, from PAYMENT_PLATFORM_FEE_BPS) and passed in so split-at-
 // create PSPs (Cashfree) are satisfiable inside the adapter without a domain change.
 message CreateAdvanceIntentRequest {
+  reserved 3, 10; // was gig_id, workflow_instance_id
   string idempotency_key = 1;
   string booking_id = 2;
-  string gig_id = 3;
   string payer_id = 4;
   string payee_id = 5;
   int64 service_amount_minor = 6; // the provider's price
   int64 platform_fee_minor = 7; // ViHi fee
   string currency = 8;
   string payout_account_ref = 9; // opaque; empty under mock
-  string workflow_instance_id = 10;
 }
 message CreateAdvanceIntentResponse {
   Payment payment = 1;

@@ -248,10 +248,10 @@ service AdminStaffService {
 }
 
 message AdminUserDetail {
+  reserved 4; // was gig_count
   user.v1.InternalUser user = 1;
   verification.v1.UserVerificationSummary verification_summary = 2;
   int64 content_count = 3;
-  int64 gig_count = 4;
 }
 
 message ListUsersRequest {
@@ -473,65 +473,13 @@ service AdminContentService {
   rpc TombstoneContent(TombstoneContentRequest) returns (TombstoneContentResponse);
 }
 
-message AdminGig {
-  string gig_id = 1;
-  string content_id = 2;
-  string client_id = 3;
-  string title = 4;
-  string status = 5;
-  string currency = 6;
-  int64 estimated_price = 7;
-  int64 accepted_price = 8;
-  int64 created_at = 9;
-  int64 updated_at = 10;
-  // Hero-media thumbnail of the gig's content, rewritten to the admin console's
-  // same-origin /cdn proxy. Empty when the content has no processed media.
-  string thumbnail_url = 11;
-}
-
-message ListGigsRequest {
-  string user_id = 1;
-  string status = 2;
-  string query = 3;
-  common.v1.PaginationRequest pagination = 4;
-}
-
-message ListGigsResponse {
-  repeated AdminGig gigs = 1;
-  common.v1.PaginationResponse pagination = 2;
-  // Identities for the gigs' client_ids (display-only; may be partial).
-  repeated AdminUserIdentity users = 3;
-}
-
-message GetGigDetailRequest {
-  string gig_id = 1;
-}
-
-message GetGigDetailResponse {
-  AdminGig gig = 1;
-}
-
-message CancelGigRequest {
-  string gig_id = 1;
-  AdminMutationReason reason = 2;
-}
-
-message CancelGigResponse {
-  AdminGig gig = 1;
-}
-
-service AdminGigService {
-  rpc ListGigs(ListGigsRequest) returns (ListGigsResponse);
-  rpc GetGigDetail(GetGigDetailRequest) returns (GetGigDetailResponse);
-  rpc CancelGig(CancelGigRequest) returns (CancelGigResponse);
-}
 
 message PlatformOverview {
   int64 total_users = 1;
   int64 new_users_24h = 2;
+  reserved 5; // was gig_posts_24h
   int64 banned_users = 3;
   int64 content_posts_24h = 4;
-  int64 gig_posts_24h = 5;
   int64 pending_verification_attempts = 6;
 }
 
@@ -716,16 +664,16 @@ message SuspendProviderPayoutAccountResponse {
   string status = 2;
 }
 
-message CancelInFlightGigsRequest {
+message CancelInFlightBookingsRequest {
   AdminMutationReason reason = 1;
 }
-message CancelInFlightGigsResponse {
+message CancelInFlightBookingsResponse {
   int64 cancelled_count = 1;
 }
 
 // Payments, disputes, refunds, payouts, and the cutover sweep. SUPPORT staff get
 // view + resolve + force-refund (under a cap) + retry-payout; Owner/SuperAdmin
-// for CancelInFlightGigs; Admin+ for SuspendProviderPayoutAccount.
+// for CancelInFlightBookings; Admin+ for SuspendProviderPayoutAccount.
 service AdminPaymentService {
   rpc ListPayments(ListPaymentsRequest) returns (ListPaymentsResponse);
   rpc GetPaymentDetail(GetPaymentDetailRequest) returns (GetPaymentDetailResponse);
@@ -734,7 +682,7 @@ service AdminPaymentService {
   rpc ForceRefund(ForceRefundRequest) returns (ForceRefundResponse);
   rpc RetryPayout(RetryPayoutRequest) returns (RetryPayoutResponse);
   rpc SuspendProviderPayoutAccount(SuspendProviderPayoutAccountRequest) returns (SuspendProviderPayoutAccountResponse);
-  rpc CancelInFlightGigs(CancelInFlightGigsRequest) returns (CancelInFlightGigsResponse);
+  rpc CancelInFlightBookings(CancelInFlightBookingsRequest) returns (CancelInFlightBookingsResponse);
 }
 
 // ---- AdminCatalogService req/resp ----
