@@ -611,10 +611,14 @@ message AdminProviderSummary {
   string avatar_url = 3;
   string headline = 4;
   repeated string category_ids = 5;
-  string provider_status = 6;
+  string provider_status = 6;   // none | onboarding | pending | live | suspended
   string payout_account_status = 7;
   double avg_rating = 8;
   int64 completed_bookings_count = 9;
+  user.v1.ServiceArea service_area = 10;
+  string bio_long = 11;
+  bool accepting_bookings = 12;
+  string status_reason = 13;
 }
 
 // ---- AdminPaymentService req/resp ----
@@ -757,6 +761,15 @@ message ModerateProviderProfileResponse {
   AdminProviderSummary provider = 1;
 }
 
+message SetProviderAcceptingBookingsRequest {
+  string user_id = 1;
+  bool accepting_bookings = 2;
+  AdminMutationReason reason = 3;
+}
+message SetProviderAcceptingBookingsResponse {
+  AdminProviderSummary provider = 1;
+}
+
 // ---- Home banners (CMS) ----
 message ListHomeBannersRequest {}
 message ListHomeBannersResponse {
@@ -806,6 +819,7 @@ service AdminCatalogService {
   rpc ListProvidersForReview(ListProvidersForReviewRequest) returns (ListProvidersForReviewResponse);
   rpc GetProviderDetail(GetProviderDetailRequest) returns (GetProviderDetailResponse);
   rpc ModerateProviderProfile(ModerateProviderProfileRequest) returns (ModerateProviderProfileResponse);
+  rpc SetProviderAcceptingBookings(SetProviderAcceptingBookingsRequest) returns (SetProviderAcceptingBookingsResponse);
 
   // Home-banner CMS.
   rpc ListHomeBanners(ListHomeBannersRequest) returns (ListHomeBannersResponse);

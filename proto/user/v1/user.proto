@@ -206,6 +206,9 @@ service InternalUserService {
   rpc StaffListProviders(StaffListProvidersRequest) returns (StaffListProvidersResponse);
   rpc StaffGetProvider(StaffGetProviderRequest) returns (StaffGetProviderResponse);
   rpc StaffModerateProvider(StaffModerateProviderRequest) returns (StaffModerateProviderResponse);
+  // StaffSetAcceptingBookings flips a provider's real-time availability toggle
+  // from the admin console (e.g. to take a provider offline without suspending).
+  rpc StaffSetAcceptingBookings(StaffSetAcceptingBookingsRequest) returns (StaffSetAcceptingBookingsResponse);
 }
 
 message StaffProviderSummary {
@@ -214,10 +217,14 @@ message StaffProviderSummary {
   string avatar_url = 3;
   string headline = 4;
   repeated string category_ids = 5;
-  string provider_status = 6;       // active | suspended | pending
+  string provider_status = 6;       // none | onboarding | pending | live | suspended
   string payout_account_status = 7;
   double avg_rating = 8;
   int64 completed_bookings_count = 9;
+  ServiceArea service_area = 10;
+  string bio_long = 11;
+  bool accepting_bookings = 12;
+  string status_reason = 13;        // last moderation reason (suspend/reinstate)
 }
 message StaffListProvidersRequest {
   string query = 1;
@@ -240,6 +247,13 @@ message StaffModerateProviderRequest {
   string reason = 3;
 }
 message StaffModerateProviderResponse {
+  StaffProviderSummary provider = 1;
+}
+message StaffSetAcceptingBookingsRequest {
+  string user_id = 1;
+  bool accepting_bookings = 2;
+}
+message StaffSetAcceptingBookingsResponse {
   StaffProviderSummary provider = 1;
 }
 
@@ -1361,9 +1375,10 @@ message UpsertAppUpdatePolicyResponse {
 enum ProviderStatus {
   PROVIDER_STATUS_UNSPECIFIED = 0;
   PROVIDER_STATUS_NONE = 1;        // not a provider (client-only)
-  PROVIDER_STATUS_ONBOARDING = 2;  // started "become a provider"
-  PROVIDER_STATUS_LIVE = 3;        // storefront published; can take bookings
+  PROVIDER_STATUS_ONBOARDING = 2;  // started "become a provider"; profile incomplete
+  PROVIDER_STATUS_LIVE = 3;        // admin-approved; storefront published; can take bookings
   PROVIDER_STATUS_SUSPENDED = 4;
+  PROVIDER_STATUS_PENDING_REVIEW = 5; // profile complete + submitted; awaiting admin approval
 }
 
 message ServiceArea {
