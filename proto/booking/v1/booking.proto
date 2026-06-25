@@ -22,6 +22,9 @@ service BookingService {
   rpc ListProsForService(ListProsForServiceRequest) returns (ListProsForServiceResponse);
   rpc GetProStorefront(GetProStorefrontRequest) returns (GetProStorefrontResponse);
 
+  // ---- Home content (backend-controlled banners + config) ----
+  rpc ListHomeBanners(ListHomeBannersRequest) returns (ListHomeBannersResponse);
+
   // ---- Scheduling / availability ----
   rpc GetProAvailability(GetProAvailabilityRequest) returns (GetProAvailabilityResponse);
   rpc GetMyWorkingHours(GetMyWorkingHoursRequest) returns (GetMyWorkingHoursResponse);
@@ -140,6 +143,38 @@ message ListServicesInCategoryRequest {
 message ListServicesInCategoryResponse {
   ServiceCategory category = 1;
   repeated ServiceCategory subcategories = 2;
+}
+
+// ===================== HOME CONTENT =====================
+
+// A backend-controlled merchandising card on the app home screen. `placement`
+// is a free-form slot key ("HERO", "PROMO", ...) so new slots are seed rows,
+// not code. The server only returns active, in-window banners; the client
+// paints `image_url` over a gradient fallback and routes `cta_deeplink`.
+message HomeBanner {
+  string id = 1;
+  string placement = 2;       // slot key, e.g. "HERO" / "PROMO"
+  string title = 3;
+  string subtitle = 4;
+  string badge = 5;           // small eyebrow label, e.g. "TRENDING ON TAKES"
+  string image_url = 6;
+  string cta_label = 7;
+  string cta_deeplink = 8;    // maps to an AppRoute; unknown values are no-ops
+  string price_hint = 9;      // optional, e.g. "From ₹2,999"
+  int32 sort_order = 10;
+}
+
+// Dynamic, non-banner home configuration carried alongside the banners so the
+// whole dynamic home surface hydrates in one round trip.
+message HomeConfig {
+  repeated string search_hints = 1;  // rotating example queries for the search field
+  string default_city = 2;           // header fallback when no device/serviceable city
+}
+
+message ListHomeBannersRequest {}
+message ListHomeBannersResponse {
+  repeated HomeBanner banners = 1;
+  HomeConfig config = 2;
 }
 
 message ListProsForServiceRequest {
@@ -418,6 +453,64 @@ service InternalBookingService {
   rpc StaffListServiceCategories(StaffListServiceCategoriesRequest) returns (StaffListServiceCategoriesResponse);
   rpc StaffUpsertServiceCategory(StaffUpsertServiceCategoryRequest) returns (StaffUpsertServiceCategoryResponse);
   rpc StaffDeactivateServiceCategory(StaffDeactivateServiceCategoryRequest) returns (StaffDeactivateServiceCategoryResponse);
+
+  // Staff home-banner management. Lists every banner (active + inactive),
+  // creates/updates one, or deactivates one. Admin-service only.
+  rpc StaffListHomeBanners(StaffListHomeBannersRequest) returns (StaffListHomeBannersResponse);
+  rpc StaffUpsertHomeBanner(StaffUpsertHomeBannerRequest) returns (StaffUpsertHomeBannerResponse);
+  rpc StaffDeactivateHomeBanner(StaffDeactivateHomeBannerRequest) returns (StaffDeactivateHomeBannerResponse);
+
+  // Presigned-PUT upload for curated catalog/banner imagery (R2). Initiate mints
+  // a presigned PUT URL; Confirm verifies the object landed and returns the CDN
+  // URL to persist. Admin-service only.
+  rpc StaffInitiateCatalogMediaUpload(StaffInitiateCatalogMediaUploadRequest) returns (StaffInitiateCatalogMediaUploadResponse);
+  rpc StaffConfirmCatalogMediaUpload(StaffConfirmCatalogMediaUploadRequest) returns (StaffConfirmCatalogMediaUploadResponse);
+}
+
+// Staff-facing banner, carrying the curation-only fields (active + schedule)
+// the public HomeBanner omits.
+message StaffHomeBanner {
+  HomeBanner banner = 1;
+  bool active = 2;
+  int64 starts_at = 3;  // unix seconds; 0 = no lower bound
+  int64 ends_at = 4;    // unix seconds; 0 = no upper bound
+}
+
+message StaffListHomeBannersRequest {}
+message StaffListHomeBannersResponse {
+  repeated StaffHomeBanner banners = 1;
+}
+message StaffUpsertHomeBannerRequest {
+  // banner.banner.id empty = create; set = update.
+  StaffHomeBanner banner = 1;
+}
+message StaffUpsertHomeBannerResponse {
+  StaffHomeBanner banner = 1;
+}
+message StaffDeactivateHomeBannerRequest {
+  string banner_id = 1;
+}
+message StaffDeactivateHomeBannerResponse {
+  StaffHomeBanner banner = 1;
+}
+
+message StaffInitiateCatalogMediaUploadRequest {
+  string filename = 1;
+  string content_type = 2;   // image/jpeg | image/png | image/webp
+  int64 file_size = 3;
+  string purpose = 4;        // "category" | "banner" (drives the key prefix)
+}
+message StaffInitiateCatalogMediaUploadResponse {
+  string upload_url = 1;            // presigned R2 PUT URL
+  map<string, string> headers = 2; // headers the client must send with the PUT
+  string upload_id = 3;            // the object key; echo back to Confirm
+  int64 expires_at = 4;            // unix seconds
+}
+message StaffConfirmCatalogMediaUploadRequest {
+  string upload_id = 1;  // the object key returned by Initiate
+}
+message StaffConfirmCatalogMediaUploadResponse {
+  string image_url = 1;  // public CDN URL to persist on the category/banner
 }
 
 message StaffListServiceCategoriesRequest {}

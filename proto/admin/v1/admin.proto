@@ -581,6 +581,28 @@ message AdminServiceCategory {
   string name = 4;
   int32 sort_order = 5;
   bool active = 6;
+  string icon = 7;           // icon token (scissors / sparkle / droplet / brush)
+  string image_url = 8;      // curated CDN image (rewritten to /cdn on read)
+  string tagline = 9;        // e.g. "Bridal · Party"
+  string booking_style = 10; // INSTANT_SLOT (default) | ...
+}
+
+// A backend-controlled home-screen merchandising banner. `placement` is a slot
+// key ("HERO" / "PROMO"); `active` + schedule are curation-only.
+message AdminHomeBanner {
+  string banner_id = 1;
+  string placement = 2;
+  string title = 3;
+  string subtitle = 4;
+  string badge = 5;
+  string image_url = 6;      // curated CDN image (rewritten to /cdn on read)
+  string cta_label = 7;
+  string cta_deeplink = 8;
+  string price_hint = 9;
+  int32 sort_order = 10;
+  bool active = 11;
+  int64 starts_at = 12;      // unix seconds; 0 = no lower bound
+  int64 ends_at = 13;        // unix seconds; 0 = no upper bound
 }
 
 message AdminProviderSummary {
@@ -735,7 +757,48 @@ message ModerateProviderProfileResponse {
   AdminProviderSummary provider = 1;
 }
 
-// Curated service catalog + provider moderation. Admin+ only.
+// ---- Home banners (CMS) ----
+message ListHomeBannersRequest {}
+message ListHomeBannersResponse {
+  repeated AdminHomeBanner banners = 1;
+}
+message UpsertHomeBannerRequest {
+  AdminHomeBanner banner = 1; // banner_id empty = create; set = update
+  AdminMutationReason reason = 2;
+}
+message UpsertHomeBannerResponse {
+  AdminHomeBanner banner = 1;
+}
+message DeactivateHomeBannerRequest {
+  string banner_id = 1;
+  AdminMutationReason reason = 2;
+}
+message DeactivateHomeBannerResponse {
+  AdminHomeBanner banner = 1;
+}
+
+// ---- Catalog/banner image upload (presigned PUT to R2) ----
+message InitiateCatalogMediaUploadRequest {
+  string filename = 1;
+  string content_type = 2;   // image/jpeg | image/png | image/webp
+  int64 file_size = 3;
+  string purpose = 4;        // "category" | "banner"
+  AdminMutationReason reason = 5;
+}
+message InitiateCatalogMediaUploadResponse {
+  string upload_url = 1;
+  map<string, string> headers = 2;
+  string upload_id = 3;      // object key; echo to Confirm
+  int64 expires_at = 4;
+}
+message ConfirmCatalogMediaUploadRequest {
+  string upload_id = 1;
+}
+message ConfirmCatalogMediaUploadResponse {
+  string image_url = 1;      // CDN URL to persist
+}
+
+// Curated service catalog + provider moderation + home banners. Admin+ only.
 service AdminCatalogService {
   rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
   rpc UpsertServiceCategory(UpsertServiceCategoryRequest) returns (UpsertServiceCategoryResponse);
@@ -743,4 +806,13 @@ service AdminCatalogService {
   rpc ListProvidersForReview(ListProvidersForReviewRequest) returns (ListProvidersForReviewResponse);
   rpc GetProviderDetail(GetProviderDetailRequest) returns (GetProviderDetailResponse);
   rpc ModerateProviderProfile(ModerateProviderProfileRequest) returns (ModerateProviderProfileResponse);
+
+  // Home-banner CMS.
+  rpc ListHomeBanners(ListHomeBannersRequest) returns (ListHomeBannersResponse);
+  rpc UpsertHomeBanner(UpsertHomeBannerRequest) returns (UpsertHomeBannerResponse);
+  rpc DeactivateHomeBanner(DeactivateHomeBannerRequest) returns (DeactivateHomeBannerResponse);
+
+  // Curated catalog/banner image upload (presigned PUT).
+  rpc InitiateCatalogMediaUpload(InitiateCatalogMediaUploadRequest) returns (InitiateCatalogMediaUploadResponse);
+  rpc ConfirmCatalogMediaUpload(ConfirmCatalogMediaUploadRequest) returns (ConfirmCatalogMediaUploadResponse);
 }
