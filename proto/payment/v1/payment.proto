@@ -289,6 +289,18 @@ message SuspendPayoutAccountResponse {
   ProviderPayoutAccount account = 1;
 }
 
+// One user's payout-account status (NONE when no account row exists).
+message PayoutAccountStatusEntry {
+  string user_id = 1;
+  PayoutAccountStatus status = 2;
+}
+message GetPayoutAccountStatusesRequest {
+  repeated string user_ids = 1;
+}
+message GetPayoutAccountStatusesResponse {
+  repeated PayoutAccountStatusEntry accounts = 1;
+}
+
 // ---- admin / support reads + actions (called by admin-service) ----
 
 message ListPaymentsForReviewRequest {
@@ -348,6 +360,8 @@ service InternalPaymentService {
   rpc ResolveDispute(ResolveDisputeRequest) returns (ResolveDisputeResponse);
   rpc CreatePayoutAccount(CreatePayoutAccountRequest) returns (CreatePayoutAccountResponse);
   rpc GetPayoutAccount(GetPayoutAccountRequest) returns (GetPayoutAccountResponse);
+  // Batch payout-account status lookup for the admin console (avoids N+1).
+  rpc GetPayoutAccountStatuses(GetPayoutAccountStatusesRequest) returns (GetPayoutAccountStatusesResponse);
   rpc SuspendPayoutAccount(SuspendPayoutAccountRequest) returns (SuspendPayoutAccountResponse);
   rpc ListPaymentsForReview(ListPaymentsForReviewRequest) returns (ListPaymentsForReviewResponse);
   rpc GetPaymentDetailForReview(GetPaymentDetailForReviewRequest) returns (GetPaymentDetailForReviewResponse);

@@ -501,6 +501,9 @@ service InternalBookingService {
   // GetCatalogItems resolves items by id for cross-service price-cap validation
   // (user-service validates a provider package's price against the item caps).
   rpc GetCatalogItems(GetCatalogItemsRequest) returns (GetCatalogItemsResponse);
+  // GetProviderStats returns the authoritative rating + completed-booking stats
+  // for a set of providers (admin console "truth in data"). Batched to avoid N+1.
+  rpc GetProviderStats(GetProviderStatsRequest) returns (GetProviderStatsResponse);
 
   // Staff home-banner management. Lists every banner (active + inactive),
   // creates/updates one, or deactivates one. Admin-service only.
@@ -539,6 +542,20 @@ message GetCatalogItemsRequest {
 }
 message GetCatalogItemsResponse {
   repeated CatalogItem items = 1;     // includes inactive (validation needs them)
+}
+
+// Authoritative provider stats sourced from booking-service (ratings + bookings).
+message ProviderStats {
+  string provider_id = 1;
+  float avg_rating = 2;
+  int32 total_reviews = 3;
+  int64 completed_bookings = 4;   // status IN (completed, released)
+}
+message GetProviderStatsRequest {
+  repeated string provider_ids = 1;
+}
+message GetProviderStatsResponse {
+  repeated ProviderStats stats = 1;
 }
 
 // Staff-facing banner, carrying the curation-only fields (active + schedule)

@@ -620,6 +620,7 @@ message AdminProviderSummary {
   string bio_long = 11;
   bool accepting_bookings = 12;
   string status_reason = 13;
+  int32 total_reviews = 14;   // real review count (booking-service), pairs with avg_rating
 }
 
 // ---- AdminPaymentService req/resp ----
