@@ -1443,6 +1443,10 @@ message ServicePackage {
   int32 duration_minutes = 9;   // drives slot scheduling
   repeated string perks = 10;   // "what's included"
   bool active = 11;
+  // When set, this package is an instance of an admin-curated booking.v1
+  // CatalogItem (standardized package-type/combo); price is validated against
+  // that item's caps. Empty = free-form package (legacy behaviour preserved).
+  string catalog_item_id = 12;
 }
 
 // A client's favourited provider (private client-account data).

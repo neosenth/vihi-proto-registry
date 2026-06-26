@@ -19,6 +19,8 @@ service BookingService {
   // ---- Catalog (browse) ----
   rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
   rpc ListServicesInCategory(ListServicesInCategoryRequest) returns (ListServicesInCategoryResponse);
+  // The admin-curated standardized package-types + combos under a subcategory.
+  rpc ListCatalogItems(ListCatalogItemsRequest) returns (ListCatalogItemsResponse);
   rpc ListProsForService(ListProsForServiceRequest) returns (ListProsForServiceResponse);
   rpc GetProStorefront(GetProStorefrontRequest) returns (GetProStorefrontResponse);
 
@@ -121,6 +123,36 @@ message ServiceCategory {
   bool active = 10;
 }
 
+// An admin-curated standardized offering under a subcategory — a named
+// package-type ("Premium Hair Spa") or a combo bundle ("Spa + Botox · save 25%").
+// Providers attach their own ServicePackage to one of these (via
+// ServicePackage.catalog_item_id) and price within [min_price_minor,
+// max_price_minor] (0 = no bound). Combos (kind="combo") additionally bundle the
+// member subcategories listed in `members`.
+message CatalogItem {
+  string id = 1;
+  string subcategory_id = 2;          // the subcategory this item sits under
+  string kind = 3;                    // "service" | "combo"
+  string name = 4;
+  string description = 5;
+  int32 default_duration_minutes = 6;
+  int64 suggested_price_minor = 7;    // pricing guidance / combo headline price
+  int64 min_price_minor = 8;          // 0 = no floor   (price cap)
+  int64 max_price_minor = 9;          // 0 = no ceiling (price cap)
+  int64 compare_at_minor = 10;        // optional struck-through "was" price (combo: sum of members)
+  repeated string perks = 11;         // "what's included"
+  string image_url = 12;              // gated R2, via the catalog-media upload pipeline
+  int32 sort_order = 13;
+  bool active = 14;
+  repeated CatalogComboMember members = 15;   // populated only for kind="combo"
+}
+
+// A subcategory bundled inside a combo CatalogItem (single-provider combos).
+message CatalogComboMember {
+  string member_subcategory_id = 1;
+  int32 sort_order = 2;
+}
+
 // A pro offering a given service, with their own price (pro-set pricing).
 message ProServiceOffer {
   user.v1.PublicUser provider = 1;       // carries the provider_profile facet
@@ -143,6 +175,13 @@ message ListServicesInCategoryRequest {
 message ListServicesInCategoryResponse {
   ServiceCategory category = 1;
   repeated ServiceCategory subcategories = 2;
+}
+
+message ListCatalogItemsRequest {
+  string subcategory_id = 1;          // items under this subcategory
+}
+message ListCatalogItemsResponse {
+  repeated CatalogItem items = 1;     // active only, sorted by sort_order
 }
 
 // ===================== HOME CONTENT =====================
@@ -454,6 +493,15 @@ service InternalBookingService {
   rpc StaffUpsertServiceCategory(StaffUpsertServiceCategoryRequest) returns (StaffUpsertServiceCategoryResponse);
   rpc StaffDeactivateServiceCategory(StaffDeactivateServiceCategoryRequest) returns (StaffDeactivateServiceCategoryResponse);
 
+  // Staff standardized-catalog management (package-types + combos). Lists every
+  // item (active + inactive), creates/updates one, or deactivates one.
+  rpc StaffListCatalogItems(StaffListCatalogItemsRequest) returns (StaffListCatalogItemsResponse);
+  rpc StaffUpsertCatalogItem(StaffUpsertCatalogItemRequest) returns (StaffUpsertCatalogItemResponse);
+  rpc StaffDeactivateCatalogItem(StaffDeactivateCatalogItemRequest) returns (StaffDeactivateCatalogItemResponse);
+  // GetCatalogItems resolves items by id for cross-service price-cap validation
+  // (user-service validates a provider package's price against the item caps).
+  rpc GetCatalogItems(GetCatalogItemsRequest) returns (GetCatalogItemsResponse);
+
   // Staff home-banner management. Lists every banner (active + inactive),
   // creates/updates one, or deactivates one. Admin-service only.
   rpc StaffListHomeBanners(StaffListHomeBannersRequest) returns (StaffListHomeBannersResponse);
@@ -465,6 +513,32 @@ service InternalBookingService {
   // URL to persist. Admin-service only.
   rpc StaffInitiateCatalogMediaUpload(StaffInitiateCatalogMediaUploadRequest) returns (StaffInitiateCatalogMediaUploadResponse);
   rpc StaffConfirmCatalogMediaUpload(StaffConfirmCatalogMediaUploadRequest) returns (StaffConfirmCatalogMediaUploadResponse);
+}
+
+// ---- Staff catalog-item (standardized package-types + combos) ----
+message StaffListCatalogItemsRequest {
+  string subcategory_id = 1;          // empty = all subcategories
+}
+message StaffListCatalogItemsResponse {
+  repeated CatalogItem items = 1;     // active + inactive
+}
+message StaffUpsertCatalogItemRequest {
+  CatalogItem item = 1;               // id empty = create
+}
+message StaffUpsertCatalogItemResponse {
+  CatalogItem item = 1;
+}
+message StaffDeactivateCatalogItemRequest {
+  string id = 1;
+}
+message StaffDeactivateCatalogItemResponse {
+  CatalogItem item = 1;
+}
+message GetCatalogItemsRequest {
+  repeated string ids = 1;
+}
+message GetCatalogItemsResponse {
+  repeated CatalogItem items = 1;     // includes inactive (validation needs them)
 }
 
 // Staff-facing banner, carrying the curation-only fields (active + schedule)

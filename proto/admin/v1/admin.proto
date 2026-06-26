@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package admin.v1;
 
+import "booking/v1/booking.proto";
 import "common/v1/pagination.proto";
 import "user/v1/user.proto";
 import "verification/v1/verification.proto";
@@ -833,6 +834,28 @@ message DeleteProviderPackageRequest {
 }
 message DeleteProviderPackageResponse {}
 
+// ---- Standardized catalog (package-types + combos) ----
+message ListCatalogItemsRequest {
+  string subcategory_id = 1;          // empty = all
+}
+message ListCatalogItemsResponse {
+  repeated booking.v1.CatalogItem items = 1;   // active + inactive
+}
+message UpsertCatalogItemRequest {
+  booking.v1.CatalogItem item = 1;    // id empty = create
+  AdminMutationReason reason = 2;
+}
+message UpsertCatalogItemResponse {
+  booking.v1.CatalogItem item = 1;
+}
+message DeactivateCatalogItemRequest {
+  string id = 1;
+  AdminMutationReason reason = 2;
+}
+message DeactivateCatalogItemResponse {
+  booking.v1.CatalogItem item = 1;
+}
+
 // Curated service catalog + provider moderation + home banners. Admin+ only.
 service AdminCatalogService {
   rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
@@ -857,4 +880,10 @@ service AdminCatalogService {
   rpc ListProviderPackages(ListProviderPackagesRequest) returns (ListProviderPackagesResponse);
   rpc UpsertProviderPackage(UpsertProviderPackageRequest) returns (UpsertProviderPackageResponse);
   rpc DeleteProviderPackage(DeleteProviderPackageRequest) returns (DeleteProviderPackageResponse);
+
+  // Standardized catalog management — admin-curated package-types + combos under
+  // a subcategory (providers attach + price within caps). Reuses booking.v1.CatalogItem.
+  rpc ListCatalogItems(ListCatalogItemsRequest) returns (ListCatalogItemsResponse);
+  rpc UpsertCatalogItem(UpsertCatalogItemRequest) returns (UpsertCatalogItemResponse);
+  rpc DeactivateCatalogItem(DeactivateCatalogItemRequest) returns (DeactivateCatalogItemResponse);
 }
