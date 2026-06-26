@@ -134,6 +134,10 @@ message FeedItem {
   string visibility_state = 31;
   // Pivot (celebrations): when the feed item surfaces a provider storefront.
   optional ProviderStorefrontSummary storefront = 32;
+  // Shoppable Takes: optional service package this video showcases
+  // (booking.v1.ServicePackage.id), copied through from the content row so the
+  // player can surface a "book this" overlay.
+  string linked_package_id = 33;
 }
 
 // Pivot (celebrations): compact provider storefront for feed / discover cards.

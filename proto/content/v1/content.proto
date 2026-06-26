@@ -129,6 +129,9 @@ message Content {
   // Pivot (celebrations): event-request extension + curated category.
   EventRequestSummary event_request = 24;
   string category_id = 25;
+  // Shoppable Takes: optional link to one of the creator's service packages
+  // (booking.v1.ServicePackage.id). Empty = the video is not shoppable.
+  string linked_package_id = 26;
 }
 
 message CreateContentDraftRequest {
@@ -149,6 +152,9 @@ message CreateContentDraftRequest {
   // attempt) so a retried CreateContentDraft returns the existing draft instead
   // of creating a duplicate. Empty means no dedup.
   string client_request_id = 14;
+  // Shoppable Takes: optional service package this video showcases
+  // (booking.v1.ServicePackage.id). Empty = the video is not shoppable.
+  string linked_package_id = 15;
 }
 
 message CreateContentDraftResponse {
