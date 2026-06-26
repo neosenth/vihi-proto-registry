@@ -792,6 +792,39 @@ message DeactivateHomeBannerResponse {
   AdminHomeBanner banner = 1;
 }
 
+// ---- Served areas (serviceable cities) ----
+// Authors the city cards shown on the app's first-launch location picker.
+message AdminServedArea {
+  string id = 1;
+  string city = 2;            // canonical city key (matched against device/serviceability)
+  string display_name = 3;    // city-card label
+  string image_url = 4;       // curated CDN image (rewritten to /cdn on read)
+  string tagline = 5;         // short line under the city name
+  double center_lat = 6;
+  double center_lng = 7;
+  int32 radius_km = 8;
+  int32 sort_order = 9;
+  bool active = 10;
+}
+message ListServedAreasRequest {}
+message ListServedAreasResponse {
+  repeated AdminServedArea areas = 1;
+}
+message UpsertServedAreaRequest {
+  AdminServedArea area = 1;   // id empty = create; set = update
+  AdminMutationReason reason = 2;
+}
+message UpsertServedAreaResponse {
+  AdminServedArea area = 1;
+}
+message DeactivateServedAreaRequest {
+  string id = 1;
+  AdminMutationReason reason = 2;
+}
+message DeactivateServedAreaResponse {
+  AdminServedArea area = 1;
+}
+
 // ---- Catalog/banner image upload (presigned PUT to R2) ----
 message InitiateCatalogMediaUploadRequest {
   string filename = 1;
@@ -871,6 +904,11 @@ service AdminCatalogService {
   rpc ListHomeBanners(ListHomeBannersRequest) returns (ListHomeBannersResponse);
   rpc UpsertHomeBanner(UpsertHomeBannerRequest) returns (UpsertHomeBannerResponse);
   rpc DeactivateHomeBanner(DeactivateHomeBannerRequest) returns (DeactivateHomeBannerResponse);
+
+  // Served-area (serviceable city) CMS — city cards on the app location picker.
+  rpc ListServedAreas(ListServedAreasRequest) returns (ListServedAreasResponse);
+  rpc UpsertServedArea(UpsertServedAreaRequest) returns (UpsertServedAreaResponse);
+  rpc DeactivateServedArea(DeactivateServedAreaRequest) returns (DeactivateServedAreaResponse);
 
   // Curated catalog/banner image upload (presigned PUT).
   rpc InitiateCatalogMediaUpload(InitiateCatalogMediaUploadRequest) returns (InitiateCatalogMediaUploadResponse);

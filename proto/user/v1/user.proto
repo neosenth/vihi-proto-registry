@@ -215,6 +215,11 @@ service InternalUserService {
   rpc StaffListProviderPackages(StaffListProviderPackagesRequest) returns (StaffListProviderPackagesResponse);
   rpc StaffUpsertServicePackage(StaffUpsertServicePackageRequest) returns (StaffUpsertServicePackageResponse);
   rpc StaffDeleteServicePackage(StaffDeleteServicePackageRequest) returns (StaffDeleteServicePackageResponse);
+  // Staff served-area (serviceable city) management (admin-service only): the
+  // city cards on the app's first-launch location picker are authored here.
+  rpc StaffListServedAreas(StaffListServedAreasRequest) returns (StaffListServedAreasResponse);
+  rpc StaffUpsertServedArea(StaffUpsertServedAreaRequest) returns (StaffUpsertServedAreaResponse);
+  rpc StaffDeactivateServedArea(StaffDeactivateServedAreaRequest) returns (StaffDeactivateServedAreaResponse);
 }
 
 message StaffProviderSummary {
@@ -1565,6 +1570,10 @@ message ServedArea {
   double center_lng = 4;
   int32 radius_km = 5;
   bool active = 6;
+  string display_name = 7;  // city-card label (defaults to city)
+  string image_url = 8;     // R2-hosted city-card image
+  string tagline = 9;       // short marketing line under the city name
+  int32 sort_order = 10;    // ascending display order on the city picker
 }
 
 message CheckServiceabilityRequest {
@@ -1581,6 +1590,25 @@ message CheckServiceabilityResponse {
 message ListServedAreasRequest {}
 message ListServedAreasResponse {
   repeated ServedArea areas = 1;
+}
+
+// Staff served-area management (admin-service only). Staff calls see ALL areas
+// (including inactive); the public ListServedAreas returns only active ones.
+message StaffListServedAreasRequest {}
+message StaffListServedAreasResponse {
+  repeated ServedArea areas = 1;
+}
+message StaffUpsertServedAreaRequest {
+  ServedArea area = 1;  // empty id => create
+}
+message StaffUpsertServedAreaResponse {
+  ServedArea area = 1;
+}
+message StaffDeactivateServedAreaRequest {
+  string id = 1;
+}
+message StaffDeactivateServedAreaResponse {
+  ServedArea area = 1;
 }
 
 message SetProviderAvailabilityRequest {
