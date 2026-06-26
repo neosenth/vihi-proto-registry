@@ -811,6 +811,28 @@ message ConfirmCatalogMediaUploadResponse {
   string image_url = 1;      // CDN URL to persist
 }
 
+// ---- Provider catalogue management ----
+message ListProviderPackagesRequest {
+  string user_id = 1;        // the provider whose packages to list
+}
+message ListProviderPackagesResponse {
+  repeated user.v1.ServicePackage packages = 1;   // includes inactive
+}
+message UpsertProviderPackageRequest {
+  string user_id = 1;        // the provider being managed
+  user.v1.ServicePackage service_package = 2;     // id empty = create
+  AdminMutationReason reason = 3;
+}
+message UpsertProviderPackageResponse {
+  user.v1.ServicePackage service_package = 1;
+}
+message DeleteProviderPackageRequest {
+  string user_id = 1;
+  string package_id = 2;
+  AdminMutationReason reason = 3;
+}
+message DeleteProviderPackageResponse {}
+
 // Curated service catalog + provider moderation + home banners. Admin+ only.
 service AdminCatalogService {
   rpc ListServiceCategories(ListServiceCategoriesRequest) returns (ListServiceCategoriesResponse);
@@ -829,4 +851,10 @@ service AdminCatalogService {
   // Curated catalog/banner image upload (presigned PUT).
   rpc InitiateCatalogMediaUpload(InitiateCatalogMediaUploadRequest) returns (InitiateCatalogMediaUploadResponse);
   rpc ConfirmCatalogMediaUpload(ConfirmCatalogMediaUploadRequest) returns (ConfirmCatalogMediaUploadResponse);
+
+  // Provider catalogue management — admin add/edit/deactivate a provider's
+  // service packages on their behalf (providers keep self-service too).
+  rpc ListProviderPackages(ListProviderPackagesRequest) returns (ListProviderPackagesResponse);
+  rpc UpsertProviderPackage(UpsertProviderPackageRequest) returns (UpsertProviderPackageResponse);
+  rpc DeleteProviderPackage(DeleteProviderPackageRequest) returns (DeleteProviderPackageResponse);
 }

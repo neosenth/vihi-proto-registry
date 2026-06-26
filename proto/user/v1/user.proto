@@ -209,6 +209,12 @@ service InternalUserService {
   // StaffSetAcceptingBookings flips a provider's real-time availability toggle
   // from the admin console (e.g. to take a provider offline without suspending).
   rpc StaffSetAcceptingBookings(StaffSetAcceptingBookingsRequest) returns (StaffSetAcceptingBookingsResponse);
+  // Staff catalogue management (admin-service only): view/add/edit/deactivate a
+  // specific provider's service packages on their behalf. Operates on the target
+  // provider identified by user_id, NOT the caller.
+  rpc StaffListProviderPackages(StaffListProviderPackagesRequest) returns (StaffListProviderPackagesResponse);
+  rpc StaffUpsertServicePackage(StaffUpsertServicePackageRequest) returns (StaffUpsertServicePackageResponse);
+  rpc StaffDeleteServicePackage(StaffDeleteServicePackageRequest) returns (StaffDeleteServicePackageResponse);
 }
 
 message StaffProviderSummary {
@@ -256,6 +262,27 @@ message StaffSetAcceptingBookingsRequest {
 message StaffSetAcceptingBookingsResponse {
   StaffProviderSummary provider = 1;
 }
+
+// Staff provider-catalogue management. user_id targets the provider whose
+// packages are being managed; the package's provider_id is server-set to user_id.
+message StaffListProviderPackagesRequest {
+  string user_id = 1;
+}
+message StaffListProviderPackagesResponse {
+  repeated ServicePackage packages = 1;   // includes inactive (admin sees all)
+}
+message StaffUpsertServicePackageRequest {
+  string user_id = 1;
+  ServicePackage service_package = 2;
+}
+message StaffUpsertServicePackageResponse {
+  ServicePackage service_package = 1;
+}
+message StaffDeleteServicePackageRequest {
+  string user_id = 1;
+  string package_id = 2;
+}
+message StaffDeleteServicePackageResponse {}
 
 // Public User message (safe for public exposure)
 message PublicUser {
