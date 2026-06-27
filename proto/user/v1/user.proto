@@ -1649,9 +1649,10 @@ message ListProvidersForServiceResponse {
 // service names (for a "Hair Botox · Keratin · Colour" summary). Service-agnostic
 // — used by the Home "Top pros near you" rail (booking-service adds ratings/jobs).
 message NearbyProvider {
-  PublicUser provider = 1;                 // includes the provider_profile facet
-  double distance_km = 2;                  // service-area center → query point; 0 if no geo
-  repeated string top_service_names = 3;   // distinct active package/service names, capped
+  PublicUser provider = 1;                  // includes the provider_profile facet
+  double distance_km = 2;                   // service-area center → query point; 0 if no geo
+  repeated string top_service_names = 3;    // distinct active package titles (fallback display)
+  repeated string top_subcategory_ids = 4;  // distinct active subcategory ids → booking maps to ServiceCategory names
 }
 
 message ListNearbyProvidersRequest {
