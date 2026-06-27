@@ -1650,6 +1650,10 @@ message GetProviderStorefrontResponse {
 message CheckBookingAddressRequest {
   string user_id = 1;     // client who owns the address
   string address_id = 2;
+  // When set, the check ALSO tests the address against this provider's own
+  // service-area circle (center + radius_km), not just the city served-area.
+  // Empty = city-level serviceability only (back-compat).
+  string provider_id = 3;
 }
 message CheckBookingAddressResponse {
   ClientAddress address = 1; // the resolved saved address (booking snapshot source)
