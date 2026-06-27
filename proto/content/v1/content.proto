@@ -28,6 +28,10 @@ service InternalContentService {
   rpc SearchContents(SearchContentsRequest) returns (SearchContentsResponse);
   rpc GetContentsByHashtag(GetContentsByHashtagRequest) returns (GetContentsByHashtagResponse);
   rpc GetContentsByLocation(GetContentsByLocationRequest) returns (GetContentsByLocationResponse);
+  // ListRecentTakes returns recent LIVE+public shoppable pro videos ("Takes",
+  // i.e. content with a linked_package_id), newest first — for the Home
+  // "Watch pros at work" rail. feed-service hydrates these into FeedItems.
+  rpc ListRecentTakes(ListRecentTakesRequest) returns (ListRecentTakesResponse);
   rpc SearchHashtags(SearchHashtagsRequest) returns (SearchHashtagsResponse);
   rpc CanArchiveContent(CanArchiveContentRequest) returns (CanArchiveContentResponse);
   rpc ListContentForReview(ListContentForReviewRequest) returns (ListContentForReviewResponse);
@@ -317,6 +321,14 @@ message GetContentsByLocationRequest {
 message GetContentsByLocationResponse {
   repeated Content items = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+message ListRecentTakesRequest {
+  int32 limit = 1;            // 0 = server default
+  int32 offset = 2;
+}
+message ListRecentTakesResponse {
+  repeated Content items = 1; // each carries linked_package_id + hero_media
 }
 
 message SearchHashtagsRequest {

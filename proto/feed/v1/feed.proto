@@ -24,6 +24,9 @@ service FeedService {
   rpc GetCreatorFeed(GetCreatorFeedRequest) returns (GetCreatorFeedResponse);
   // Get zero-query curated discover home.
   rpc GetDiscoverHome(GetDiscoverHomeRequest) returns (GetDiscoverHomeResponse);
+  // Get the Home "Watch pros at work" rail: recent shoppable pro Takes across
+  // creators, hydrated into FeedItems (thumbnail/hls/caption/creator/linked_package_id).
+  rpc GetWatchProsFeed(GetWatchProsFeedRequest) returns (GetWatchProsFeedResponse);
   // Get one discover section with pagination for "See all" flows.
   rpc GetDiscoverSection(GetDiscoverSectionRequest) returns (GetDiscoverSectionResponse);
   // Get current user's bookmarked content (auth required).
@@ -325,6 +328,16 @@ message GetCreatorFeedRequest {
 }
 
 message GetCreatorFeedResponse {
+  repeated FeedItem items = 1;
+  common.v1.PaginationResponse pagination = 2;
+}
+
+message GetWatchProsFeedRequest {
+  Location user_location = 1;  // Optional: for regional ranking later; ignored for now
+  common.v1.PaginationRequest pagination = 2;
+  common.v1.LocaleContext locale_context = 3;
+}
+message GetWatchProsFeedResponse {
   repeated FeedItem items = 1;
   common.v1.PaginationResponse pagination = 2;
 }

@@ -26,6 +26,11 @@ service BookingService {
 
   // ---- Home content (backend-controlled banners + config) ----
   rpc ListHomeBanners(ListHomeBannersRequest) returns (ListHomeBannersResponse);
+  // ListTopPros powers the Home "Top pros near you" rail: service-agnostic,
+  // ranked nearby LIVE providers with rating, completed-jobs and a distinct
+  // service-name summary. Blends user-service geo/services with booking-owned
+  // ratings/jobs.
+  rpc ListTopPros(ListTopProsRequest) returns (ListTopProsResponse);
 
   // ---- Scheduling / availability ----
   rpc GetProAvailability(GetProAvailabilityRequest) returns (GetProAvailabilityResponse);
@@ -227,6 +232,27 @@ message ListProsForServiceRequest {
 message ListProsForServiceResponse {
   repeated ProServiceOffer offers = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+// One row of the Home "Top pros near you" rail. Service-agnostic: a pro plus
+// their headline stats and a distinct service-name summary (no single package).
+message HomeProCard {
+  user.v1.PublicUser provider = 1;       // carries the provider_profile facet (avatar/name/verified)
+  double distance_km = 2;                // 0 if no geo
+  float avg_rating = 3;
+  int32 total_reviews = 4;
+  int32 completed_jobs = 5;              // authoritative completed-booking count
+  repeated string top_services = 6;     // e.g. ["Hair Botox", "Keratin", "Colour"]
+}
+
+message ListTopProsRequest {
+  double lat = 1;              // client location; (0,0) = no geo (city fallback)
+  double lng = 2;
+  int32 radius_km = 3;        // 0 = default
+  int32 limit = 4;           // 0 = server default
+}
+message ListTopProsResponse {
+  repeated HomeProCard pros = 1;
 }
 
 message GetProStorefrontRequest {

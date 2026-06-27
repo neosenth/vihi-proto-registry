@@ -193,6 +193,11 @@ service InternalUserService {
   // client's location against each provider's service area. booking-service layers
   // ratings + distance to build its ProServiceOffer list.
   rpc ListProvidersForService(ListProvidersForServiceRequest) returns (ListProvidersForServiceResponse);
+  // ListNearbyProviders returns LIVE providers (accepting bookings) near a point,
+  // regardless of subcategory, ranked by distance — for the Home "Top pros near
+  // you" rail. Each result carries the provider's distinct top service names so
+  // booking-service can layer ratings/jobs without an extra package fetch.
+  rpc ListNearbyProviders(ListNearbyProvidersRequest) returns (ListNearbyProvidersResponse);
   // GetProviderStorefront returns a provider's public profile + active service
   // packages for the storefront (booking-service adds ratings/reviews).
   rpc GetProviderStorefront(GetProviderStorefrontRequest) returns (GetProviderStorefrontResponse);
@@ -1432,6 +1437,7 @@ message ProviderProfile {
   bool payout_ready = 6;
   int64 completed_bookings_count = 7;
   bool accepting_bookings = 8; // real-time online/offline toggle (gates booking)
+  bool verified = 9;           // approved/published provider (drives the verified badge); currently mirrors status==LIVE
 }
 
 // A pro-defined, pro-priced service (beauty pivot). Platform owns only the
@@ -1637,6 +1643,25 @@ message ListProvidersForServiceRequest {
 message ListProvidersForServiceResponse {
   repeated InternalProviderOffer offers = 1;
   common.v1.PaginationResponse pagination = 2;
+}
+
+// A LIVE provider near the query point, with a compact list of their distinct
+// service names (for a "Hair Botox · Keratin · Colour" summary). Service-agnostic
+// — used by the Home "Top pros near you" rail (booking-service adds ratings/jobs).
+message NearbyProvider {
+  PublicUser provider = 1;                 // includes the provider_profile facet
+  double distance_km = 2;                  // service-area center → query point; 0 if no geo
+  repeated string top_service_names = 3;   // distinct active package/service names, capped
+}
+
+message ListNearbyProvidersRequest {
+  double lat = 1;              // client location; (0,0) = no geo filter (city fallback)
+  double lng = 2;
+  int32 radius_km = 3;        // 0 = default
+  int32 limit = 4;           // 0 = server default
+}
+message ListNearbyProvidersResponse {
+  repeated NearbyProvider providers = 1;
 }
 
 message GetProviderStorefrontRequest {
