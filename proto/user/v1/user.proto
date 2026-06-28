@@ -136,6 +136,11 @@ service UserService {
   rpc CheckServiceability(CheckServiceabilityRequest) returns (CheckServiceabilityResponse);
   rpc ListServedAreas(ListServedAreasRequest) returns (ListServedAreasResponse);
   rpc SetProviderAvailability(SetProviderAvailabilityRequest) returns (SetProviderAvailabilityResponse);
+  // Guest browsing: mint a short-TTL anonymous CDN media token so an
+  // unauthenticated viewer can play public HLS (e.g. the Takes preview). The
+  // token carries no identity (the CDN worker checks only signature + expiry),
+  // so it is safe to issue without an account. Public (pre-login) endpoint.
+  rpc IssueGuestMediaToken(IssueGuestMediaTokenRequest) returns (IssueGuestMediaTokenResponse);
 }
 
 // Internal User Service (Service-to-Service only - blocked by gateway)
@@ -1622,6 +1627,17 @@ message SetProviderAvailabilityRequest {
 }
 message SetProviderAvailabilityResponse {
   ProviderProfile provider_profile = 1;
+}
+
+// ---- Guest media token (guest browsing) ----
+message IssueGuestMediaTokenRequest {
+  // Optional stable device/install id; used only for rate-limiting / analytics,
+  // never embedded in the token. Safe to leave empty.
+  string device_id = 1;
+}
+message IssueGuestMediaTokenResponse {
+  string token = 1;       // HS256 CDN media token (no identity claims)
+  int64 expires_at = 2;   // unix seconds; client refreshes before this
 }
 
 // ---- Catalog support (beauty pivot, internal/service-to-service) ----
