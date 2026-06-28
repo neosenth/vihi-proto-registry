@@ -82,6 +82,16 @@ service InteractionService {
   rpc GetContentInteractionState(GetContentInteractionStateRequest) returns (GetContentInteractionStateResponse);
   // Get engagement stats for a content item
   rpc GetContentEngagementStats(GetContentEngagementStatsRequest) returns (GetContentEngagementStatsResponse);
+
+  // ==================== GUEST FUNNEL ANALYTICS ====================
+  // Record an anonymous guest-funnel event keyed by a client device_id. PUBLIC:
+  // callable with no account (the gateway strips identity on this path), so it
+  // never carries a user_id — pure pre-signup funnel telemetry.
+  rpc TrackFunnelEvent(TrackFunnelEventRequest) returns (TrackFunnelEventResponse);
+  // Stitch the calling (now authenticated) user to a guest device_id at the
+  // moment of signup/login. AUTHED (NOT public) so the gateway forwards the
+  // user identity; writes device_account_links for conversion attribution.
+  rpc LinkGuestDevice(LinkGuestDeviceRequest) returns (LinkGuestDeviceResponse);
 }
 
 // Internal Interaction Service (Service-to-Service only - blocked by gateway)
@@ -94,6 +104,9 @@ service InternalInteractionService {
   rpc BatchGetContentEngagementStats(BatchGetContentEngagementStatsRequest) returns (BatchGetContentEngagementStatsResponse);
   // GetUserBookmarks for feed-service (GetBookmarkFeed). Accepts user_id in request.
   rpc GetUserBookmarks(GetUserBookmarksInternalRequest) returns (GetUserBookmarksResponse);
+  // GetGuestFunnel aggregates the guest-funnel hypertable for the admin console
+  // (per-stage event + unique-device counts, plus converted-device totals).
+  rpc GetGuestFunnel(GetGuestFunnelRequest) returns (GetGuestFunnelResponse);
 }
 
 // ==================== COMMON TYPES ====================
@@ -498,6 +511,47 @@ message TrackContentEventRequest {
 
 message TrackContentEventResponse {
   bool success = 1;
+}
+
+// ==================== GUEST FUNNEL MESSAGES ====================
+
+message TrackFunnelEventRequest {
+  string device_id = 1;              // Client install id (non-authoritative, anonymous)
+  string event_name = 2;             // e.g. guest_enter, guest_view_catalog, guest_view_take, guest_hit_wall, guest_signup
+  string session_id = 3;             // Client-generated session window
+  map<string, string> properties = 4; // Free-form context (e.g. category_id, provider_id, take_id)
+  int64 occurred_at = 5;             // Client timestamp (Unix ms); server stamps its own too
+}
+
+message TrackFunnelEventResponse {
+  bool success = 1;
+}
+
+message LinkGuestDeviceRequest {
+  string device_id = 1; // The guest device id to attribute the authenticated caller to
+}
+
+message LinkGuestDeviceResponse {
+  bool success = 1;
+}
+
+message GetGuestFunnelRequest {
+  int64 from_unix = 1; // Window start (Unix seconds). 0 = default (last 7 days)
+  int64 to_unix = 2;   // Window end (Unix seconds). 0 = now
+}
+
+message GuestFunnelStage {
+  string event_name = 1;
+  int64 event_count = 2;    // Total events of this name in the window
+  int64 unique_devices = 3; // Distinct device_ids that emitted it
+}
+
+message GetGuestFunnelResponse {
+  repeated GuestFunnelStage stages = 1;
+  int64 total_devices = 2;      // Distinct devices with any funnel activity in the window
+  int64 converted_devices = 3;  // Distinct devices stitched to an account (linked_at in window)
+  int64 window_from_unix = 4;
+  int64 window_to_unix = 5;
 }
 
 message BatchTrackEventsRequest {

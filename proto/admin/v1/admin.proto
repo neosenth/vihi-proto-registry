@@ -488,8 +488,36 @@ message GetPlatformOverviewResponse {
   PlatformOverview overview = 1;
 }
 
+// ==================== GUEST FUNNEL ====================
+// Mirrors interaction.v1.GetGuestFunnelResponse; admin-service cross-calls the
+// InternalInteractionService and reshapes it into this admin-facing message.
+
+message GuestFunnelStage {
+  string event_name = 1;
+  int64 event_count = 2;
+  int64 unique_devices = 3;
+}
+
+message GuestFunnel {
+  repeated GuestFunnelStage stages = 1;
+  int64 total_devices = 2;
+  int64 converted_devices = 3;
+  int64 window_from_unix = 4;
+  int64 window_to_unix = 5;
+}
+
+message GetGuestFunnelRequest {
+  int64 from_unix = 1; // Window start (Unix seconds). 0 = default (last 7 days)
+  int64 to_unix = 2;   // Window end (Unix seconds). 0 = now
+}
+
+message GetGuestFunnelResponse {
+  GuestFunnel funnel = 1;
+}
+
 service AdminMetricsService {
   rpc GetPlatformOverview(GetPlatformOverviewRequest) returns (GetPlatformOverviewResponse);
+  rpc GetGuestFunnel(GetGuestFunnelRequest) returns (GetGuestFunnelResponse);
 }
 
 // ==================== APP UPDATE POLICY ====================
