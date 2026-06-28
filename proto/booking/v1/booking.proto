@@ -37,6 +37,16 @@ service BookingService {
   rpc GetMyWorkingHours(GetMyWorkingHoursRequest) returns (GetMyWorkingHoursResponse);
   rpc SetMyWorkingHours(SetMyWorkingHoursRequest) returns (SetMyWorkingHoursResponse);
 
+  // ---- Cart (server-authoritative, per-user, hold-free until checkout) ----
+  // Authenticated-only: the client login wall fires at add-to-cart, so only
+  // signed-in users ever hold cart lines. All five mutate/read the caller's own
+  // cart and return the FULL fresh cart so the client adopts server state.
+  rpc GetCart(GetCartRequest) returns (GetCartResponse);
+  rpc AddCartItem(AddCartItemRequest) returns (GetCartResponse);
+  rpc RemoveCartItem(RemoveCartItemRequest) returns (GetCartResponse);
+  rpc UpdateCartItemSlot(UpdateCartItemSlotRequest) returns (GetCartResponse);
+  rpc ClearCart(ClearCartRequest) returns (GetCartResponse);
+
   // ---- Booking lifecycle ----
   rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
   rpc ConfirmBookingPayment(ConfirmBookingPaymentRequest) returns (ConfirmBookingPaymentResponse);
@@ -308,6 +318,81 @@ message SetMyWorkingHoursRequest {
 }
 message SetMyWorkingHoursResponse {
   WorkingHours working_hours = 1;
+}
+
+// ===================== CART =====================
+
+// Server-computed health of a cart line at read time.
+enum CartLineStatus {
+  CART_LINE_STATUS_UNSPECIFIED = 0;
+  CART_LINE_STATUS_OK = 1;
+  CART_LINE_STATUS_PAST = 2;  // scheduled_start is now in the past
+  CART_LINE_STATUS_TAKEN = 3; // slot now overlaps a booking/hold (validate only)
+}
+
+// A server-authoritative cart line. The display fields are a denormalized
+// snapshot the client already holds; they are display-only — checkout
+// re-resolves price/title/duration from the live storefront, so never trust
+// price_minor at checkout. cart_line_id is a STABLE identity independent of the
+// slot: a re-pick is an in-place UpdateCartItemSlot, not remove+add, and the
+// client's local lineId MUST equal this id (paid-line removal keys off it).
+message CartLine {
+  string cart_line_id = 1;
+  string provider_id = 2;
+  string provider_name = 3;
+  string provider_avatar_url = 4;
+  string package_id = 5;
+  string subcategory_id = 6;
+  string title = 7;
+  int64 price_minor = 8;          // display-only
+  int32 duration_minutes = 9;
+  int64 scheduled_start = 10;     // epoch millis (mutable via UpdateCartItemSlot)
+  string slot_label = 11;
+  CartLineStatus status = 12;     // server-computed
+  int64 created_at = 13;          // epoch millis
+  int64 updated_at = 14;          // epoch millis
+}
+
+message GetCartRequest {
+  // When true, cross-check each line against live availability (busy intervals)
+  // and flag taken slots; a cheap past-slot prune runs either way.
+  bool validate = 1;
+}
+message GetCartResponse {
+  repeated CartLine items = 1;
+}
+
+message AddCartItemRequest {
+  // The client generates cart_line_id (uuid) so its local lineId == the server
+  // identity. A repeat add of the same (provider, package, slot) is idempotent
+  // and keeps the original line. The display fields are a client-supplied
+  // snapshot (checkout re-validates).
+  string cart_line_id = 1;
+  string provider_id = 2;
+  string provider_name = 3;
+  string provider_avatar_url = 4;
+  string package_id = 5;
+  string subcategory_id = 6;
+  string title = 7;
+  int64 price_minor = 8;
+  int32 duration_minutes = 9;
+  int64 scheduled_start = 10;
+  string slot_label = 11;
+}
+
+message RemoveCartItemRequest {
+  string cart_line_id = 1;
+}
+
+message UpdateCartItemSlotRequest {
+  string cart_line_id = 1;
+  int64 scheduled_start = 2;
+  string slot_label = 3;
+}
+
+message ClearCartRequest {
+  // Empty clears the whole cart; set to clear only this provider's lines.
+  string provider_id = 1;
 }
 
 // ===================== BOOKING =====================
