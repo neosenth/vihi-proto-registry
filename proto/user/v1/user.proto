@@ -122,6 +122,12 @@ service UserService {
   rpc BecomeProvider(BecomeProviderRequest) returns (BecomeProviderResponse);
   rpc UpsertProviderProfile(UpsertProviderProfileRequest) returns (UpsertProviderProfileResponse);
   rpc GetMyProviderProfile(GetMyProviderProfileRequest) returns (GetMyProviderProfileResponse);
+  // SubmitProviderApplication is the explicit, identity-verified submit step:
+  // requires a complete profile AND a verified selfie + Aadhaar, and that the
+  // user is not BLOCKED. Transitions the profile to PENDING_REVIEW (also the
+  // resubmit path from REJECTED). Returns FailedPrecondition when a requirement
+  // is unmet. BecomeProvider/UpsertProviderProfile only save the draft (ONBOARDING).
+  rpc SubmitProviderApplication(SubmitProviderApplicationRequest) returns (SubmitProviderApplicationResponse);
   rpc UpsertServicePackage(UpsertServicePackageRequest) returns (UpsertServicePackageResponse);
   rpc ListMyServicePackages(ListMyServicePackagesRequest) returns (ListMyServicePackagesResponse);
   rpc DeleteServicePackage(DeleteServicePackageRequest) returns (DeleteServicePackageResponse);
@@ -238,14 +244,15 @@ message StaffProviderSummary {
   string avatar_url = 3;
   string headline = 4;
   repeated string category_ids = 5;
-  string provider_status = 6;       // none | onboarding | pending | live | suspended
+  string provider_status = 6;       // none | onboarding | pending | live | suspended | rejected | blocked
   string payout_account_status = 7;
   double avg_rating = 8;
   int64 completed_bookings_count = 9;
   ServiceArea service_area = 10;
   string bio_long = 11;
   bool accepting_bookings = 12;
-  string status_reason = 13;        // last moderation reason (suspend/reinstate)
+  string status_reason = 13;        // last moderation reason (reject/suspend/reinstate/block)
+  int32 rejection_count = 14;       // how many times the application has been rejected
 }
 message StaffListProvidersRequest {
   string query = 1;
@@ -264,8 +271,8 @@ message StaffGetProviderResponse {
 }
 message StaffModerateProviderRequest {
   string user_id = 1;
-  string action = 2;                // approve | suspend | reinstate
-  string reason = 3;
+  string action = 2;                // approve | reject | block | unblock | suspend | reinstate
+  string reason = 3;                // required for reject/block/suspend
 }
 message StaffModerateProviderResponse {
   StaffProviderSummary provider = 1;
@@ -1417,10 +1424,12 @@ message UpsertAppUpdatePolicyResponse {
 enum ProviderStatus {
   PROVIDER_STATUS_UNSPECIFIED = 0;
   PROVIDER_STATUS_NONE = 1;        // not a provider (client-only)
-  PROVIDER_STATUS_ONBOARDING = 2;  // started "become a provider"; profile incomplete
+  PROVIDER_STATUS_ONBOARDING = 2;  // started "become a provider"; profile incomplete OR not yet submitted
   PROVIDER_STATUS_LIVE = 3;        // admin-approved; storefront published; can take bookings
   PROVIDER_STATUS_SUSPENDED = 4;
-  PROVIDER_STATUS_PENDING_REVIEW = 5; // profile complete + submitted; awaiting admin approval
+  PROVIDER_STATUS_PENDING_REVIEW = 5; // profile complete + identity-verified + submitted; awaiting admin approval
+  PROVIDER_STATUS_REJECTED = 6;    // admin rejected the application; user MAY fix & resubmit
+  PROVIDER_STATUS_BLOCKED = 7;     // admin barred the user from (re)applying; reversible via unblock
 }
 
 message ServiceArea {
@@ -1443,6 +1452,9 @@ message ProviderProfile {
   int64 completed_bookings_count = 7;
   bool accepting_bookings = 8; // real-time online/offline toggle (gates booking)
   bool verified = 9;           // approved/published provider (drives the verified badge); currently mirrors status==LIVE
+  string status_reason = 10;   // last moderation reason (rejection/suspension) — shown to the applicant
+  int32 rejection_count = 11;  // how many times this application has been rejected
+  bool can_resubmit = 12;      // derived: status==REJECTED (user may edit & resubmit)
 }
 
 // A pro-defined, pro-priced service (beauty pivot). Platform owns only the
@@ -1515,6 +1527,11 @@ message UpsertProviderProfileResponse {
 
 message GetMyProviderProfileRequest {}
 message GetMyProviderProfileResponse {
+  ProviderProfile provider_profile = 1;
+}
+
+message SubmitProviderApplicationRequest {}
+message SubmitProviderApplicationResponse {
   ProviderProfile provider_profile = 1;
 }
 

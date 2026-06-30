@@ -640,7 +640,7 @@ message AdminProviderSummary {
   string avatar_url = 3;
   string headline = 4;
   repeated string category_ids = 5;
-  string provider_status = 6;   // none | onboarding | pending | live | suspended
+  string provider_status = 6;   // none | onboarding | pending | live | suspended | rejected | blocked
   string payout_account_status = 7;
   double avg_rating = 8;
   int64 completed_bookings_count = 9;
@@ -649,6 +649,19 @@ message AdminProviderSummary {
   bool accepting_bookings = 12;
   string status_reason = 13;
   int32 total_reviews = 14;   // real review count (booking-service), pairs with avg_rating
+  int32 rejection_count = 15; // how many times the application has been rejected
+}
+
+// Applicant's identity-verification state, surfaced in the provider-review
+// console. Best-effort cross-call to verification-service; the attempt ids let
+// the console open the existing evidence viewer (GetVerificationAttemptForReview).
+message ProviderVerificationSummary {
+  bool selfie_verified = 1;
+  bool government_id_verified = 2;
+  string selfie_attempt_id = 3;
+  string government_id_attempt_id = 4;
+  string badge_state = 5;          // none | selfie_verified | government_id_verified
+  bool available = 6;              // false when the verification cross-call failed
 }
 
 // ---- AdminPaymentService req/resp ----
@@ -780,11 +793,12 @@ message GetProviderDetailRequest {
 }
 message GetProviderDetailResponse {
   AdminProviderSummary provider = 1;
+  ProviderVerificationSummary verification = 2;
 }
 
 message ModerateProviderProfileRequest {
   string user_id = 1;
-  string action = 2; // approve | suspend | reinstate
+  string action = 2; // approve | reject | block | unblock | suspend | reinstate
   AdminMutationReason reason = 3;
 }
 message ModerateProviderProfileResponse {
