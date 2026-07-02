@@ -62,6 +62,13 @@ service BookingService {
   rpc SubmitRating(SubmitRatingRequest) returns (SubmitRatingResponse);
   rpc GetProRatings(GetProRatingsRequest) returns (GetProRatingsResponse);
   rpc GetUserRatingSummary(GetUserRatingSummaryRequest) returns (GetUserRatingSummaryResponse);
+
+  // ---- Earnings (pro Earnings tab) ----
+  // Presentation-only earnings aggregate for the signed-in pro: period totals,
+  // a 7-day series and per-job transaction rows, all derived from this
+  // service's completed/released bookings (service_price_minor = the pro's
+  // net). Money source of truth for actual payouts remains payment.v1.
+  rpc GetMyEarnings(GetMyEarningsRequest) returns (GetMyEarningsResponse);
 }
 
 // ===================== ENUMS =====================
@@ -449,6 +456,11 @@ message Booking {
 
   int64 created_at = 30;
   int64 updated_at = 31;
+
+  // Client's phone for the pro's Call action. Server-gated: set ONLY when the
+  // viewer is the booking's provider AND status is CONFIRMED / PRO_ENROUTE /
+  // IN_PROGRESS; empty for every other viewer or status.
+  string client_phone = 32;
 }
 
 message CreateBookingRequest {
@@ -587,6 +599,42 @@ message GetUserRatingSummaryRequest {
 }
 message GetUserRatingSummaryResponse {
   UserRatingSummary summary = 1;
+}
+
+// ===================== EARNINGS =====================
+
+// One provider-local (IST) day's earnings for the weekly chart.
+message EarningsDay {
+  string date = 1;        // "YYYY-MM-DD" in the provider-local timezone
+  int64 total_minor = 2;  // sum of service_price_minor completed that day
+  int32 jobs = 3;
+}
+
+// One completed job's earning row for the transactions list.
+message EarningsTransaction {
+  string booking_id = 1;
+  string service_title = 2;
+  string client_display_name = 3;
+  string client_avatar_url = 4;
+  int64 amount_minor = 5; // service_price_minor (the pro's net)
+  int64 completed_at = 6; // epoch millis
+}
+
+message GetMyEarningsRequest {
+  common.v1.PaginationRequest transactions_pagination = 1;
+}
+message GetMyEarningsResponse {
+  string currency = 1;         // e.g. "INR"
+  int64 today_minor = 2;
+  int64 week_minor = 3;        // rolling last 7 days incl. today
+  int64 month_minor = 4;       // calendar month-to-date
+  int32 jobs_today = 5;
+  int32 jobs_week = 6;
+  int32 jobs_month = 7;
+  int64 avg_per_job_minor = 8; // month_minor / jobs_month (0 when no jobs)
+  repeated EarningsDay week_series = 9; // 7 entries, oldest first, today last
+  repeated EarningsTransaction transactions = 10;
+  common.v1.PaginationResponse transactions_pagination = 11;
 }
 
 // Service-to-service surface for staff/admin tooling (admin-service).
