@@ -21,7 +21,6 @@ service ContentService {
 service InternalContentService {
   rpc UpsertHeroMedia(UpsertHeroMediaRequest) returns (UpsertHeroMediaResponse);
   // Pivot (celebrations): attach an event-request extension.
-  rpc AttachEventRequestExtension(AttachEventRequestExtensionRequest) returns (AttachEventRequestExtensionResponse);
   rpc BatchGetContentsByIds(BatchGetContentsByIdsRequest) returns (BatchGetContentsByIdsResponse);
   rpc BatchGetContentsByHeroMediaAssetIds(BatchGetContentsByHeroMediaAssetIdsRequest) returns (BatchGetContentsByHeroMediaAssetIdsResponse);
   rpc ListCreatorContentInternal(ListCreatorContentInternalRequest) returns (ListCreatorContentInternalResponse);
@@ -43,9 +42,7 @@ service InternalContentService {
 enum ContentType {
   CONTENT_TYPE_UNSPECIFIED = 0;
   CONTENT_TYPE_VIDEO_POST = 1;
-  // Pivot (celebrations): a client's event request, and provider portfolio media.
-  CONTENT_TYPE_EVENT_REQUEST = 3;
-  CONTENT_TYPE_PORTFOLIO_ITEM = 4;
+  reserved 3, 4; // were CONTENT_TYPE_EVENT_REQUEST / CONTENT_TYPE_PORTFOLIO_ITEM (celebrations pivot)
 }
 
 enum ContentState {
@@ -91,21 +88,6 @@ message HashtagSummary {
   int64 use_count = 2;
 }
 
-// Pivot (celebrations): event-request extension on a content post. Populated
-// when content_type == CONTENT_TYPE_EVENT_REQUEST.
-message EventRequestSummary {
-  string service_id = 1;
-  common.v1.LocalizedText title = 2;
-  string category_id = 3;
-  string event_type = 4;
-  int64 event_start = 5;
-  int64 event_end = 6;
-  int64 budget_min = 7;
-  int64 budget_max = 8;
-  string currency = 9;
-  string location_name = 10;
-}
-
 message Content {
   string content_id = 1;
   string creator_id = 2;
@@ -130,8 +112,7 @@ message Content {
   bool audio_speech_present = 21;
   bool audio_is_mixed_language = 22;
   repeated string audio_locale_alternatives = 23;
-  // Pivot (celebrations): event-request extension + curated category.
-  EventRequestSummary event_request = 24;
+  reserved 24; // was EventRequestSummary event_request (celebrations pivot)
   string category_id = 25;
   // Shoppable Takes: optional link to one of the creator's service packages
   // (booking.v1.ServicePackage.id). Empty = the video is not shoppable.
@@ -245,15 +226,6 @@ message UpsertHeroMediaRequest {
 }
 
 message UpsertHeroMediaResponse {
-  Content content = 1;
-}
-
-message AttachEventRequestExtensionRequest {
-  string content_id = 1;
-  EventRequestSummary event_request = 2;
-}
-
-message AttachEventRequestExtensionResponse {
   Content content = 1;
 }
 
