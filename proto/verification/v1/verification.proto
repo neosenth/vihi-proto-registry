@@ -11,7 +11,6 @@ service VerificationService {
   rpc GetMyVerificationSummary(GetMyVerificationSummaryRequest) returns (GetMyVerificationSummaryResponse);
   rpc GetUserPublicVerification(GetUserPublicVerificationRequest) returns (GetUserPublicVerificationResponse);
   rpc BatchGetUserPublicVerifications(BatchGetUserPublicVerificationsRequest) returns (BatchGetUserPublicVerificationsResponse);
-  rpc EvaluateMyQuoteEligibility(EvaluateMyQuoteEligibilityRequest) returns (EvaluateMyQuoteEligibilityResponse);
   rpc InitiateSelfieVerification(InitiateSelfieVerificationRequest) returns (InitiateSelfieVerificationResponse);
   rpc SubmitSelfieVerification(SubmitSelfieVerificationRequest) returns (SubmitSelfieVerificationResponse);
   rpc InitiateGovernmentIdVerification(InitiateGovernmentIdVerificationRequest) returns (InitiateGovernmentIdVerificationResponse);
@@ -21,7 +20,6 @@ service VerificationService {
 
 // InternalVerificationService is for service-to-service policy enforcement.
 service InternalVerificationService {
-  rpc EvaluateQuoteEligibility(EvaluateQuoteEligibilityRequest) returns (EvaluateQuoteEligibilityResponse);
   rpc GetUserVerificationSummary(GetUserVerificationSummaryRequest) returns (GetUserVerificationSummaryResponse);
   rpc BatchGetUserPublicVerifications(InternalVerificationServiceBatchGetUserPublicVerificationsRequest) returns (InternalVerificationServiceBatchGetUserPublicVerificationsResponse);
   rpc SetTestVerificationState(SetTestVerificationStateRequest) returns (SetTestVerificationStateResponse);
@@ -89,13 +87,6 @@ enum VerificationArtifactType {
   VERIFICATION_ARTIFACT_TYPE_SELFIE_BEST_FRAME = 6;
   VERIFICATION_ARTIFACT_TYPE_LIVENESS_ANALYSIS_REPORT = 7;
   VERIFICATION_ARTIFACT_TYPE_AADHAAR_PORTRAIT = 8;
-}
-
-enum QuoteEligibilityAction {
-  QUOTE_ELIGIBILITY_ACTION_UNSPECIFIED = 0;
-  QUOTE_ELIGIBILITY_ACTION_PLACE_QUOTE = 1;
-  QUOTE_ELIGIBILITY_ACTION_ACCEPT_QUOTE = 2;
-  QUOTE_ELIGIBILITY_ACTION_HIRE_QUOTER = 3;
 }
 
 message GeoEvidence {
@@ -208,14 +199,6 @@ message VerificationRequiredDetail {
   string message = 8;
 }
 
-message QuoteEligibilityDecision {
-  string user_id = 1;
-  QuoteEligibilityAction action = 2;
-  bool allowed = 3;
-  VerificationRequiredDetail required_detail = 4;
-  UserVerificationSummary summary = 5;
-}
-
 message GetMyVerificationSummaryRequest {}
 
 message GetMyVerificationSummaryResponse {
@@ -252,24 +235,6 @@ message InternalVerificationServiceBatchGetUserPublicVerificationsRequest {
 
 message InternalVerificationServiceBatchGetUserPublicVerificationsResponse {
   map<string, PublicUserVerification> verifications = 1;
-}
-
-message EvaluateMyQuoteEligibilityRequest {
-  QuoteEligibilityAction action = 1;
-}
-
-message EvaluateMyQuoteEligibilityResponse {
-  QuoteEligibilityDecision decision = 1;
-}
-
-message EvaluateQuoteEligibilityRequest {
-  string user_id = 1;
-  int32 completed_services_as_pro_count = 2;
-  QuoteEligibilityAction action = 3;
-}
-
-message EvaluateQuoteEligibilityResponse {
-  QuoteEligibilityDecision decision = 1;
 }
 
 message InitiateSelfieVerificationRequest {
