@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package notification.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-gen-go/notification/v1;notificationv1";
+option go_package = "github.com/neosenth/vihi-gen-go/notification/v1;notificationv1";
 
 // NotificationService owns push infrastructure and the typed in-app notification feed.
 service NotificationService {

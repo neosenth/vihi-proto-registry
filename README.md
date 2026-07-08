@@ -94,7 +94,7 @@ vihi-proto-registry/
 Add the registry as a dependency in your `go.mod`:
 
 ```go
-require git.xsenth.com/neosenth/vihi-proto-registry v0.0.2
+require github.com/neosenth/vihi-proto-registry v0.0.2
 ```
 
 #### Authentication Setup
@@ -105,7 +105,7 @@ Since this is a private repository, you need to configure authentication:
 
 Create `~/.netrc`:
 ```
-machine git.xsenth.com
+machine github.com
 login YOUR_USERNAME
 password YOUR_PERSONAL_ACCESS_TOKEN
 ```
@@ -119,9 +119,9 @@ chmod 600 ~/.netrc
 
 ```go
 import (
-    userv1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/user/v1"
-    userv1connect "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/user/v1/userv1connect"
-    commonv1 "git.xsenth.com/neosenth/vihi-proto-registry/gen/go/common/v1"
+    userv1 "github.com/neosenth/vihi-proto-registry/gen/go/user/v1"
+    userv1connect "github.com/neosenth/vihi-proto-registry/gen/go/user/v1/userv1connect"
+    commonv1 "github.com/neosenth/vihi-proto-registry/gen/go/common/v1"
 )
 ```
 
@@ -133,7 +133,7 @@ Add the Dart SDK as a git dependency in `pubspec.yaml`:
 dependencies:
   vihi_api:
     git:
-      url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
+      url: https://github.com/neosenth/vihi-gen-dart.git
       ref: main  # or specific tag/version
   connectrpc: ^1.0.0
 ```
@@ -166,7 +166,7 @@ The TypeScript SDK is published as **vihi-api** in the `vihi-gen-ts` repository.
 Configure authentication first (e.g. `.netrc` or git credential helper; see [Authentication for Private Repositories](#-authentication-for-private-repositories)), then:
 
 ```bash
-npm install git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.69
+npm install git+https://github.com/neosenth/vihi-gen-ts.git#v0.0.69
 ```
 
 Or add to `package.json`:
@@ -174,7 +174,7 @@ Or add to `package.json`:
 ```json
 {
   "dependencies": {
-    "vihi-api": "git+https://git.xsenth.com/neosenth/vihi-gen-ts.git#v0.0.69"
+    "vihi-api": "git+https://github.com/neosenth/vihi-gen-ts.git#v0.0.69"
   }
 }
 ```
@@ -266,7 +266,7 @@ make clean      # Remove generated files
 
 ### Generating a Personal Access Token
 
-1. Go to `https://git.xsenth.com`
+1. Go to `https://github.com`
 2. Navigate to **Settings** → **Applications** → **Generate New Token**
 3. Grant **read** permissions (minimum required)
 4. Copy the token and use it in `.netrc` or git config

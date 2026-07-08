@@ -1,4 +1,4 @@
-module git.xsenth.com/neosenth/vihi-proto-registry
+module github.com/neosenth/vihi-proto-registry
 
 go 1.25.1
 

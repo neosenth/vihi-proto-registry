@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package search.v1;
 
-option go_package = "git.xsenth.com/neosenth/vihi-gen-go/search/v1;searchv1";
+option go_package = "github.com/neosenth/vihi-gen-go/search/v1;searchv1";
 
 import "common/v1/pagination.proto";
 import "common/v1/localization.proto";
