@@ -133,7 +133,7 @@ Add the Dart SDK as a git dependency in `pubspec.yaml`:
 dependencies:
   vihi_api:
     git:
-      url: https://github.com/neosenth/vihi-gen-dart.git
+      url: git@github.com:neosenth/pivot-vihi-gen-dart.git
       ref: main  # or specific tag/version
   connectrpc: ^1.0.0
 ```
@@ -166,7 +166,7 @@ The TypeScript SDK is published as **vihi-api** in the `vihi-gen-ts` repository.
 Configure authentication first (e.g. `.netrc` or git credential helper; see [Authentication for Private Repositories](#-authentication-for-private-repositories)), then:
 
 ```bash
-npm install git+https://github.com/neosenth/vihi-gen-ts.git#v0.0.69
+npm install git+https://github.com/neosenth/pivot-vihi-gen-ts.git#v0.0.69
 ```
 
 Or add to `package.json`:
@@ -174,7 +174,7 @@ Or add to `package.json`:
 ```json
 {
   "dependencies": {
-    "vihi-api": "git+https://github.com/neosenth/vihi-gen-ts.git#v0.0.69"
+    "vihi-api": "git+https://github.com/neosenth/pivot-vihi-gen-ts.git#v0.0.69"
   }
 }
 ```

@@ -3,6 +3,12 @@ name: Publish SDKs
 env:
   TOOLS_IMAGE: ghcr.io/neosenth/vihi-proto-registry-tools
   GEN_ORG: neosenth
+  # Canonical SDK repos are neosenth/pivot-vihi-gen-* (the un-prefixed
+  # neosenth/vihi-gen-* repos are STALE duplicates). Package/module names
+  # published INSIDE those repos deliberately keep the un-prefixed form
+  # (e.g. Go module github.com/neosenth/vihi-gen-go) — only the clone URL
+  # carries the pivot- prefix.
+  GEN_REPO_PREFIX: pivot-vihi
 
 on:
   push:
@@ -142,7 +148,7 @@ jobs:
           GH_REPO_PAT: ${{ secrets.GH_REPO_PAT }}
         run: |
           set -euo pipefail
-          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/vihi-gen-go.git" /tmp/vihi-gen-go
+          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/${GEN_REPO_PREFIX}-gen-go.git" /tmp/vihi-gen-go
 
           # Sync files
           rm -rf /tmp/vihi-gen-go/*
@@ -172,7 +178,7 @@ jobs:
           GH_REPO_PAT: ${{ secrets.GH_REPO_PAT }}
         run: |
           set -euo pipefail
-          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/vihi-gen-dart.git" /tmp/vihi-gen-dart
+          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/${GEN_REPO_PREFIX}-gen-dart.git" /tmp/vihi-gen-dart
 
           # Sync files
           rm -rf /tmp/vihi-gen-dart/*
@@ -225,7 +231,7 @@ jobs:
           GH_REPO_PAT: ${{ secrets.GH_REPO_PAT }}
         run: |
           set -euo pipefail
-          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/vihi-gen-python.git" /tmp/vihi-gen-python
+          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/${GEN_REPO_PREFIX}-gen-python.git" /tmp/vihi-gen-python
 
           # Sync files
           rm -rf /tmp/vihi-gen-python/*
@@ -308,7 +314,7 @@ jobs:
           GH_REPO_PAT: ${{ secrets.GH_REPO_PAT }}
         run: |
           set -euo pipefail
-          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/vihi-gen-ts.git" /tmp/vihi-gen-ts
+          git clone "https://x-access-token:${GH_REPO_PAT}@github.com/${GEN_ORG}/${GEN_REPO_PREFIX}-gen-ts.git" /tmp/vihi-gen-ts
 
           # Sync files (same pattern as Go SDK; * does not match .git)
           rm -rf /tmp/vihi-gen-ts/*
