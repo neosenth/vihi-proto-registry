@@ -151,6 +151,11 @@ service UserService {
 
 // Internal User Service (Service-to-Service only - blocked by gateway)
 service InternalUserService {
+  // Admin-authorized migration only. Creates an unverified account reserved
+  // for a future phone-OTP claim; never attaches an unverified phone to users.
+  rpc StaffPrepareProfessionalImport(StaffPrepareProfessionalImportRequest) returns (StaffPrepareProfessionalImportResponse);
+  // Resolves only unclaimed migration accounts, never arbitrary existing users.
+  rpc StaffGetProfessionalImport(StaffGetProfessionalImportRequest) returns (StaffGetProfessionalImportResponse);
   // ValidateToken validates a JWT token (called by Gateway for auth)
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
   // GetUser retrieves full user details by ID (service-to-service only)
@@ -236,6 +241,30 @@ service InternalUserService {
   rpc StaffListServedAreas(StaffListServedAreasRequest) returns (StaffListServedAreasResponse);
   rpc StaffUpsertServedArea(StaffUpsertServedAreaRequest) returns (StaffUpsertServedAreaResponse);
   rpc StaffDeactivateServedArea(StaffDeactivateServedAreaRequest) returns (StaffDeactivateServedAreaResponse);
+}
+
+message StaffPrepareProfessionalImportRequest {
+  string instagram_handle = 1;
+  string username = 2;
+  string claim_phone = 3;
+  string first_name = 4;
+  string last_name = 5;
+  string bio = 6;
+  string consent_reference = 7;
+  StaffActorContext context = 8;
+}
+
+message StaffPrepareProfessionalImportResponse {
+  string user_id = 1;
+  bool created = 2;
+}
+
+message StaffGetProfessionalImportRequest {
+  string instagram_handle = 1;
+}
+
+message StaffGetProfessionalImportResponse {
+  string user_id = 1;
 }
 
 message StaffProviderSummary {
